@@ -1,0 +1,96 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+// @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Design system Nido (design-system/nido/MASTER.md): Organic, Rubik + Nunito Sans */
+@import '@fontsource/nunito-sans/400.css';
+@import '@fontsource/nunito-sans/600.css';
+@import '@fontsource/nunito-sans/700.css';
+@import '@fontsource/rubik/500.css';
+@import '@fontsource/rubik/700.css';
+
+:root {
+  --ion-font-family: 'Nunito Sans', system-ui, sans-serif;
+  --nido-radius: 16px;
+  --nido-shadow-md: 0 4px 12px rgba(63, 22, 10, 0.08);
+  --nido-shadow-lg: 0 10px 24px rgba(63, 22, 10, 0.14);
+}
+
+h1, h2, h3, ion-title, ion-card-title, .nido-section-title {
+  font-family: 'Rubik', system-ui, sans-serif;
+}
+
+body { font-size: 16px; line-height: 1.6; }
+
+ion-card {
+  border-radius: var(--nido-radius);
+  box-shadow: var(--nido-shadow-md);
+  transition: box-shadow 200ms ease;
+}
+ion-card.ion-activatable:hover { box-shadow: var(--nido-shadow-lg); }
+
+ion-button { --border-radius: 12px; min-height: 44px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+ion-chip { min-height: 36px; }
+
+ion-item {
+  --highlight-color-focused: var(--nido-wine);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(168, 30, 46, 0.45);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+.nido-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.nido-section-title {
+  color: var(--nido-brown);
+  font-weight: 700;
+  margin: 20px 16px 8px;
+}
+.max-w {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.max-w.narrow { max-width: 560px; }

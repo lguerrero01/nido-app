@@ -1,0 +1,25 @@
+ion-menu ion-content,
+ion-menu ion-list {
+  --background: var(--nido-cream);
+  background: var(--nido-cream);
+}
+.menu-logo {
+  height: 56px;
+  margin: 12px 0 4px;
+}
+ion-note {
+  display: block;
+  padding: 0 16px 16px;
+  color: var(--nido-brown);
+}
+ion-item {
+  --background: transparent;
+  --color: var(--nido-dark);
+  border-radius: 8px;
+  margin: 2px 8px;
+}
+ion-item.selected {
+  --background: rgba(168, 30, 46, 0.12);
+  --color: var(--nido-wine);
+  font-weight: 600;
+}

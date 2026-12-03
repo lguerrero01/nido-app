@@ -1,0 +1,107 @@
+import { inject, Injectable } from '@angular/core';
+
+import type {
+  Banner,
+  BirdForSale,
+  LibraryArticle,
+  LibraryArticlePreview,
+  LibrarySection,
+  MembershipPlan,
+  Product,
+  ServiceType,
+} from './models';
+import { SupabaseService } from './supabase.service';
+
+/** Pide una vez y reusa el resultado; si falla, se vuelve a intentar en la próxima llamada. */
+function once<T>(load: () => PromiseLike<T>): () => Promise<T> {
+  let cache: Promise<T> | undefined;
+  return () =>
+    (cache ??= Promise.resolve(load()).catch((e) => {
+      cache = undefined;
+      throw e;
+    }));
+}
+
+/** Lecturas y escrituras de datos de la app contra Supabase. */
+@Injectable({ providedIn: 'root' })
+export class CatalogService {
+  private readonly db = inject(SupabaseService).client;
+
+  async products(): Promise<Product[]> {
+    const { data } = await this.db
+      .from('products')
+      .select('*')
+      .eq('active', true)
+      .order('created_at', { ascending: false })
+      .throwOnError();
+    return data;
+  }
+
+  async birds(): Promise<BirdForSale[]> {
+    const { data } = await this.db
+      .from('birds_for_sale')
+      .select('*')
+      .eq('active', true)
+      .order('created_at', { ascending: false })
+      .throwOnError();
+    return data;
+  }
+
+  async banners(): Promise<Banner[]> {
+    const { data } = await this.db.from('banners').select('*').eq('active', true).order('sort_order').throwOnError();
+    return data;
+  }
+
+  async todayRate(): Promise<number | null> {
+    const { data } = await this.db
+      .from('exchange_rates')
+      .select('usd_to_ves')
+      .order('rate_date', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .throwOnError();
+    return data?.usd_to_ves ?? null;
+  }
+
+  // Datos casi estáticos: se piden una vez por sesión de la app.
+  readonly plans = once<MembershipPlan[]>(() =>
+    this.db
+      .from('membership_plans')
+      .select('*')
+      .order('price_usd')
+      .throwOnError()
+      .then((r) => r.data),
+  );
+
+  async requestSubscription(planId: string, paymentReference: string): Promise<void> {
+    await this.db.from('subscriptions').insert({ plan_id: planId, payment_reference: paymentReference }).throwOnError();
+  }
+
+  readonly sections = once<LibrarySection[]>(() =>
+    this.db
+      .from('library_sections')
+      .select('*')
+      .order('sort_order')
+      .throwOnError()
+      .then((r) => r.data),
+  );
+
+  async articlePreviews(sectionId: string): Promise<LibraryArticlePreview[]> {
+    const { data } = await this.db
+      .from('library_article_previews')
+      .select('*')
+      .eq('section_id', sectionId)
+      .order('title')
+      .throwOnError();
+    return data;
+  }
+
+  async article(slug: string): Promise<LibraryArticle | null> {
+    const { data } = await this.db.from('library_articles').select('*').eq('slug', slug).maybeSingle().throwOnError();
+    return data;
+  }
+
+  async requestService(type: ServiceType, message: string): Promise<void> {
+    await this.db.from('service_requests').insert({ type, message }).throwOnError();
+  }
+}

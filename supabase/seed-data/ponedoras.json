@@ -1,0 +1,447 @@
+
+{
+  "version": "1.0.0",
+  "ultima_actualizacion": "2026-11-30",
+  "catalogo_aves": [
+    {
+      "id": "isa-brown",
+      "nombre": "ISA Brown",
+      "categoria": "hibrida",
+      "huevo": {
+        "color": "marron",
+        "postura_anual_min": 300,
+        "postura_anual_max": 320,
+        "pico_postura_porcentaje": 95,
+        "semana_inicio_postura": 18,
+        "peso_promedio_gramos": 63,
+        "duracion_ciclo_semanas": 85
+      },
+      "clima": {
+        "ideal": ["templado", "calido"],
+        "tolerancia_calor": "alta",
+        "tolerancia_frio": "media",
+        "notas": "Tolera bien climas tropicales siempre que cuente con ventilaciÃ³n adecuada."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["jaula", "piso", "pastoreo"],
+        "consumo_alimento_diario_g": { "min": 110, "max": 115 },
+        "temperamento": "muy_docil",
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Excelente conversiÃ³n alimenticia",
+        "Temperamento sumamente dÃ³cil y fÃ¡cil manejo para principiantes",
+        "Alta persistencia de postura hasta las 80-90 semanas"
+      ],
+      "desventajas": [
+        "Propensa a hÃ­gado graso si se sobrealimenta",
+        "El tamaÃ±o del huevo crece demasiado al final del ciclo debilitando la cÃ¡scara"
+      ]
+    },
+    {
+      "id": "lohmann-brown",
+      "nombre": "Lohmann Brown",
+      "variantes": ["Classic", "Lite"],
+      "categoria": "hibrida",
+      "huevo": {
+        "color": "marron",
+        "postura_anual_min": 310,
+        "postura_anual_max": 320,
+        "pico_postura_porcentaje": 95,
+        "semana_inicio_postura": 18,
+        "peso_promedio_gramos": 63,
+        "duracion_ciclo_semanas": 85
+      },
+      "clima": {
+        "ideal": ["templado", "fresco"],
+        "tolerancia_calor": "media",
+        "tolerancia_frio": "alta",
+        "notas": "Soporta calor moderado si se controla el estrÃ©s calÃ³rico."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["jaula", "piso", "aviario"],
+        "consumo_alimento_diario_g": { "min": 110, "max": 116 },
+        "temperamento": "docil",
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "CÃ¡scara marrÃ³n muy uniforme y resistente",
+        "Alta viabilidad y baja mortalidad en crianza y postura",
+        "Excelente calidad interna del huevo"
+      ],
+      "desventajas": [
+        "Exigente en calidad nutricional (aminoÃ¡cidos y calcio precisos)",
+        "Puede presentar picaje si hay hacinamiento o exceso de luz"
+      ]
+    },
+    {
+      "id": "hy-line-brown",
+      "nombre": "Hy-Line Brown",
+      "categoria": "hibrida",
+      "huevo": {
+        "color": "marron_intenso",
+        "postura_anual_min": 315,
+        "postura_anual_max": 330,
+        "pico_postura_porcentaje": 95,
+        "semana_inicio_postura": 18,
+        "peso_promedio_gramos": 63,
+        "duracion_ciclo_semanas": 95
+      },
+      "clima": {
+        "ideal": ["calido", "tropical"],
+        "tolerancia_calor": "alta",
+        "tolerancia_frio": "media",
+        "notas": "Destaca en climas cÃ¡lidos y hÃºmedos frente a otras lÃ­neas marrones."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["jaula", "piso"],
+        "consumo_alimento_diario_g": { "min": 108, "max": 114 },
+        "temperamento": "moderado",
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Mejor pigmentaciÃ³n de cÃ¡scara marrÃ³n del mercado",
+        "Bajo consumo de alimento por docena producida",
+        "Gran resistencia Ã³sea en ciclos largos de hasta 100 semanas"
+      ],
+      "desventajas": [
+        "Algo mÃ¡s nerviosa ante ruidos bruscos o cambios de personal en el galpÃ³n"
+      ]
+    },
+    {
+      "id": "hy-line-w36",
+      "nombre": "Hy-Line W-36",
+      "categoria": "hibrida",
+      "huevo": {
+        "color": "blanco",
+        "postura_anual_min": 320,
+        "postura_anual_max": 340,
+        "pico_postura_porcentaje": 96,
+        "semana_inicio_postura": 18,
+        "peso_promedio_gramos": 61,
+        "duracion_ciclo_semanas": 95
+      },
+      "clima": {
+        "ideal": ["calido", "templado"],
+        "tolerancia_calor": "muy_alta",
+        "tolerancia_frio": "baja",
+        "notas": "Su bajo peso corporal (1.5-1.6 kg) y cresta grande disipan muy bien el calor."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["jaula", "aviario"],
+        "consumo_alimento_diario_g": { "min": 95, "max": 102 },
+        "temperamento": "nervioso",
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Consumo mÃ­nimo de alimento y altÃ­sima eficiencia econÃ³mica",
+        "Excelente calidad y resistencia de cÃ¡scara en ciclos largos",
+        "Sobresaliente tolerancia al calor"
+      ],
+      "desventajas": [
+        "Temperamento muy nervioso y asustadizo",
+        "No recomendada para pastoreo abierto (vuela fÃ¡cil y sufre estrÃ©s)",
+        "Bajo valor de carne de descarte por su poco peso"
+      ]
+    },
+    {
+      "id": "dekalb-white",
+      "nombre": "Dekalb White",
+      "categoria": "hibrida",
+      "huevo": {
+        "color": "blanco",
+        "postura_anual_min": 330,
+        "postura_anual_max": 350,
+        "pico_postura_porcentaje": 96,
+        "semana_inicio_postura": 18,
+        "peso_promedio_gramos": 62,
+        "duracion_ciclo_semanas": 95
+      },
+      "clima": {
+        "ideal": ["templado", "calido"],
+        "tolerancia_calor": "muy_alta",
+        "tolerancia_frio": "baja",
+        "notas": "Excelente rendimiento en zonas cÃ¡lidas con manejo intensivo."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["jaula", "aviario"],
+        "consumo_alimento_diario_g": { "min": 98, "max": 105 },
+        "temperamento": "nervioso",
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Campeona absoluta en volumen total de huevos por ciclo",
+        "Muy baja conversiÃ³n alimenticia",
+        "Gran persistencia de postura"
+      ],
+      "desventajas": [
+        "Ave asustadiza sensible a cambios de manejo",
+        "No apta para sistemas camperos abiertos"
+      ]
+    },
+    {
+      "id": "bovans-brown",
+      "nombre": "Bovans Brown",
+      "categoria": "hibrida",
+      "huevo": {
+        "color": "marron",
+        "postura_anual_min": 315,
+        "postura_anual_max": 330,
+        "pico_postura_porcentaje": 95,
+        "semana_inicio_postura": 18,
+        "peso_promedio_gramos": 63,
+        "duracion_ciclo_semanas": 85
+      },
+      "clima": {
+        "ideal": ["tropical", "templado", "variado"],
+        "tolerancia_calor": "alta",
+        "tolerancia_frio": "media",
+        "notas": "Rinde muy bien en climas tropicales y condiciones de manejo mÃ¡s rÃºsticas."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["piso", "pastoreo", "jaula"],
+        "consumo_alimento_diario_g": { "min": 115, "max": 120 },
+        "temperamento": "docil",
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Gran rusticidad y adaptabilidad a diferentes ambientes",
+        "Bajo Ã­ndice de huevos puestos fuera del nido en piso o pastoreo"
+      ],
+      "desventajas": [
+        "Ligero mayor consumo de alimento comparado con otras lÃ­neas comerciales"
+      ]
+    },
+    {
+      "id": "novogen-brown",
+      "nombre": "Novogen Brown",
+      "categoria": "hibrida",
+      "huevo": {
+        "color": "marron",
+        "postura_anual_min": 310,
+        "postura_anual_max": 325,
+        "pico_postura_porcentaje": 94,
+        "semana_inicio_postura": 18,
+        "peso_promedio_gramos": 63,
+        "duracion_ciclo_semanas": 85
+      },
+      "clima": {
+        "ideal": ["templado", "frio_moderado"],
+        "tolerancia_calor": "media",
+        "tolerancia_frio": "alta",
+        "notas": "DiseÃ±ada especialmente para sistemas alternativos y libres de jaula."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "aviario", "piso"],
+        "consumo_alimento_diario_g": { "min": 114, "max": 120 },
+        "temperamento": "muy_docil",
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Excelente comportamiento social en grupos grandes sin jaula",
+        "Buena calidad de plumaje y resistencia general"
+      ],
+      "desventajas": [
+        "Consumo de alimento ligeramente superior en pastoreo abierto"
+      ]
+    },
+    {
+      "id": "leghorn-blanca",
+      "nombre": "Leghorn Blanca",
+      "categoria": "raza_pura",
+      "huevo": {
+        "color": "blanco",
+        "postura_anual_min": 280,
+        "postura_anual_max": 320,
+        "pico_postura_porcentaje": 90,
+        "semana_inicio_postura": 19,
+        "peso_promedio_gramos": 58,
+        "duracion_ciclo_semanas": 75
+      },
+      "clima": {
+        "ideal": ["calido", "seco"],
+        "tolerancia_calor": "muy_alta",
+        "tolerancia_frio": "baja",
+        "notas": "Su cresta grande es propensa a congelaciÃ³n en climas de frÃ­o extremo."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["intensivo", "semi_intensivo"],
+        "consumo_alimento_diario_g": { "min": 100, "max": 110 },
+        "temperamento": "nervioso",
+        "reproducible_en_granja": true
+      },
+      "beneficios": [
+        "No suele encluecarse (no pierde dÃ­as de postura incubando)",
+        "Excelente forrajeadora y bajo consumo de alimento",
+        "Puede reproducirse en la granja manteniendo su genÃ©tica"
+      ],
+      "desventajas": [
+        "Muy nerviosa, ruidosa y difÃ­cil de contener con cercas bajas"
+      ]
+    },
+    {
+      "id": "rhode-island-red",
+      "nombre": "Rhode Island Red",
+      "categoria": "raza_pura",
+      "huevo": {
+        "color": "marron_claro",
+        "postura_anual_min": 250,
+        "postura_anual_max": 280,
+        "pico_postura_porcentaje": 82,
+        "semana_inicio_postura": 21,
+        "peso_promedio_gramos": 60,
+        "duracion_ciclo_semanas": 72
+      },
+      "clima": {
+        "ideal": ["frio", "templado"],
+        "tolerancia_calor": "media",
+        "tolerancia_frio": "muy_alta",
+        "notas": "Muy resistente al frÃ­o, humedad y cambios bruscos de temperatura."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "traspatio"],
+        "consumo_alimento_diario_g": { "min": 130, "max": 145 },
+        "temperamento": "tranquilo",
+        "reproducible_en_granja": true
+      },
+      "beneficios": [
+        "Ave sumamente rÃºstica y resistente a enfermedades comunes",
+        "Buen peso corporal (2.5-3 kg) para aprovechar carne al descarte",
+        "Reproducible en granja"
+      ],
+      "desventajas": [
+        "Alto consumo de alimento diario que reduce rentabilidad en huevo convencional"
+      ]
+    },
+    {
+      "id": "plymouth-rock",
+      "nombre": "Plymouth Rock (Barrada)",
+      "categoria": "raza_pura",
+      "huevo": {
+        "color": "marron_claro",
+        "postura_anual_min": 200,
+        "postura_anual_max": 250,
+        "pico_postura_porcentaje": 75,
+        "semana_inicio_postura": 22,
+        "peso_promedio_gramos": 58,
+        "duracion_ciclo_semanas": 70
+      },
+      "clima": {
+        "ideal": ["frio", "humedo", "templado"],
+        "tolerancia_calor": "baja",
+        "tolerancia_frio": "muy_alta",
+        "notas": "ContinÃºa poniendo aceptablemente durante meses frÃ­os o de invierno."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "doble_proposito"],
+        "consumo_alimento_diario_g": { "min": 135, "max": 150 },
+        "temperamento": "muy_docil",
+        "reproducible_en_granja": true
+      },
+      "beneficios": [
+        "Doble propÃ³sito real (carne de buena calidad y huevo)",
+        "Muy dÃ³cil, ideal para crianza familiar, agroturismo o huevo gourmet"
+      ],
+      "desventajas": [
+        "Menor frecuencia de postura que las lÃ­neas comerciales",
+        "Tendencia a acumular grasa si no tiene espacio para ejercitarse"
+      ]
+    },
+    {
+      "id": "australorp",
+      "nombre": "Australorp",
+      "categoria": "raza_pura",
+      "huevo": {
+        "color": "marron_claro",
+        "postura_anual_min": 250,
+        "postura_anual_max": 300,
+        "pico_postura_porcentaje": 85,
+        "semana_inicio_postura": 20,
+        "peso_promedio_gramos": 60,
+        "duracion_ciclo_semanas": 75
+      },
+      "clima": {
+        "ideal": ["templado", "frio"],
+        "tolerancia_calor": "media",
+        "tolerancia_frio": "alta",
+        "notas": "Muy adaptable tanto al frÃ­o como al calor moderado."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "semi_intensivo"],
+        "consumo_alimento_diario_g": { "min": 125, "max": 135 },
+        "temperamento": "muy_docil",
+        "reproducible_en_granja": true
+      },
+      "beneficios": [
+        "Mayor capacidad de postura entre las razas puras pesadas",
+        "Extremadamente dÃ³cil y excelente forrajeadora",
+        "Buena producciÃ³n de carne"
+      ],
+      "desventajas": [
+        "Mayor consumo de alimento que una hÃ­brida",
+        "Cierta tendencia a la cloquez en primavera/verano"
+      ]
+    },
+    {
+      "id": "sussex",
+      "nombre": "Light Sussex",
+      "categoria": "raza_pura",
+      "huevo": {
+        "color": "crema_marron",
+        "postura_anual_min": 240,
+        "postura_anual_max": 260,
+        "pico_postura_porcentaje": 78,
+        "semana_inicio_postura": 22,
+        "peso_promedio_gramos": 60,
+        "duracion_ciclo_semanas": 72
+      },
+      "clima": {
+        "ideal": ["frio", "humedo"],
+        "tolerancia_calor": "baja",
+        "tolerancia_frio": "muy_alta",
+        "notas": "Su plumaje denso la protege muy bien del frÃ­o y la lluvia."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "doble_proposito"],
+        "consumo_alimento_diario_g": { "min": 130, "max": 145 },
+        "temperamento": "muy_docil",
+        "reproducible_en_granja": true
+      },
+      "beneficios": [
+        "Excelente ave de doble propÃ³sito",
+        "Muy mansa y gran buscadora de alimento en pastoreo"
+      ],
+      "desventajas": [
+        "Poca tolerancia a olas de calor intenso"
+      ]
+    }
+  ],
+  "checklist_avicultor": [
+    {
+      "id": "mercado_local",
+      "titulo": "Preferencia del mercado local",
+      "descripcion": "En LatinoamÃ©rica el consumidor suele preferir y pagar mejor el huevo marrÃ³n, mientras que la industria panadera/pastelera busca volumen y menor precio en el huevo blanco."
+    },
+    {
+      "id": "sistema_alojamiento",
+      "titulo": "Sistema de alojamiento",
+      "descripcion": "Jaula o galpÃ³n cerrado maximizan eficiencia con lÃ­neas hÃ­bridas; pastoreo o libre de jaula requieren aves rÃºsticas como Bovans, Novogen, Rhode Island o Australorp."
+    },
+    {
+      "id": "costo_alimento",
+      "titulo": "RelaciÃ³n costo de alimento vs. producciÃ³n",
+      "descripcion": "El alimento representa entre el 65% y 75% del costo operativo. Las razas puras comen ~25% mÃ¡s y ponen ~20% menos que las hÃ­bridas; requieren vender el huevo a precio diferencial (campero/orgÃ¡nico)."
+    },
+    {
+      "id": "edad_compra",
+      "titulo": "Edad de adquisiciÃ³n del lote",
+      "descripcion": "Pollita de 1 dÃ­a es econÃ³mica pero requiere calefacciÃ³n, vacunaciÃ³n estricta y 18 semanas sin ingresos. Pollona pre-postura (15-16 semanas) cuesta mÃ¡s pero produce casi de inmediato."
+    },
+    {
+      "id": "fotoperiodo",
+      "titulo": "Control de horas luz (FotoperÃ­odo)",
+      "descripcion": "Toda ponedora comercial requiere entre 14 y 16 horas de luz diaria (natural + artificial) para mantener el estÃ­mulo hormonal de postura."
+    }
+  ]
+}
+

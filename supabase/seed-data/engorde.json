@@ -1,0 +1,257 @@
+
+{
+  "version": "1.0.0",
+  "categoria_general": "engorde",
+  "ultima_actualizacion": "2026-11-30",
+  "catalogo_engorde": [
+    {
+      "id": "cobb-500",
+      "nombre": "Cobb 500",
+      "categoria": "hibrida_rapida",
+      "produccion": {
+        "dias_sacrificio_min": 35,
+        "dias_sacrificio_max": 42,
+        "peso_vivo_min_kg": 2.4,
+        "peso_vivo_max_kg": 3.0,
+        "conversion_alimenticia_fcr": { "min": 1.55, "max": 1.65 },
+        "rendimiento_canal_porcentaje": 74
+      },
+      "clima": {
+        "ideal": ["templado", "calido"],
+        "tolerancia_calor": "media_alta",
+        "tolerancia_frio": "media",
+        "notas": "Muy usada en LatinoamÃ©rica; requiere excelente ventilaciÃ³n a partir de la semana 4."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["galpon_abierto", "ambiente_controlado"],
+        "densidad_aves_m2_clima_calido": 9,
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "La conversiÃ³n alimenticia mÃ¡s eficiente del mercado",
+        "Crecimiento muy rÃ¡pido en etapas tempranas",
+        "Excelente uniformidad de lote y buen desempeÃ±o con dietas de menor costo"
+      ],
+      "desventajas": [
+        "Susceptible a problemas metabÃ³licos (ascitis, muerte sÃºbita) si falla la ventilaciÃ³n",
+        "Propensa a problemas de patas si crece demasiado rÃ¡pido sin control"
+      ]
+    },
+    {
+      "id": "ross-308",
+      "nombre": "Ross 308",
+      "categoria": "hibrida_rapida",
+      "produccion": {
+        "dias_sacrificio_min": 38,
+        "dias_sacrificio_max": 45,
+        "peso_vivo_min_kg": 2.5,
+        "peso_vivo_max_kg": 3.2,
+        "conversion_alimenticia_fcr": { "min": 1.58, "max": 1.68 },
+        "rendimiento_canal_porcentaje": 75
+      },
+      "clima": {
+        "ideal": ["templado", "fresco"],
+        "tolerancia_calor": "media",
+        "tolerancia_frio": "alta",
+        "notas": "Rinde mejor en climas templados o galpones con buena extracciÃ³n de aire."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["galpon_abierto", "ambiente_controlado"],
+        "densidad_aves_m2_clima_calido": 8,
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Mayor rendimiento de pechuga deshuesada (ideal para despiece)",
+        "Gran robustez cardiovascular y alta viabilidad",
+        "Excelente ganancia de peso en aves llevadas a pesos pesados (>3 kg)"
+      ],
+      "desventajas": [
+        "Exige dietas de alta densidad nutricional y aminoÃ¡cidos para alcanzar su potencial"
+      ]
+    },
+    {
+      "id": "hubbard-classic",
+      "nombre": "Hubbard Classic",
+      "categoria": "hibrida_rapida",
+      "produccion": {
+        "dias_sacrificio_min": 38,
+        "dias_sacrificio_max": 42,
+        "peso_vivo_min_kg": 2.4,
+        "peso_vivo_max_kg": 2.9,
+        "conversion_alimenticia_fcr": { "min": 1.60, "max": 1.70 },
+        "rendimiento_canal_porcentaje": 73
+      },
+      "clima": {
+        "ideal": ["calido", "tropical"],
+        "tolerancia_calor": "alta",
+        "tolerancia_frio": "media",
+        "notas": "Sobresaliente resistencia al calor y humedad tropical."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["galpon_abierto", "semi_intensivo"],
+        "densidad_aves_m2_clima_calido": 9,
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Alta resistencia al estrÃ©s calÃ³rico y variaciones de manejo",
+        "Patas fuertes con muy baja incidencia de cojeras",
+        "Emplume rÃ¡pido y buena respuesta inmunolÃ³gica"
+      ],
+      "desventajas": [
+        "Rendimiento de pechuga ligeramente menor que Ross 308 en pesos muy altos"
+      ]
+    },
+    {
+      "id": "arbor-acres",
+      "nombre": "Arbor Acres",
+      "categoria": "hibrida_rapida",
+      "produccion": {
+        "dias_sacrificio_min": 38,
+        "dias_sacrificio_max": 44,
+        "peso_vivo_min_kg": 2.5,
+        "peso_vivo_max_kg": 3.1,
+        "conversion_alimenticia_fcr": { "min": 1.58, "max": 1.68 },
+        "rendimiento_canal_porcentaje": 74
+      },
+      "clima": {
+        "ideal": ["templado", "calido"],
+        "tolerancia_calor": "media_alta",
+        "tolerancia_frio": "media",
+        "notas": "Muy adaptable a distintas altitudes y temperaturas con buen manejo de ventilaciÃ³n."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["galpon_abierto", "ambiente_controlado"],
+        "densidad_aves_m2_clima_calido": 9,
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Gran equilibrio entre velocidad de crecimiento, conversiÃ³n y rendimiento de carne",
+        "Alta uniformidad en parvada"
+      ],
+      "desventajas": [
+        "Sensible a humedad en cama (riesgo de dermatitis plantar si no se mantiene seca)"
+      ]
+    },
+    {
+      "id": "hubbard-redbro",
+      "nombre": "Hubbard Redbro",
+      "categoria": "crecimiento_lento",
+      "produccion": {
+        "dias_sacrificio_min": 56,
+        "dias_sacrificio_max": 70,
+        "peso_vivo_min_kg": 2.2,
+        "peso_vivo_max_kg": 2.6,
+        "conversion_alimenticia_fcr": { "min": 2.10, "max": 2.30 },
+        "rendimiento_canal_porcentaje": 71
+      },
+      "clima": {
+        "ideal": ["tropical", "templado", "variado"],
+        "tolerancia_calor": "muy_alta",
+        "tolerancia_frio": "alta",
+        "notas": "Plumaje rojo rÃºstico ideal para crianza al aire libre en climas cÃ¡lidos."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "campero", "semi_intensivo"],
+        "densidad_aves_m2_clima_calido": 7,
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "Excelente vitalidad y movilidad para pastoreo sin problemas cardÃ­acos ni de patas",
+        "Carne de textura firme y sabor tradicional muy valorada en mercados camperos"
+      ],
+      "desventajas": [
+        "Ciclo mÃ¡s largo (8 a 10 semanas) y mayor consumo acumulado de alimento"
+      ]
+    },
+    {
+      "id": "sasso-label-rouge",
+      "nombre": "Sasso (LÃ­nea Label Rouge)",
+      "categoria": "crecimiento_lento",
+      "produccion": {
+        "dias_sacrificio_min": 70,
+        "dias_sacrificio_max": 84,
+        "peso_vivo_min_kg": 2.1,
+        "peso_vivo_max_kg": 2.5,
+        "conversion_alimenticia_fcr": { "min": 2.30, "max": 2.50 },
+        "rendimiento_canal_porcentaje": 70
+      },
+      "clima": {
+        "ideal": ["templado", "calido", "tropical"],
+        "tolerancia_calor": "muy_alta",
+        "tolerancia_frio": "alta",
+        "notas": "AltÃ­sima rusticidad para sistemas extensivos y climas exigentes."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "organico", "campero"],
+        "densidad_aves_m2_clima_calido": 6,
+        "reproducible_en_granja": false
+      },
+      "beneficios": [
+        "EstÃ¡ndar mundial para pollo campero y orgÃ¡nico gourmet",
+        "Excelente forrajeadora y resistencia natural a enfermedades"
+      ],
+      "desventajas": [
+        "Requiere venderse a precio diferencial para ser rentable por su conversiÃ³n alimenticia"
+      ]
+    },
+    {
+      "id": "doble-proposito-pura",
+      "nombre": "Razas Puras (Plymouth Rock / Sussex)",
+      "categoria": "raza_pura",
+      "produccion": {
+        "dias_sacrificio_min": 90,
+        "dias_sacrificio_max": 120,
+        "peso_vivo_min_kg": 2.5,
+        "peso_vivo_max_kg": 3.2,
+        "conversion_alimenticia_fcr": { "min": 2.80, "max": 3.20 },
+        "rendimiento_canal_porcentaje": 68
+      },
+      "clima": {
+        "ideal": ["frio", "templado"],
+        "tolerancia_calor": "baja",
+        "tolerancia_frio": "muy_alta",
+        "notas": "Excelentes en zonas frÃ­as o de montaÃ±a."
+      },
+      "manejo": {
+        "sistemas_recomendados": ["pastoreo", "traspatio"],
+        "densidad_aves_m2_clima_calido": 5,
+        "reproducible_en_granja": true
+      },
+      "beneficios": [
+        "Reproducible en la propia granja (pie de crÃ­a propio)",
+        "Doble propÃ³sito (carne y huevo) y altÃ­sima rusticidad"
+      ],
+      "desventajas": [
+        "Crecimiento muy lento y alto consumo de alimento por kilo de carne"
+      ]
+    }
+  ],
+  "checklist_engorde": [
+    {
+      "id": "estres_calorico",
+      "titulo": "Control de estrÃ©s calÃ³rico",
+      "descripcion": "A partir del dÃ­a 25 el pollo genera mucho calor metabÃ³lico. Temperaturas >28 Â°C reducen el consumo de alimento y pueden causar mortalidad por golpe de calor."
+    },
+    {
+      "id": "fases_nutricion",
+      "titulo": "AlimentaciÃ³n por fases",
+      "descripcion": "Requiere 3 dietas distintas: Iniciador (dÃ­as 1-14, ~22% proteÃ­na), Crecimiento (dÃ­as 15-28, ~20% proteÃ­na) y Finalizador (dÃ­a 29+ con ~18% proteÃ­na y alta energÃ­a)."
+    },
+    {
+      "id": "densidad_galpon",
+      "titulo": "Densidad de aves por metro cuadrado",
+      "descripcion": "En clima cÃ¡lido con galpÃ³n abierto no superar 8-10 aves/mÂ²; en clima templado 10-12 aves/mÂ²."
+    },
+    {
+      "id": "manejo_cama",
+      "titulo": "Calidad y humedad de la cama",
+      "descripcion": "La cama hÃºmeda libera amonÃ­aco, daÃ±a las vÃ­as respiratorias y provoca lesiones en patas y pechuga."
+    },
+    {
+      "id": "consumo_agua",
+      "titulo": "Disponibilidad y temperatura del agua",
+      "descripcion": "El pollo bebe ~2 litros de agua por cada kilo de alimento consumido. Si el agua supera los 25 Â°C, baja su consumo y frena su ganancia de peso."
+    }
+  ]
+}
+

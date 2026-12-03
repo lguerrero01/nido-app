@@ -1,0 +1,92 @@
+<ion-header>
+  <app-toolbar title="Tienda" />
+</ion-header>
+
+<ion-content>
+  <div class="max-w">
+    <div class="hero">
+      <img src="assets/logo.svg" alt="Nido" />
+      <div class="rate">
+        <small>Tasa del día</small>
+        <strong>{{ rate() ? (rate() | number: '1.2-2') + ' Bs/USD' : '—' }}</strong>
+      </div>
+    </div>
+
+    <ion-searchbar
+      placeholder="Buscar productos o aves"
+      [value]="search()"
+      (ionInput)="search.set($any($event).detail.value ?? '')"
+    />
+
+    <div class="chips">
+      @for (c of categories; track c) {
+      <ion-chip [outline]="category() !== c" color="primary" (click)="toggleCategory(c)">{{ c }}</ion-chip>
+      }
+    </div>
+
+    @if (error()) {
+    <ion-text color="danger"
+      ><p class="ion-padding">No se pudo cargar la tienda. Revisa la conexión con Supabase.</p></ion-text
+    >
+    } @if (browsing()) { @if (banners().length) {
+    <div class="banners">
+      @for (b of banners(); track b.id) {
+      <a [href]="b.link ?? null"><img [src]="b.image_url" alt="Publicidad" /></a>
+      }
+    </div>
+    } @for (h of highlights(); track h.title) { @if (h.items.length) {
+    <h2 class="nido-section-title">{{ h.title }}</h2>
+    <div class="nido-grid ion-padding-horizontal">
+      @for (p of h.items; track p.id) {
+      <ng-container
+        *ngTemplateOutlet="card; context: { $implicit: productItem(p), subtitle: p.brand, description: p.description }"
+      />
+      }
+    </div>
+    } } } @if (filteredBirds().length) {
+    <h2 class="nido-section-title">Aves en venta</h2>
+    <div class="nido-grid ion-padding-horizontal">
+      @for (b of filteredBirds(); track b.id) {
+      <ng-container
+        *ngTemplateOutlet="card; context: {
+              $implicit: birdItem(b),
+              subtitle: b.age_weeks + ' semanas',
+              description: b.description,
+              vaccines: b.vaccines.join(', ')
+            }"
+      />
+      }
+    </div>
+    } @if (filteredProducts().length) {
+    <h2 class="nido-section-title">Productos</h2>
+    <div class="nido-grid ion-padding-horizontal">
+      @for (p of filteredProducts(); track p.id) {
+      <ng-container
+        *ngTemplateOutlet="card; context: { $implicit: productItem(p), subtitle: p.brand, description: p.description }"
+      />
+      }
+    </div>
+    }
+
+    <p class="ion-padding ion-text-center note">Todos los precios incluyen envío.</p>
+  </div>
+
+  <!-- Tarjeta común para productos y aves -->
+  <ng-template #card let-item let-subtitle="subtitle" let-description="description" let-vaccines="vaccines">
+    <ion-card>
+      @if (item.image) { <img [src]="item.image" [alt]="item.name" loading="lazy" /> }
+      <ion-card-header>
+        <ion-card-title>{{ item.name }}</ion-card-title>
+        <ion-card-subtitle>{{ subtitle }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        @if (vaccines) {
+        <p><b>Vacunas:</b> {{ vaccines }}</p>
+        }
+        <p>{{ description }}</p>
+        <p class="price">{{ item.price_usd | currency: 'USD' }}</p>
+        <ion-button expand="block" size="small" color="danger" (click)="add(item)">Agregar al carrito</ion-button>
+      </ion-card-content>
+    </ion-card>
+  </ng-template>
+</ion-content>

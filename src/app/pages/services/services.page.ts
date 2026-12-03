@@ -1,0 +1,67 @@
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { IonButton, IonContent, IonHeader, IonItem, IonText, IonTextarea } from '@ionic/angular';
+
+import { CatalogService } from '../../core/catalog.service';
+import type { ServiceType } from '../../core/models';
+import { SERVICES } from '../../core/models';
+import { ToolbarComponent } from '../../shared/toolbar.component';
+
+/** Solicitud de servicio (asesoría, visitas, despachos, veterinaria) guardada en service_requests. */
+@Component({
+  selector: 'app-services',
+  imports: [IonHeader, IonContent, IonItem, IonTextarea, IonButton, IonText, FormsModule, ToolbarComponent],
+  template: `
+    <ion-header><app-toolbar [title]="info().title" /></ion-header>
+    <ion-content class="ion-padding">
+      <div class="max-w narrow">
+        <p>{{ info().intro }}</p>
+        @if (sent()) {
+          <ion-text color="tertiary"><p>Recibimos tu solicitud. Te contactaremos pronto.</p></ion-text>
+        } @else {
+          <ion-item>
+            <ion-textarea
+              label="Mensaje"
+              labelPlacement="stacked"
+              [autoGrow]="true"
+              rows="5"
+              [(ngModel)]="message"
+              placeholder="Ubicación, tipo y cantidad de aves, qué necesitas…"
+            />
+          </ion-item>
+          @if (error()) {
+            <ion-text color="danger"
+              ><p>{{ error() }}</p></ion-text
+            >
+          }
+          <ion-button expand="block" class="ion-margin-top" [disabled]="!message.trim() || sending()" (click)="send()"
+            >Enviar solicitud</ion-button
+          >
+        }
+      </div>
+    </ion-content>
+  `,
+})
+export class ServicesPage {
+  private readonly catalog = inject(CatalogService);
+
+  readonly type = input.required<ServiceType>();
+  readonly info = computed(() => SERVICES[this.type()] ?? SERVICES.asesoria);
+  readonly sending = signal(false);
+  readonly sent = signal(false);
+  readonly error = signal('');
+  message = '';
+
+  async send(): Promise<void> {
+    this.sending.set(true);
+    this.error.set('');
+    try {
+      await this.catalog.requestService(this.type(), this.message.trim());
+      this.sent.set(true);
+    } catch {
+      this.error.set('No se pudo enviar. Intenta de nuevo.');
+    } finally {
+      this.sending.set(false);
+    }
+  }
+}
