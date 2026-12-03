@@ -77,3 +77,6 @@ Thumbs.db
 
 # Playwright MCP
 /.playwright-mcp
+
+# Supabase CLI
+/supabase/.temp
