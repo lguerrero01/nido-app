@@ -20,7 +20,7 @@
         "ideal": ["templado", "calido"],
         "tolerancia_calor": "media_alta",
         "tolerancia_frio": "media",
-        "notas": "Muy usada en LatinoamÃ©rica; requiere excelente ventilaciÃ³n a partir de la semana 4."
+        "notas": "Muy usada en Latinoamérica; requiere excelente ventilación a partir de la semana 4."
       },
       "manejo": {
         "sistemas_recomendados": ["galpon_abierto", "ambiente_controlado"],
@@ -28,13 +28,13 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "La conversiÃ³n alimenticia mÃ¡s eficiente del mercado",
-        "Crecimiento muy rÃ¡pido en etapas tempranas",
-        "Excelente uniformidad de lote y buen desempeÃ±o con dietas de menor costo"
+        "La conversión alimenticia más eficiente del mercado",
+        "Crecimiento muy rápido en etapas tempranas",
+        "Excelente uniformidad de lote y buen desempeño con dietas de menor costo"
       ],
       "desventajas": [
-        "Susceptible a problemas metabÃ³licos (ascitis, muerte sÃºbita) si falla la ventilaciÃ³n",
-        "Propensa a problemas de patas si crece demasiado rÃ¡pido sin control"
+        "Susceptible a problemas metabólicos (ascitis, muerte súbita) si falla la ventilación",
+        "Propensa a problemas de patas si crece demasiado rápido sin control"
       ]
     },
     {
@@ -53,7 +53,7 @@
         "ideal": ["templado", "fresco"],
         "tolerancia_calor": "media",
         "tolerancia_frio": "alta",
-        "notas": "Rinde mejor en climas templados o galpones con buena extracciÃ³n de aire."
+        "notas": "Rinde mejor en climas templados o galpones con buena extracción de aire."
       },
       "manejo": {
         "sistemas_recomendados": ["galpon_abierto", "ambiente_controlado"],
@@ -66,7 +66,7 @@
         "Excelente ganancia de peso en aves llevadas a pesos pesados (>3 kg)"
       ],
       "desventajas": [
-        "Exige dietas de alta densidad nutricional y aminoÃ¡cidos para alcanzar su potencial"
+        "Exige dietas de alta densidad nutricional y aminoácidos para alcanzar su potencial"
       ]
     },
     {
@@ -93,9 +93,9 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "Alta resistencia al estrÃ©s calÃ³rico y variaciones de manejo",
+        "Alta resistencia al estrés calórico y variaciones de manejo",
         "Patas fuertes con muy baja incidencia de cojeras",
-        "Emplume rÃ¡pido y buena respuesta inmunolÃ³gica"
+        "Emplume rápido y buena respuesta inmunológica"
       ],
       "desventajas": [
         "Rendimiento de pechuga ligeramente menor que Ross 308 en pesos muy altos"
@@ -117,7 +117,7 @@
         "ideal": ["templado", "calido"],
         "tolerancia_calor": "media_alta",
         "tolerancia_frio": "media",
-        "notas": "Muy adaptable a distintas altitudes y temperaturas con buen manejo de ventilaciÃ³n."
+        "notas": "Muy adaptable a distintas altitudes y temperaturas con buen manejo de ventilación."
       },
       "manejo": {
         "sistemas_recomendados": ["galpon_abierto", "ambiente_controlado"],
@@ -125,7 +125,7 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "Gran equilibrio entre velocidad de crecimiento, conversiÃ³n y rendimiento de carne",
+        "Gran equilibrio entre velocidad de crecimiento, conversión y rendimiento de carne",
         "Alta uniformidad en parvada"
       ],
       "desventajas": [
@@ -148,7 +148,7 @@
         "ideal": ["tropical", "templado", "variado"],
         "tolerancia_calor": "muy_alta",
         "tolerancia_frio": "alta",
-        "notas": "Plumaje rojo rÃºstico ideal para crianza al aire libre en climas cÃ¡lidos."
+        "notas": "Plumaje rojo rústico ideal para crianza al aire libre en climas cálidos."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "campero", "semi_intensivo"],
@@ -156,16 +156,16 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "Excelente vitalidad y movilidad para pastoreo sin problemas cardÃ­acos ni de patas",
+        "Excelente vitalidad y movilidad para pastoreo sin problemas cardíacos ni de patas",
         "Carne de textura firme y sabor tradicional muy valorada en mercados camperos"
       ],
       "desventajas": [
-        "Ciclo mÃ¡s largo (8 a 10 semanas) y mayor consumo acumulado de alimento"
+        "Ciclo más largo (8 a 10 semanas) y mayor consumo acumulado de alimento"
       ]
     },
     {
       "id": "sasso-label-rouge",
-      "nombre": "Sasso (LÃ­nea Label Rouge)",
+      "nombre": "Sasso (Línea Label Rouge)",
       "categoria": "crecimiento_lento",
       "produccion": {
         "dias_sacrificio_min": 70,
@@ -179,7 +179,7 @@
         "ideal": ["templado", "calido", "tropical"],
         "tolerancia_calor": "muy_alta",
         "tolerancia_frio": "alta",
-        "notas": "AltÃ­sima rusticidad para sistemas extensivos y climas exigentes."
+        "notas": "Altísima rusticidad para sistemas extensivos y climas exigentes."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "organico", "campero"],
@@ -187,11 +187,11 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "EstÃ¡ndar mundial para pollo campero y orgÃ¡nico gourmet",
+        "Estándar mundial para pollo campero y orgánico gourmet",
         "Excelente forrajeadora y resistencia natural a enfermedades"
       ],
       "desventajas": [
-        "Requiere venderse a precio diferencial para ser rentable por su conversiÃ³n alimenticia"
+        "Requiere venderse a precio diferencial para ser rentable por su conversión alimenticia"
       ]
     },
     {
@@ -210,7 +210,7 @@
         "ideal": ["frio", "templado"],
         "tolerancia_calor": "baja",
         "tolerancia_frio": "muy_alta",
-        "notas": "Excelentes en zonas frÃ­as o de montaÃ±a."
+        "notas": "Excelentes en zonas frías o de montaña."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "traspatio"],
@@ -218,8 +218,8 @@
         "reproducible_en_granja": true
       },
       "beneficios": [
-        "Reproducible en la propia granja (pie de crÃ­a propio)",
-        "Doble propÃ³sito (carne y huevo) y altÃ­sima rusticidad"
+        "Reproducible en la propia granja (pie de cría propio)",
+        "Doble propósito (carne y huevo) y altísima rusticidad"
       ],
       "desventajas": [
         "Crecimiento muy lento y alto consumo de alimento por kilo de carne"
@@ -229,28 +229,28 @@
   "checklist_engorde": [
     {
       "id": "estres_calorico",
-      "titulo": "Control de estrÃ©s calÃ³rico",
-      "descripcion": "A partir del dÃ­a 25 el pollo genera mucho calor metabÃ³lico. Temperaturas >28 Â°C reducen el consumo de alimento y pueden causar mortalidad por golpe de calor."
+      "titulo": "Control de estrés calórico",
+      "descripcion": "A partir del día 25 el pollo genera mucho calor metabólico. Temperaturas >28 °C reducen el consumo de alimento y pueden causar mortalidad por golpe de calor."
     },
     {
       "id": "fases_nutricion",
-      "titulo": "AlimentaciÃ³n por fases",
-      "descripcion": "Requiere 3 dietas distintas: Iniciador (dÃ­as 1-14, ~22% proteÃ­na), Crecimiento (dÃ­as 15-28, ~20% proteÃ­na) y Finalizador (dÃ­a 29+ con ~18% proteÃ­na y alta energÃ­a)."
+      "titulo": "Alimentación por fases",
+      "descripcion": "Requiere 3 dietas distintas: Iniciador (días 1-14, ~22% proteína), Crecimiento (días 15-28, ~20% proteína) y Finalizador (día 29+ con ~18% proteína y alta energía)."
     },
     {
       "id": "densidad_galpon",
       "titulo": "Densidad de aves por metro cuadrado",
-      "descripcion": "En clima cÃ¡lido con galpÃ³n abierto no superar 8-10 aves/mÂ²; en clima templado 10-12 aves/mÂ²."
+      "descripcion": "En clima cálido con galpón abierto no superar 8-10 aves/m²; en clima templado 10-12 aves/m²."
     },
     {
       "id": "manejo_cama",
       "titulo": "Calidad y humedad de la cama",
-      "descripcion": "La cama hÃºmeda libera amonÃ­aco, daÃ±a las vÃ­as respiratorias y provoca lesiones en patas y pechuga."
+      "descripcion": "La cama húmeda libera amoníaco, daña las vías respiratorias y provoca lesiones en patas y pechuga."
     },
     {
       "id": "consumo_agua",
       "titulo": "Disponibilidad y temperatura del agua",
-      "descripcion": "El pollo bebe ~2 litros de agua por cada kilo de alimento consumido. Si el agua supera los 25 Â°C, baja su consumo y frena su ganancia de peso."
+      "descripcion": "El pollo bebe ~2 litros de agua por cada kilo de alimento consumido. Si el agua supera los 25 °C, baja su consumo y frena su ganancia de peso."
     }
   ]
 }

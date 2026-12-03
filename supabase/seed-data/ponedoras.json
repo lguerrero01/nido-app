@@ -20,7 +20,7 @@
         "ideal": ["templado", "calido"],
         "tolerancia_calor": "alta",
         "tolerancia_frio": "media",
-        "notas": "Tolera bien climas tropicales siempre que cuente con ventilaciÃ³n adecuada."
+        "notas": "Tolera bien climas tropicales siempre que cuente con ventilación adecuada."
       },
       "manejo": {
         "sistemas_recomendados": ["jaula", "piso", "pastoreo"],
@@ -29,13 +29,13 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "Excelente conversiÃ³n alimenticia",
-        "Temperamento sumamente dÃ³cil y fÃ¡cil manejo para principiantes",
+        "Excelente conversión alimenticia",
+        "Temperamento sumamente dócil y fácil manejo para principiantes",
         "Alta persistencia de postura hasta las 80-90 semanas"
       ],
       "desventajas": [
-        "Propensa a hÃ­gado graso si se sobrealimenta",
-        "El tamaÃ±o del huevo crece demasiado al final del ciclo debilitando la cÃ¡scara"
+        "Propensa a hígado graso si se sobrealimenta",
+        "El tamaño del huevo crece demasiado al final del ciclo debilitando la cáscara"
       ]
     },
     {
@@ -56,7 +56,7 @@
         "ideal": ["templado", "fresco"],
         "tolerancia_calor": "media",
         "tolerancia_frio": "alta",
-        "notas": "Soporta calor moderado si se controla el estrÃ©s calÃ³rico."
+        "notas": "Soporta calor moderado si se controla el estrés calórico."
       },
       "manejo": {
         "sistemas_recomendados": ["jaula", "piso", "aviario"],
@@ -65,12 +65,12 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "CÃ¡scara marrÃ³n muy uniforme y resistente",
+        "Cáscara marrón muy uniforme y resistente",
         "Alta viabilidad y baja mortalidad en crianza y postura",
         "Excelente calidad interna del huevo"
       ],
       "desventajas": [
-        "Exigente en calidad nutricional (aminoÃ¡cidos y calcio precisos)",
+        "Exigente en calidad nutricional (aminoácidos y calcio precisos)",
         "Puede presentar picaje si hay hacinamiento o exceso de luz"
       ]
     },
@@ -91,7 +91,7 @@
         "ideal": ["calido", "tropical"],
         "tolerancia_calor": "alta",
         "tolerancia_frio": "media",
-        "notas": "Destaca en climas cÃ¡lidos y hÃºmedos frente a otras lÃ­neas marrones."
+        "notas": "Destaca en climas cálidos y húmedos frente a otras líneas marrones."
       },
       "manejo": {
         "sistemas_recomendados": ["jaula", "piso"],
@@ -100,12 +100,12 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "Mejor pigmentaciÃ³n de cÃ¡scara marrÃ³n del mercado",
+        "Mejor pigmentación de cáscara marrón del mercado",
         "Bajo consumo de alimento por docena producida",
-        "Gran resistencia Ã³sea en ciclos largos de hasta 100 semanas"
+        "Gran resistencia ósea en ciclos largos de hasta 100 semanas"
       ],
       "desventajas": [
-        "Algo mÃ¡s nerviosa ante ruidos bruscos o cambios de personal en el galpÃ³n"
+        "Algo más nerviosa ante ruidos bruscos o cambios de personal en el galpón"
       ]
     },
     {
@@ -134,13 +134,13 @@
         "reproducible_en_granja": false
       },
       "beneficios": [
-        "Consumo mÃ­nimo de alimento y altÃ­sima eficiencia econÃ³mica",
-        "Excelente calidad y resistencia de cÃ¡scara en ciclos largos",
+        "Consumo mínimo de alimento y altísima eficiencia económica",
+        "Excelente calidad y resistencia de cáscara en ciclos largos",
         "Sobresaliente tolerancia al calor"
       ],
       "desventajas": [
         "Temperamento muy nervioso y asustadizo",
-        "No recomendada para pastoreo abierto (vuela fÃ¡cil y sufre estrÃ©s)",
+        "No recomendada para pastoreo abierto (vuela fácil y sufre estrés)",
         "Bajo valor de carne de descarte por su poco peso"
       ]
     },
@@ -161,7 +161,7 @@
         "ideal": ["templado", "calido"],
         "tolerancia_calor": "muy_alta",
         "tolerancia_frio": "baja",
-        "notas": "Excelente rendimiento en zonas cÃ¡lidas con manejo intensivo."
+        "notas": "Excelente rendimiento en zonas cálidas con manejo intensivo."
       },
       "manejo": {
         "sistemas_recomendados": ["jaula", "aviario"],
@@ -171,7 +171,7 @@
       },
       "beneficios": [
         "Campeona absoluta en volumen total de huevos por ciclo",
-        "Muy baja conversiÃ³n alimenticia",
+        "Muy baja conversión alimenticia",
         "Gran persistencia de postura"
       ],
       "desventajas": [
@@ -196,7 +196,7 @@
         "ideal": ["tropical", "templado", "variado"],
         "tolerancia_calor": "alta",
         "tolerancia_frio": "media",
-        "notas": "Rinde muy bien en climas tropicales y condiciones de manejo mÃ¡s rÃºsticas."
+        "notas": "Rinde muy bien en climas tropicales y condiciones de manejo más rústicas."
       },
       "manejo": {
         "sistemas_recomendados": ["piso", "pastoreo", "jaula"],
@@ -206,10 +206,10 @@
       },
       "beneficios": [
         "Gran rusticidad y adaptabilidad a diferentes ambientes",
-        "Bajo Ã­ndice de huevos puestos fuera del nido en piso o pastoreo"
+        "Bajo índice de huevos puestos fuera del nido en piso o pastoreo"
       ],
       "desventajas": [
-        "Ligero mayor consumo de alimento comparado con otras lÃ­neas comerciales"
+        "Ligero mayor consumo de alimento comparado con otras líneas comerciales"
       ]
     },
     {
@@ -229,7 +229,7 @@
         "ideal": ["templado", "frio_moderado"],
         "tolerancia_calor": "media",
         "tolerancia_frio": "alta",
-        "notas": "DiseÃ±ada especialmente para sistemas alternativos y libres de jaula."
+        "notas": "Diseñada especialmente para sistemas alternativos y libres de jaula."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "aviario", "piso"],
@@ -262,7 +262,7 @@
         "ideal": ["calido", "seco"],
         "tolerancia_calor": "muy_alta",
         "tolerancia_frio": "baja",
-        "notas": "Su cresta grande es propensa a congelaciÃ³n en climas de frÃ­o extremo."
+        "notas": "Su cresta grande es propensa a congelación en climas de frío extremo."
       },
       "manejo": {
         "sistemas_recomendados": ["intensivo", "semi_intensivo"],
@@ -271,12 +271,12 @@
         "reproducible_en_granja": true
       },
       "beneficios": [
-        "No suele encluecarse (no pierde dÃ­as de postura incubando)",
+        "No suele encluecarse (no pierde días de postura incubando)",
         "Excelente forrajeadora y bajo consumo de alimento",
-        "Puede reproducirse en la granja manteniendo su genÃ©tica"
+        "Puede reproducirse en la granja manteniendo su genética"
       ],
       "desventajas": [
-        "Muy nerviosa, ruidosa y difÃ­cil de contener con cercas bajas"
+        "Muy nerviosa, ruidosa y difícil de contener con cercas bajas"
       ]
     },
     {
@@ -296,7 +296,7 @@
         "ideal": ["frio", "templado"],
         "tolerancia_calor": "media",
         "tolerancia_frio": "muy_alta",
-        "notas": "Muy resistente al frÃ­o, humedad y cambios bruscos de temperatura."
+        "notas": "Muy resistente al frío, humedad y cambios bruscos de temperatura."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "traspatio"],
@@ -305,7 +305,7 @@
         "reproducible_en_granja": true
       },
       "beneficios": [
-        "Ave sumamente rÃºstica y resistente a enfermedades comunes",
+        "Ave sumamente rústica y resistente a enfermedades comunes",
         "Buen peso corporal (2.5-3 kg) para aprovechar carne al descarte",
         "Reproducible en granja"
       ],
@@ -330,7 +330,7 @@
         "ideal": ["frio", "humedo", "templado"],
         "tolerancia_calor": "baja",
         "tolerancia_frio": "muy_alta",
-        "notas": "ContinÃºa poniendo aceptablemente durante meses frÃ­os o de invierno."
+        "notas": "Continúa poniendo aceptablemente durante meses fríos o de invierno."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "doble_proposito"],
@@ -339,11 +339,11 @@
         "reproducible_en_granja": true
       },
       "beneficios": [
-        "Doble propÃ³sito real (carne de buena calidad y huevo)",
-        "Muy dÃ³cil, ideal para crianza familiar, agroturismo o huevo gourmet"
+        "Doble propósito real (carne de buena calidad y huevo)",
+        "Muy dócil, ideal para crianza familiar, agroturismo o huevo gourmet"
       ],
       "desventajas": [
-        "Menor frecuencia de postura que las lÃ­neas comerciales",
+        "Menor frecuencia de postura que las líneas comerciales",
         "Tendencia a acumular grasa si no tiene espacio para ejercitarse"
       ]
     },
@@ -364,7 +364,7 @@
         "ideal": ["templado", "frio"],
         "tolerancia_calor": "media",
         "tolerancia_frio": "alta",
-        "notas": "Muy adaptable tanto al frÃ­o como al calor moderado."
+        "notas": "Muy adaptable tanto al frío como al calor moderado."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "semi_intensivo"],
@@ -374,11 +374,11 @@
       },
       "beneficios": [
         "Mayor capacidad de postura entre las razas puras pesadas",
-        "Extremadamente dÃ³cil y excelente forrajeadora",
-        "Buena producciÃ³n de carne"
+        "Extremadamente dócil y excelente forrajeadora",
+        "Buena producción de carne"
       ],
       "desventajas": [
-        "Mayor consumo de alimento que una hÃ­brida",
+        "Mayor consumo de alimento que una híbrida",
         "Cierta tendencia a la cloquez en primavera/verano"
       ]
     },
@@ -399,7 +399,7 @@
         "ideal": ["frio", "humedo"],
         "tolerancia_calor": "baja",
         "tolerancia_frio": "muy_alta",
-        "notas": "Su plumaje denso la protege muy bien del frÃ­o y la lluvia."
+        "notas": "Su plumaje denso la protege muy bien del frío y la lluvia."
       },
       "manejo": {
         "sistemas_recomendados": ["pastoreo", "doble_proposito"],
@@ -408,7 +408,7 @@
         "reproducible_en_granja": true
       },
       "beneficios": [
-        "Excelente ave de doble propÃ³sito",
+        "Excelente ave de doble propósito",
         "Muy mansa y gran buscadora de alimento en pastoreo"
       ],
       "desventajas": [
@@ -420,27 +420,27 @@
     {
       "id": "mercado_local",
       "titulo": "Preferencia del mercado local",
-      "descripcion": "En LatinoamÃ©rica el consumidor suele preferir y pagar mejor el huevo marrÃ³n, mientras que la industria panadera/pastelera busca volumen y menor precio en el huevo blanco."
+      "descripcion": "En Latinoamérica el consumidor suele preferir y pagar mejor el huevo marrón, mientras que la industria panadera/pastelera busca volumen y menor precio en el huevo blanco."
     },
     {
       "id": "sistema_alojamiento",
       "titulo": "Sistema de alojamiento",
-      "descripcion": "Jaula o galpÃ³n cerrado maximizan eficiencia con lÃ­neas hÃ­bridas; pastoreo o libre de jaula requieren aves rÃºsticas como Bovans, Novogen, Rhode Island o Australorp."
+      "descripcion": "Jaula o galpón cerrado maximizan eficiencia con líneas híbridas; pastoreo o libre de jaula requieren aves rústicas como Bovans, Novogen, Rhode Island o Australorp."
     },
     {
       "id": "costo_alimento",
-      "titulo": "RelaciÃ³n costo de alimento vs. producciÃ³n",
-      "descripcion": "El alimento representa entre el 65% y 75% del costo operativo. Las razas puras comen ~25% mÃ¡s y ponen ~20% menos que las hÃ­bridas; requieren vender el huevo a precio diferencial (campero/orgÃ¡nico)."
+      "titulo": "Relación costo de alimento vs. producción",
+      "descripcion": "El alimento representa entre el 65% y 75% del costo operativo. Las razas puras comen ~25% más y ponen ~20% menos que las híbridas; requieren vender el huevo a precio diferencial (campero/orgánico)."
     },
     {
       "id": "edad_compra",
-      "titulo": "Edad de adquisiciÃ³n del lote",
-      "descripcion": "Pollita de 1 dÃ­a es econÃ³mica pero requiere calefacciÃ³n, vacunaciÃ³n estricta y 18 semanas sin ingresos. Pollona pre-postura (15-16 semanas) cuesta mÃ¡s pero produce casi de inmediato."
+      "titulo": "Edad de adquisición del lote",
+      "descripcion": "Pollita de 1 día es económica pero requiere calefacción, vacunación estricta y 18 semanas sin ingresos. Pollona pre-postura (15-16 semanas) cuesta más pero produce casi de inmediato."
     },
     {
       "id": "fotoperiodo",
-      "titulo": "Control de horas luz (FotoperÃ­odo)",
-      "descripcion": "Toda ponedora comercial requiere entre 14 y 16 horas de luz diaria (natural + artificial) para mantener el estÃ­mulo hormonal de postura."
+      "titulo": "Control de horas luz (Fotoperíodo)",
+      "descripcion": "Toda ponedora comercial requiere entre 14 y 16 horas de luz diaria (natural + artificial) para mantener el estímulo hormonal de postura."
     }
   ]
 }

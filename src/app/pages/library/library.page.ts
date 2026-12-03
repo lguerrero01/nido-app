@@ -55,7 +55,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           <div class="nido-grid ion-padding">
             @for (a of articles(); track a.id) {
               <ion-card [routerLink]="['/articulo', a.slug]" button>
-                <img [src]="a.cover_image || 'assets/logo.svg'" [alt]="a.title" />
+                <img
+                  [src]="a.cover_image || 'assets/logo.svg'"
+                  [class.placeholder]="!a.cover_image"
+                  [alt]="a.title"
+                  loading="lazy"
+                />
                 <ion-card-header>
                   <ion-card-title>
                     @if (!auth.hasFullAccess()) {
@@ -84,6 +89,10 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
       object-fit: cover;
       width: 100%;
       background: var(--nido-cream);
+    }
+    img.placeholder {
+      object-fit: contain;
+      padding: 20%;
     }
     ion-card-title {
       font-size: 1rem;

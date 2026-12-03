@@ -47,7 +47,7 @@ values
     ],
     "tolerancia_calor": "alta",
     "tolerancia_frio": "media",
-    "notas": "Tolera bien climas tropicales siempre que cuente con ventilaciÃ³n adecuada."
+    "notas": "Tolera bien climas tropicales siempre que cuente con ventilación adecuada."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -63,13 +63,13 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "Excelente conversiÃ³n alimenticia",
-    "Temperamento sumamente dÃ³cil y fÃ¡cil manejo para principiantes",
+    "Excelente conversión alimenticia",
+    "Temperamento sumamente dócil y fácil manejo para principiantes",
     "Alta persistencia de postura hasta las 80-90 semanas"
   ],
   "desventajas": [
-    "Propensa a hÃ­gado graso si se sobrealimenta",
-    "El tamaÃ±o del huevo crece demasiado al final del ciclo debilitando la cÃ¡scara"
+    "Propensa a hígado graso si se sobrealimenta",
+    "El tamaño del huevo crece demasiado al final del ciclo debilitando la cáscara"
   ]
 }$json$::jsonb,
     1, true
@@ -122,7 +122,7 @@ values
     ],
     "tolerancia_calor": "media",
     "tolerancia_frio": "alta",
-    "notas": "Soporta calor moderado si se controla el estrÃ©s calÃ³rico."
+    "notas": "Soporta calor moderado si se controla el estrés calórico."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -138,12 +138,12 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "CÃ¡scara marrÃ³n muy uniforme y resistente",
+    "Cáscara marrón muy uniforme y resistente",
     "Alta viabilidad y baja mortalidad en crianza y postura",
     "Excelente calidad interna del huevo"
   ],
   "desventajas": [
-    "Exigente en calidad nutricional (aminoÃ¡cidos y calcio precisos)",
+    "Exigente en calidad nutricional (aminoácidos y calcio precisos)",
     "Puede presentar picaje si hay hacinamiento o exceso de luz"
   ]
 }$json$::jsonb,
@@ -192,7 +192,7 @@ values
     ],
     "tolerancia_calor": "alta",
     "tolerancia_frio": "media",
-    "notas": "Destaca en climas cÃ¡lidos y hÃºmedos frente a otras lÃ­neas marrones."
+    "notas": "Destaca en climas cálidos y húmedos frente a otras líneas marrones."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -207,12 +207,12 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "Mejor pigmentaciÃ³n de cÃ¡scara marrÃ³n del mercado",
+    "Mejor pigmentación de cáscara marrón del mercado",
     "Bajo consumo de alimento por docena producida",
-    "Gran resistencia Ã³sea en ciclos largos de hasta 100 semanas"
+    "Gran resistencia ósea en ciclos largos de hasta 100 semanas"
   ],
   "desventajas": [
-    "Algo mÃ¡s nerviosa ante ruidos bruscos o cambios de personal en el galpÃ³n"
+    "Algo más nerviosa ante ruidos bruscos o cambios de personal en el galpón"
   ]
 }$json$::jsonb,
     3, true
@@ -277,13 +277,13 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "Consumo mÃ­nimo de alimento y altÃ­sima eficiencia econÃ³mica",
-    "Excelente calidad y resistencia de cÃ¡scara en ciclos largos",
+    "Consumo mínimo de alimento y altísima eficiencia económica",
+    "Excelente calidad y resistencia de cáscara en ciclos largos",
     "Sobresaliente tolerancia al calor"
   ],
   "desventajas": [
     "Temperamento muy nervioso y asustadizo",
-    "No recomendada para pastoreo abierto (vuela fÃ¡cil y sufre estrÃ©s)",
+    "No recomendada para pastoreo abierto (vuela fácil y sufre estrés)",
     "Bajo valor de carne de descarte por su poco peso"
   ]
 }$json$::jsonb,
@@ -333,7 +333,7 @@ values
     ],
     "tolerancia_calor": "muy_alta",
     "tolerancia_frio": "baja",
-    "notas": "Excelente rendimiento en zonas cÃ¡lidas con manejo intensivo."
+    "notas": "Excelente rendimiento en zonas cálidas con manejo intensivo."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -349,7 +349,7 @@ values
   },
   "beneficios": [
     "Campeona absoluta en volumen total de huevos por ciclo",
-    "Muy baja conversiÃ³n alimenticia",
+    "Muy baja conversión alimenticia",
     "Gran persistencia de postura"
   ],
   "desventajas": [
@@ -402,7 +402,7 @@ values
     ],
     "tolerancia_calor": "alta",
     "tolerancia_frio": "media",
-    "notas": "Rinde muy bien en climas tropicales y condiciones de manejo mÃ¡s rÃºsticas."
+    "notas": "Rinde muy bien en climas tropicales y condiciones de manejo más rústicas."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -419,10 +419,10 @@ values
   },
   "beneficios": [
     "Gran rusticidad y adaptabilidad a diferentes ambientes",
-    "Bajo Ã­ndice de huevos puestos fuera del nido en piso o pastoreo"
+    "Bajo índice de huevos puestos fuera del nido en piso o pastoreo"
   ],
   "desventajas": [
-    "Ligero mayor consumo de alimento comparado con otras lÃ­neas comerciales"
+    "Ligero mayor consumo de alimento comparado con otras líneas comerciales"
   ]
 }$json$::jsonb,
     6, true
@@ -469,7 +469,7 @@ values
     ],
     "tolerancia_calor": "media",
     "tolerancia_frio": "alta",
-    "notas": "DiseÃ±ada especialmente para sistemas alternativos y libres de jaula."
+    "notas": "Diseñada especialmente para sistemas alternativos y libres de jaula."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -537,7 +537,7 @@ values
     ],
     "tolerancia_calor": "muy_alta",
     "tolerancia_frio": "baja",
-    "notas": "Su cresta grande es propensa a congelaciÃ³n en climas de frÃ­o extremo."
+    "notas": "Su cresta grande es propensa a congelación en climas de frío extremo."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -552,12 +552,12 @@ values
     "reproducible_en_granja": true
   },
   "beneficios": [
-    "No suele encluecarse (no pierde dÃ­as de postura incubando)",
+    "No suele encluecarse (no pierde días de postura incubando)",
     "Excelente forrajeadora y bajo consumo de alimento",
-    "Puede reproducirse en la granja manteniendo su genÃ©tica"
+    "Puede reproducirse en la granja manteniendo su genética"
   ],
   "desventajas": [
-    "Muy nerviosa, ruidosa y difÃ­cil de contener con cercas bajas"
+    "Muy nerviosa, ruidosa y difícil de contener con cercas bajas"
   ]
 }$json$::jsonb,
     8, true
@@ -605,7 +605,7 @@ values
     ],
     "tolerancia_calor": "media",
     "tolerancia_frio": "muy_alta",
-    "notas": "Muy resistente al frÃ­o, humedad y cambios bruscos de temperatura."
+    "notas": "Muy resistente al frío, humedad y cambios bruscos de temperatura."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -620,7 +620,7 @@ values
     "reproducible_en_granja": true
   },
   "beneficios": [
-    "Ave sumamente rÃºstica y resistente a enfermedades comunes",
+    "Ave sumamente rústica y resistente a enfermedades comunes",
     "Buen peso corporal (2.5-3 kg) para aprovechar carne al descarte",
     "Reproducible en granja"
   ],
@@ -674,7 +674,7 @@ values
     ],
     "tolerancia_calor": "baja",
     "tolerancia_frio": "muy_alta",
-    "notas": "ContinÃºa poniendo aceptablemente durante meses frÃ­os o de invierno."
+    "notas": "Continúa poniendo aceptablemente durante meses fríos o de invierno."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -689,11 +689,11 @@ values
     "reproducible_en_granja": true
   },
   "beneficios": [
-    "Doble propÃ³sito real (carne de buena calidad y huevo)",
-    "Muy dÃ³cil, ideal para crianza familiar, agroturismo o huevo gourmet"
+    "Doble propósito real (carne de buena calidad y huevo)",
+    "Muy dócil, ideal para crianza familiar, agroturismo o huevo gourmet"
   ],
   "desventajas": [
-    "Menor frecuencia de postura que las lÃ­neas comerciales",
+    "Menor frecuencia de postura que las líneas comerciales",
     "Tendencia a acumular grasa si no tiene espacio para ejercitarse"
   ]
 }$json$::jsonb,
@@ -743,7 +743,7 @@ values
     ],
     "tolerancia_calor": "media",
     "tolerancia_frio": "alta",
-    "notas": "Muy adaptable tanto al frÃ­o como al calor moderado."
+    "notas": "Muy adaptable tanto al frío como al calor moderado."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -759,11 +759,11 @@ values
   },
   "beneficios": [
     "Mayor capacidad de postura entre las razas puras pesadas",
-    "Extremadamente dÃ³cil y excelente forrajeadora",
-    "Buena producciÃ³n de carne"
+    "Extremadamente dócil y excelente forrajeadora",
+    "Buena producción de carne"
   ],
   "desventajas": [
-    "Mayor consumo de alimento que una hÃ­brida",
+    "Mayor consumo de alimento que una híbrida",
     "Cierta tendencia a la cloquez en primavera/verano"
   ]
 }$json$::jsonb,
@@ -811,7 +811,7 @@ values
     ],
     "tolerancia_calor": "baja",
     "tolerancia_frio": "muy_alta",
-    "notas": "Su plumaje denso la protege muy bien del frÃ­o y la lluvia."
+    "notas": "Su plumaje denso la protege muy bien del frío y la lluvia."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -826,7 +826,7 @@ values
     "reproducible_en_granja": true
   },
   "beneficios": [
-    "Excelente ave de doble propÃ³sito",
+    "Excelente ave de doble propósito",
     "Muy mansa y gran buscadora de alimento en pastoreo"
   ],
   "desventajas": [
@@ -880,7 +880,7 @@ values
     ],
     "tolerancia_calor": "media_alta",
     "tolerancia_frio": "media",
-    "notas": "Muy usada en LatinoamÃ©rica; requiere excelente ventilaciÃ³n a partir de la semana 4."
+    "notas": "Muy usada en Latinoamérica; requiere excelente ventilación a partir de la semana 4."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -891,13 +891,13 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "La conversiÃ³n alimenticia mÃ¡s eficiente del mercado",
-    "Crecimiento muy rÃ¡pido en etapas tempranas",
-    "Excelente uniformidad de lote y buen desempeÃ±o con dietas de menor costo"
+    "La conversión alimenticia más eficiente del mercado",
+    "Crecimiento muy rápido en etapas tempranas",
+    "Excelente uniformidad de lote y buen desempeño con dietas de menor costo"
   ],
   "desventajas": [
-    "Susceptible a problemas metabÃ³licos (ascitis, muerte sÃºbita) si falla la ventilaciÃ³n",
-    "Propensa a problemas de patas si crece demasiado rÃ¡pido sin control"
+    "Susceptible a problemas metabólicos (ascitis, muerte súbita) si falla la ventilación",
+    "Propensa a problemas de patas si crece demasiado rápido sin control"
   ]
 }$json$::jsonb,
     1, true
@@ -946,7 +946,7 @@ values
     ],
     "tolerancia_calor": "media",
     "tolerancia_frio": "alta",
-    "notas": "Rinde mejor en climas templados o galpones con buena extracciÃ³n de aire."
+    "notas": "Rinde mejor en climas templados o galpones con buena extracción de aire."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -962,7 +962,7 @@ values
     "Excelente ganancia de peso en aves llevadas a pesos pesados (>3 kg)"
   ],
   "desventajas": [
-    "Exige dietas de alta densidad nutricional y aminoÃ¡cidos para alcanzar su potencial"
+    "Exige dietas de alta densidad nutricional y aminoácidos para alcanzar su potencial"
   ]
 }$json$::jsonb,
     2, true
@@ -1022,9 +1022,9 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "Alta resistencia al estrÃ©s calÃ³rico y variaciones de manejo",
+    "Alta resistencia al estrés calórico y variaciones de manejo",
     "Patas fuertes con muy baja incidencia de cojeras",
-    "Emplume rÃ¡pido y buena respuesta inmunolÃ³gica"
+    "Emplume rápido y buena respuesta inmunológica"
   ],
   "desventajas": [
     "Rendimiento de pechuga ligeramente menor que Ross 308 en pesos muy altos"
@@ -1075,7 +1075,7 @@ values
     ],
     "tolerancia_calor": "media_alta",
     "tolerancia_frio": "media",
-    "notas": "Muy adaptable a distintas altitudes y temperaturas con buen manejo de ventilaciÃ³n."
+    "notas": "Muy adaptable a distintas altitudes y temperaturas con buen manejo de ventilación."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -1086,7 +1086,7 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "Gran equilibrio entre velocidad de crecimiento, conversiÃ³n y rendimiento de carne",
+    "Gran equilibrio entre velocidad de crecimiento, conversión y rendimiento de carne",
     "Alta uniformidad en parvada"
   ],
   "desventajas": [
@@ -1139,7 +1139,7 @@ values
     ],
     "tolerancia_calor": "muy_alta",
     "tolerancia_frio": "alta",
-    "notas": "Plumaje rojo rÃºstico ideal para crianza al aire libre en climas cÃ¡lidos."
+    "notas": "Plumaje rojo rústico ideal para crianza al aire libre en climas cálidos."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -1151,11 +1151,11 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "Excelente vitalidad y movilidad para pastoreo sin problemas cardÃ­acos ni de patas",
+    "Excelente vitalidad y movilidad para pastoreo sin problemas cardíacos ni de patas",
     "Carne de textura firme y sabor tradicional muy valorada en mercados camperos"
   ],
   "desventajas": [
-    "Ciclo mÃ¡s largo (8 a 10 semanas) y mayor consumo acumulado de alimento"
+    "Ciclo más largo (8 a 10 semanas) y mayor consumo acumulado de alimento"
   ]
 }$json$::jsonb,
     5, true
@@ -1163,7 +1163,7 @@ values
   (
     (select id from public.library_sections where slug = $text$de-engorde$text$),
     $text$sasso-label-rouge$text$,
-    $text$Sasso (LÃ­nea Label Rouge)$text$,
+    $text$Sasso (Línea Label Rouge)$text$,
     $md$## Beneficios
 - Estándar mundial para pollo campero y orgánico gourmet
 - Excelente forrajeadora y resistencia natural a enfermedades
@@ -1183,7 +1183,7 @@ values
 - Reproducible en granja: no.$md$,
     $json${
   "id": "sasso-label-rouge",
-  "nombre": "Sasso (LÃ­nea Label Rouge)",
+  "nombre": "Sasso (Línea Label Rouge)",
   "categoria": "crecimiento_lento",
   "produccion": {
     "dias_sacrificio_min": 70,
@@ -1204,7 +1204,7 @@ values
     ],
     "tolerancia_calor": "muy_alta",
     "tolerancia_frio": "alta",
-    "notas": "AltÃ­sima rusticidad para sistemas extensivos y climas exigentes."
+    "notas": "Altísima rusticidad para sistemas extensivos y climas exigentes."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -1216,11 +1216,11 @@ values
     "reproducible_en_granja": false
   },
   "beneficios": [
-    "EstÃ¡ndar mundial para pollo campero y orgÃ¡nico gourmet",
+    "Estándar mundial para pollo campero y orgánico gourmet",
     "Excelente forrajeadora y resistencia natural a enfermedades"
   ],
   "desventajas": [
-    "Requiere venderse a precio diferencial para ser rentable por su conversiÃ³n alimenticia"
+    "Requiere venderse a precio diferencial para ser rentable por su conversión alimenticia"
   ]
 }$json$::jsonb,
     6, true
@@ -1268,7 +1268,7 @@ values
     ],
     "tolerancia_calor": "baja",
     "tolerancia_frio": "muy_alta",
-    "notas": "Excelentes en zonas frÃ­as o de montaÃ±a."
+    "notas": "Excelentes en zonas frías o de montaña."
   },
   "manejo": {
     "sistemas_recomendados": [
@@ -1279,8 +1279,8 @@ values
     "reproducible_en_granja": true
   },
   "beneficios": [
-    "Reproducible en la propia granja (pie de crÃ­a propio)",
-    "Doble propÃ³sito (carne y huevo) y altÃ­sima rusticidad"
+    "Reproducible en la propia granja (pie de cría propio)",
+    "Doble propósito (carne y huevo) y altísima rusticidad"
   ],
   "desventajas": [
     "Crecimiento muy lento y alto consumo de alimento por kilo de carne"
