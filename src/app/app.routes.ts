@@ -42,7 +42,26 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [adminGuard],
-    loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage),
+    children: [
+      { path: '', loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage) },
+      {
+        path: 'membresias',
+        loadComponent: () => import('./pages/admin/admin-memberships.page').then((m) => m.AdminMembershipsPage),
+      },
+      {
+        path: 'solicitudes',
+        loadComponent: () => import('./pages/admin/admin-requests.page').then((m) => m.AdminRequestsPage),
+      },
+      { path: 'tasa', loadComponent: () => import('./pages/admin/admin-rate.page').then((m) => m.AdminRatePage) },
+      {
+        path: 'productos',
+        loadComponent: () => import('./pages/admin/admin-products.page').then((m) => m.AdminProductsPage),
+      },
+      {
+        path: 'productos/:id',
+        loadComponent: () => import('./pages/admin/admin-product-form.page').then((m) => m.AdminProductFormPage),
+      },
+    ],
   },
   { path: '**', redirectTo: 'tienda' },
 ];

@@ -82,6 +82,8 @@ export interface LibraryArticle extends LibraryArticlePreview {
 }
 
 export type ServiceType = 'asesoria' | 'visita' | 'despacho' | 'veterinaria';
+/** Tipos de service_requests en la base. 'vacunacion' no tiene página propia. */
+export type ServiceRequestType = ServiceType | 'vacunacion';
 
 /** Servicios que se solicitan desde /servicios/:type. El menú se arma con esta lista. */
 export const SERVICES: Record<ServiceType, { title: string; intro: string; icon: string }> = {
@@ -98,3 +100,46 @@ export const SERVICES: Record<ServiceType, { title: string; intro: string; icon:
   despacho: { title: 'Despachos', intro: 'Consulta zonas y tiempos de despacho de tu pedido.', icon: 'car-outline' },
   veterinaria: { title: 'Veterinaria', intro: 'Consulta con un veterinario avícola.', icon: 'medkit-outline' },
 };
+
+export const serviceTitle = (type: ServiceRequestType): string =>
+  type === 'vacunacion' ? 'Vacunación' : SERVICES[type].title;
+
+/** Búsqueda de productos por nombre o marca. `query` ya en minúsculas. */
+export const matchesProduct = (p: Product, query: string): boolean =>
+  `${p.name} ${p.brand ?? ''}`.toLowerCase().includes(query);
+
+// Panel de administración
+
+export type SubscriptionStatus = 'pending' | 'active' | 'expired' | 'cancelled';
+export type RequestStatus = 'pending' | 'in_progress' | 'done';
+
+export type Customer = Pick<Profile, 'full_name' | 'username' | 'company_name' | 'phone'>;
+
+export const customerName = (u: Customer): string => u.company_name || u.full_name || u.username || 'Sin nombre';
+
+export interface AdminSubscription {
+  id: string;
+  status: SubscriptionStatus;
+  payment_reference: string | null;
+  amount_usd: number;
+  created_at: string;
+  ends_at: string | null;
+  plan: Pick<MembershipPlan, 'name'>;
+  user: Customer;
+}
+
+export interface AdminServiceRequest {
+  id: string;
+  type: ServiceRequestType;
+  message: string;
+  status: RequestStatus;
+  created_at: string;
+  user: Customer;
+}
+
+export interface ExchangeRate {
+  id: string;
+  rate_date: string;
+  usd_to_ves: number;
+  source: string;
+}

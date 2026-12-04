@@ -22,7 +22,7 @@ import { CartService } from '../../core/cart.service';
 import { CatalogService } from '../../core/catalog.service';
 import { loginUrl } from '../../core/guards';
 import type { Banner, BirdForSale, Product, ProductCategory } from '../../core/models';
-import { PRODUCT_CATEGORIES } from '../../core/models';
+import { matchesProduct, PRODUCT_CATEGORIES } from '../../core/models';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
@@ -74,9 +74,7 @@ export class StorePage {
     const q = this.search().toLowerCase();
     const cat = this.category();
     if (cat === 'aves') return [];
-    return this.products().filter(
-      (p) => (!cat || p.category === cat) && (!q || `${p.name} ${p.brand ?? ''}`.toLowerCase().includes(q)),
-    );
+    return this.products().filter((p) => (!cat || p.category === cat) && (!q || matchesProduct(p, q)));
   });
 
   readonly filteredBirds = computed(() => {

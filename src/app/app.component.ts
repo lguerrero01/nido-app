@@ -16,6 +16,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  addOutline,
   bookOutline,
   calculatorOutline,
   carOutline,
@@ -36,12 +37,14 @@ import {
   menuSharp,
   arrowBackSharp,
   chevronBack,
+  chevronForward,
 } from 'ionicons/icons';
 
 import { AuthService } from './core/auth.service';
 import { SERVICES } from './core/models';
 
 addIcons({
+  addOutline,
   bookOutline,
   calculatorOutline,
   carOutline,
@@ -62,6 +65,7 @@ addIcons({
   menuSharp,
   arrowBackSharp,
   chevronBack,
+  chevronForward,
 });
 
 @Component({
