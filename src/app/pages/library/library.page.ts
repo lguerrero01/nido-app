@@ -38,7 +38,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         @for (a of articles(); track a.id) {
           <a class="nido-card article-preview" [routerLink]="['/articulo', a.slug]">
             <img
-              [src]="a.cover_image || 'assets/logo.svg'"
+              [src]="a.cover_image || 'assets/brand/logo-vino-512.png'"
               [class.placeholder]="!a.cover_image"
               alt=""
               loading="lazy"

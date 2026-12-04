@@ -19,17 +19,7 @@ import { CurrencyService } from '../core/currency.service';
           } @else {
             <a class="logo-box" routerLink="/tienda" aria-label="Nido Avicultura, ir a la tienda">
               <span class="logo-icon">
-                <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <path
-                    d="M12 38C12 48 21 54 32 54C43 54 52 48 52 38"
-                    stroke="var(--nido-brown)"
-                    stroke-width="5"
-                    stroke-linecap="round"
-                  />
-                  <path d="M16 43C22 47 42 47 48 43" stroke="var(--nido-orange)" stroke-width="4" stroke-linecap="round" />
-                  <ellipse cx="26" cy="30" rx="8" ry="11" transform="rotate(-12 26 30)" fill="var(--nido-red)" />
-                  <ellipse cx="39" cy="31" rx="7.5" ry="10.5" transform="rotate(14 39 31)" fill="var(--nido-wine)" />
-                </svg>
+                <img src="assets/brand/isotipo-vino-128.png" alt="" width="30" height="30" />
               </span>
               <span><strong>Nido</strong><small>AVICULTURA</small></span>
             </a>
