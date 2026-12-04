@@ -1,0 +1,272 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  AlertController,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonList,
+  IonText,
+  IonToggle,
+} from '@ionic/angular';
+import type { ViewWillEnter } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { arrowDownOutline, arrowUpOutline, trashOutline } from 'ionicons/icons';
+
+import { AdminService } from '../../core/admin.service';
+import type { AdminBanner, BannerInput } from '../../core/models';
+import { LoadingComponent } from '../../shared/loading.component';
+import { ToolbarComponent } from '../../shared/toolbar.component';
+
+import { ImageListComponent } from './image-list.component';
+
+addIcons({ arrowDownOutline, arrowUpOutline, trashOutline });
+
+type BannerRow = AdminBanner & { draftLink: string };
+
+@Component({
+  selector: 'app-admin-banners',
+  imports: [
+    IonHeader,
+    IonContent,
+    IonList,
+    IonItem,
+    IonInput,
+    IonToggle,
+    IonButton,
+    IonIcon,
+    IonText,
+    FormsModule,
+    LoadingComponent,
+    ToolbarComponent,
+    ImageListComponent,
+  ],
+  template: `
+    <ion-header><app-toolbar title="Banners" back="/admin" /></ion-header>
+    <ion-content class="ion-padding">
+      <div class="max-w narrow">
+        @if (banners(); as list) {
+          <app-image-list
+            folder="banners"
+            label="Nuevo banner"
+            [disabled]="busy()"
+            [multiple]="false"
+            [(images)]="newImage"
+            (uploadingChange)="uploading.set($event)"
+          />
+          <ion-button [disabled]="!newImage.length || busy() || uploading()" (click)="create()"
+            >Crear banner</ion-button
+          >
+
+          <ion-list class="ion-margin-top">
+            @for (banner of list; track banner.id; let index = $index) {
+              <ion-item>
+                <div class="banner">
+                  <div class="banner-controls">
+                    <img [src]="banner.image_url" [alt]="'Banner ' + (index + 1)" loading="lazy" />
+                    <ion-toggle
+                      [checked]="banner.active"
+                      [disabled]="busy()"
+                      [attr.aria-label]="'Visible, banner ' + (index + 1)"
+                      (ionChange)="setVisibility(banner, $event.detail.checked)"
+                      >Visible</ion-toggle
+                    >
+                  </div>
+                  <ion-input
+                    label="Enlace"
+                    labelPlacement="stacked"
+                    [(ngModel)]="banner.draftLink"
+                    [disabled]="busy()"
+                  />
+                  <div class="banner-controls">
+                    <ion-button
+                      fill="outline"
+                      [disabled]="busy() || (banner.draftLink.trim() || null) === banner.link"
+                      (click)="update(banner, { link: banner.draftLink.trim() || null })"
+                    >
+                      Guardar enlace
+                    </ion-button>
+                    <ion-button
+                      fill="clear"
+                      [attr.aria-label]="'Subir banner ' + (index + 1)"
+                      [disabled]="busy() || index === 0"
+                      (click)="move(list, index, -1)"
+                    >
+                      <ion-icon slot="icon-only" name="arrow-up-outline" aria-hidden="true" />
+                    </ion-button>
+                    <ion-button
+                      fill="clear"
+                      [attr.aria-label]="'Bajar banner ' + (index + 1)"
+                      [disabled]="busy() || index === list.length - 1"
+                      (click)="move(list, index, 1)"
+                    >
+                      <ion-icon slot="icon-only" name="arrow-down-outline" aria-hidden="true" />
+                    </ion-button>
+                    <ion-button
+                      fill="clear"
+                      color="tertiary"
+                      [attr.aria-label]="'Eliminar banner ' + (index + 1)"
+                      [disabled]="busy()"
+                      (click)="remove(banner)"
+                    >
+                      <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true" />
+                    </ion-button>
+                  </div>
+                </div>
+              </ion-item>
+            } @empty {
+              <p class="nido-empty">Todavía no hay banners. Agrega una imagen para crear el primero.</p>
+            }
+          </ion-list>
+        } @else if (!error()) {
+          <app-loading />
+        }
+        @if (error()) {
+          <ion-text color="danger"
+            ><p role="alert">{{ error() }}</p></ion-text
+          >
+        }
+      </div>
+    </ion-content>
+  `,
+  styles: `
+    .banner {
+      width: 100%;
+      padding-block: 12px;
+    }
+    .banner-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .banner img {
+      width: 112px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: var(--nido-radius);
+    }
+  `,
+})
+export class AdminBannersPage implements ViewWillEnter {
+  private readonly admin = inject(AdminService);
+  private readonly alert = inject(AlertController);
+
+  readonly banners = signal<BannerRow[] | null>(null);
+  readonly busy = signal(false);
+  readonly uploading = signal(false);
+  readonly error = signal('');
+  newImage: string[] = [];
+
+  async ionViewWillEnter(): Promise<void> {
+    this.error.set('');
+    this.banners.set(null);
+    try {
+      await this.load();
+    } catch {
+      this.error.set('No se pudieron cargar los banners. Intenta abrir la página de nuevo.');
+    }
+  }
+
+  private async load(): Promise<void> {
+    const banners = await this.admin.banners();
+    this.banners.set(banners.map((banner) => ({ ...banner, draftLink: banner.link ?? '' })));
+  }
+
+  async create(): Promise<void> {
+    const image = this.newImage[0];
+    const list = this.banners();
+    if (!image || !list || this.uploading()) return;
+    await this.run('No se pudo crear el banner.', async () => {
+      const sortOrder = list.length ? Math.max(...list.map((banner) => banner.sort_order)) + 1 : 0;
+      const banner = await this.admin.createBanner({
+        image_url: image,
+        link: null,
+        active: true,
+        sort_order: sortOrder,
+      });
+      this.banners.set([...list, { ...banner, draftLink: banner.link ?? '' }]);
+      this.newImage = [];
+    });
+  }
+
+  async setVisibility(banner: BannerRow, checked: boolean): Promise<void> {
+    await this.run('No se pudo guardar el cambio.', async () => {
+      this.patchBanner(banner.id, { active: checked });
+      try {
+        await this.admin.updateBanner(banner.id, { active: checked });
+      } catch (error) {
+        this.patchBanner(banner.id, { active: banner.active });
+        throw error;
+      }
+    });
+  }
+
+  async update(banner: BannerRow, patch: Partial<BannerInput>): Promise<void> {
+    await this.run('No se pudo guardar el cambio.', async () => {
+      await this.admin.updateBanner(banner.id, patch);
+      this.patchBanner(banner.id, patch);
+    });
+  }
+
+  private patchBanner(id: string, patch: Partial<BannerInput>): void {
+    this.banners.update((list) => list?.map((row) => (row.id === id ? { ...row, ...patch } : row)) ?? null);
+  }
+
+  async move(list: BannerRow[], index: number, direction: -1 | 1): Promise<void> {
+    await this.run('No se pudo cambiar el orden.', async () => {
+      const neighborIndex = index + direction;
+      const banner = list[index];
+      const neighbor = list[neighborIndex];
+      const updates = [
+        this.admin.updateBanner(banner.id, { sort_order: neighbor.sort_order }),
+        this.admin.updateBanner(neighbor.id, { sort_order: banner.sort_order }),
+      ];
+      try {
+        await Promise.all(updates);
+      } catch (error) {
+        await Promise.allSettled(updates);
+        await this.load();
+        throw error;
+      }
+      const reordered = [...list];
+      reordered[index] = { ...neighbor, sort_order: banner.sort_order };
+      reordered[neighborIndex] = { ...banner, sort_order: neighbor.sort_order };
+      this.banners.set(reordered);
+    });
+  }
+
+  async remove(banner: BannerRow): Promise<void> {
+    await this.run('No se pudo eliminar el banner.', async () => {
+      const dialog = await this.alert.create({
+        header: 'Eliminar banner',
+        message: '¿Quieres eliminar este banner de la tienda?',
+        buttons: [
+          { text: 'Cancelar', role: 'cancel' },
+          { text: 'Eliminar', role: 'confirm' },
+        ],
+      });
+      await dialog.present();
+      const { role } = await dialog.onDidDismiss();
+      if (role !== 'confirm') return;
+      await this.admin.deleteBanner(banner.id);
+      this.banners.update((list) => list?.filter((row) => row.id !== banner.id) ?? null);
+    });
+  }
+
+  private async run(message: string, action: () => Promise<void>): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      await action();
+    } catch {
+      this.error.set(message + ' Intenta de nuevo.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

@@ -37,9 +37,9 @@ export class AdminPage {
     { title: 'Solicitudes de servicio', path: 'solicitudes', icon: 'chatbubbles-outline' },
     { title: 'Tasa de cambio del día', path: 'tasa', icon: 'cash-outline' },
     { title: 'Productos', path: 'productos', icon: 'storefront-outline' },
-    { title: 'Aves en venta', path: null, icon: 'egg-outline' },
-    { title: 'Banners y ofertas', path: null, icon: 'images-outline' },
-    { title: 'Biblioteca (artículos e imágenes)', path: null, icon: 'book-outline' },
+    { title: 'Aves en venta', path: 'aves', icon: 'egg-outline' },
+    { title: 'Banners y ofertas', path: 'banners', icon: 'images-outline' },
+    { title: 'Biblioteca (artículos e imágenes)', path: 'biblioteca', icon: 'book-outline' },
     { title: 'Pedidos', path: null, icon: 'receipt-outline' },
   ];
 }

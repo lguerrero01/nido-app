@@ -61,6 +61,26 @@ export const routes: Routes = [
         path: 'productos/:id',
         loadComponent: () => import('./pages/admin/admin-product-form.page').then((m) => m.AdminProductFormPage),
       },
+      {
+        path: 'aves',
+        loadComponent: () => import('./pages/admin/admin-birds.page').then((m) => m.AdminBirdsPage),
+      },
+      {
+        path: 'aves/:id',
+        loadComponent: () => import('./pages/admin/admin-bird-form.page').then((m) => m.AdminBirdFormPage),
+      },
+      {
+        path: 'banners',
+        loadComponent: () => import('./pages/admin/admin-banners.page').then((m) => m.AdminBannersPage),
+      },
+      {
+        path: 'biblioteca',
+        loadComponent: () => import('./pages/admin/admin-library.page').then((m) => m.AdminLibraryPage),
+      },
+      {
+        path: 'biblioteca/:id',
+        loadComponent: () => import('./pages/admin/admin-article-form.page').then((m) => m.AdminArticleFormPage),
+      },
     ],
   },
   { path: '**', redirectTo: 'tienda' },

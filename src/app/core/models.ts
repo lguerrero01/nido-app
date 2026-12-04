@@ -143,3 +143,38 @@ export interface ExchangeRate {
   usd_to_ves: number;
   source: string;
 }
+
+export type AdminBird = BirdForSale & { active: boolean };
+export type BirdInput = Omit<AdminBird, 'id'>;
+
+export type AdminBanner = Banner & { active: boolean; sort_order: number };
+export type BannerInput = Omit<AdminBanner, 'id'>;
+
+export type AdminArticle = Omit<LibraryArticle, 'data' | 'body'> & {
+  body: string;
+  sort_order: number;
+  published: boolean;
+};
+export type ArticleInput = Omit<AdminArticle, 'id'>;
+
+export function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function librarySectionOptions(sections: LibrarySection[]): { id: string; label: string }[] {
+  const options: { id: string; label: string }[] = [];
+  const visit = (parentId: string | null, prefix: string): void => {
+    for (const section of sections.filter((item) => item.parent_id === parentId)) {
+      const label = prefix ? `${prefix} › ${section.name}` : section.name;
+      options.push({ id: section.id, label });
+      visit(section.id, label);
+    }
+  };
+  visit(null, '');
+  return options;
+}

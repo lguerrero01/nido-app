@@ -1,7 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 
 import type {
+  AdminArticle,
+  AdminBanner,
+  AdminBird,
   AdminServiceRequest,
+  ArticleInput,
+  BannerInput,
+  BirdInput,
   AdminSubscription,
   ExchangeRate,
   Product,
@@ -14,6 +20,9 @@ export type AdminProduct = Product & { active: boolean };
 export type ProductInput = Omit<AdminProduct, 'id'>;
 
 const PRODUCT_COLUMNS = 'id, category, name, brand, price_usd, description, images, is_offer, is_recommended, active';
+const BIRD_COLUMNS = 'id, breed, age_weeks, vaccines, price_usd, description, images, active';
+const BANNER_COLUMNS = 'id, image_url, link, sort_order, active';
+const ARTICLE_COLUMNS = 'id, section_id, slug, title, cover_image, images, body, sort_order, published';
 const CUSTOMER = 'user:profiles(full_name, username, company_name, phone)';
 
 /** Lecturas y escrituras del panel de administración. RLS (admin_all) da el acceso. */
@@ -95,6 +104,79 @@ export class AdminService {
   async saveProduct(id: string | null, product: ProductInput): Promise<void> {
     const query = id ? this.db.from('products').update(product).eq('id', id) : this.db.from('products').insert(product);
     await query.throwOnError();
+  }
+
+  async birds(): Promise<AdminBird[]> {
+    const { data } = await this.db
+      .from('birds_for_sale')
+      .select(BIRD_COLUMNS)
+      .order('created_at', { ascending: false })
+      .throwOnError();
+    return data;
+  }
+
+  async bird(id: string): Promise<AdminBird | null> {
+    const { data } = await this.db
+      .from('birds_for_sale')
+      .select(BIRD_COLUMNS)
+      .eq('id', id)
+      .maybeSingle()
+      .throwOnError();
+    return data;
+  }
+
+  async saveBird(id: string | null, input: BirdInput): Promise<void> {
+    const birds = this.db.from('birds_for_sale');
+    await (id ? birds.update(input).eq('id', id) : birds.insert(input)).throwOnError();
+  }
+
+  async banners(): Promise<AdminBanner[]> {
+    const { data } = await this.db
+      .from('banners')
+      .select(BANNER_COLUMNS)
+      .order('sort_order')
+      .order('id')
+      .throwOnError();
+    return data;
+  }
+
+  async createBanner(input: BannerInput): Promise<AdminBanner> {
+    const { data } = await this.db.from('banners').insert(input).select(BANNER_COLUMNS).single().throwOnError();
+    return data;
+  }
+
+  async updateBanner(id: string, patch: Partial<BannerInput>): Promise<void> {
+    await this.db.from('banners').update(patch).eq('id', id).throwOnError();
+  }
+
+  async deleteBanner(id: string): Promise<void> {
+    await this.db.from('banners').delete().eq('id', id).throwOnError();
+  }
+
+  async articles(sectionId: string): Promise<Pick<AdminArticle, 'id' | 'title' | 'published'>[]> {
+    const { data } = await this.db
+      .from('library_articles')
+      .select('id, title, published')
+      .eq('section_id', sectionId)
+      .order('sort_order')
+      .order('title')
+      .throwOnError();
+    return data;
+  }
+
+  async article(id: string): Promise<AdminArticle | null> {
+    const { data } = await this.db
+      .from('library_articles')
+      .select(ARTICLE_COLUMNS)
+      .eq('id', id)
+      .maybeSingle()
+      .throwOnError();
+    return data;
+  }
+
+  async saveArticle(id: string | null, input: ArticleInput): Promise<void> {
+    const articles = this.db.from('library_articles');
+    await (id ? articles.update(input).eq('id', id) : articles.insert(input)).throwOnError();
   }
 
   /** Sube una imagen al bucket público y devuelve su URL. */

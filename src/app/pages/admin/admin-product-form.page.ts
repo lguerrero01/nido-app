@@ -6,7 +6,6 @@ import {
   IonButton,
   IonContent,
   IonHeader,
-  IonIcon,
   IonInput,
   IonItem,
   IonList,
@@ -16,15 +15,13 @@ import {
   IonTextarea,
   IonToggle,
 } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { imageOutline } from 'ionicons/icons';
 
 import type { ProductInput } from '../../core/admin.service';
 import { AdminService } from '../../core/admin.service';
 import { PRODUCT_CATEGORIES } from '../../core/models';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
-addIcons({ imageOutline });
+import { ImageListComponent } from './image-list.component';
 
 const EMPTY: ProductInput = {
   category: 'alimentos',
@@ -52,9 +49,9 @@ const EMPTY: ProductInput = {
     IonSelectOption,
     IonToggle,
     IonButton,
-    IonIcon,
     IonText,
     FormsModule,
+    ImageListComponent,
     ToolbarComponent,
   ],
   template: `
@@ -101,29 +98,13 @@ const EMPTY: ProductInput = {
           <ion-item><ion-toggle [(ngModel)]="form.active">Visible en la tienda</ion-toggle></ion-item>
         </ion-list>
 
-        <h3 class="nido-section-title">Fotos</h3>
-        @if (!form.images.length) {
-          <p class="nido-empty">Sin fotos. La primera que subas será la portada en la tienda.</p>
-        }
-        <div class="photos">
-          @for (url of form.images; track url; let i = $index) {
-            <div class="photo">
-              <img [src]="url" [alt]="'Foto ' + (i + 1) + ' de ' + (form.name || 'producto')" loading="lazy" />
-              <ion-button
-                fill="clear"
-                color="tertiary"
-                [attr.aria-label]="'Quitar foto ' + (i + 1)"
-                (click)="removeImage(url)"
-              >
-                <ion-icon slot="icon-only" name="trash-outline" />
-              </ion-button>
-            </div>
-          }
-        </div>
-        <input #file type="file" accept="image/*" multiple hidden (change)="upload(file)" />
-        <ion-button fill="outline" [disabled]="uploading()" (click)="file.click()">
-          <ion-icon slot="start" name="image-outline" />{{ uploading() ? 'Subiendo…' : 'Agregar fotos' }}
-        </ion-button>
+        <app-image-list
+          folder="products"
+          [subject]="form.name || 'producto'"
+          emptyMessage="Sin fotos. La primera que subas será la portada en la tienda."
+          [(images)]="form.images"
+          (uploadingChange)="uploading.set($event)"
+        />
 
         @if (error()) {
           <ion-text color="danger"
@@ -139,33 +120,6 @@ const EMPTY: ProductInput = {
         >
       </div>
     </ion-content>
-  `,
-  styles: `
-    .photos {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .photo {
-      position: relative;
-    }
-    .photo img {
-      display: block;
-      width: 112px;
-      height: 112px;
-      object-fit: cover;
-      border-radius: var(--nido-radius);
-      box-shadow: var(--nido-shadow-md);
-    }
-    .photo ion-button {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      margin: 0;
-      --border-radius: 50%;
-      --background: rgba(var(--ion-background-color-rgb), 0.92);
-    }
   `,
 })
 export class AdminProductFormPage implements OnInit {
@@ -189,27 +143,6 @@ export class AdminProductFormPage implements OnInit {
     }
     const { id: _id, ...data } = p;
     this.form = data;
-  }
-
-  async upload(input: HTMLInputElement): Promise<void> {
-    const files = Array.from(input.files ?? []);
-    input.value = '';
-    if (!files.length) return;
-    this.uploading.set(true);
-    this.error.set('');
-    try {
-      const urls = await Promise.all(files.map((f) => this.admin.uploadImage('products', f)));
-      this.form.images = [...this.form.images, ...urls];
-    } catch {
-      this.error.set('No se pudo subir alguna foto. Intenta de nuevo.');
-    } finally {
-      this.uploading.set(false);
-    }
-  }
-
-  // El archivo queda en el bucket: solo se quita del producto.
-  removeImage(url: string): void {
-    this.form.images = this.form.images.filter((u) => u !== url);
   }
 
   async save(): Promise<void> {
