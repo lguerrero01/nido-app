@@ -1,7 +1,14 @@
 <ion-header><app-toolbar title="Herramientas" /></ion-header>
-<ion-content>
-  <div class="max-w">
-    <ion-segment [value]="mode()" (ionChange)="mode.set($any($event).detail.value)" scrollable>
+<ion-content class="ion-padding">
+  <div class="max-w narrow nido-card">
+    <h1 class="nido-section-title">Herramientas</h1>
+    <ion-segment
+      class="lib-tabs"
+      mode="ios"
+      [value]="mode()"
+      (ionChange)="mode.set($any($event).detail.value)"
+      scrollable
+    >
       <ion-segment-button value="conversion"><ion-label>Conversión alimenticia</ion-label></ion-segment-button>
       <ion-segment-button value="galpon"><ion-label>Capacidad de galpón</ion-label></ion-segment-button>
       <ion-segment-button value="rentabilidad"><ion-label>Rentabilidad</ion-label></ion-segment-button>
@@ -9,32 +16,31 @@
 
     @switch (mode()) { @case ('conversion') {
     <ng-container *ngTemplateOutlet="fields; context: { $implicit: fcrFields }" />
-    <ion-card class="result"
+    <ion-card class="nido-card"
       ><ion-card-content>
         Conversión alimenticia (FCR)
         <div class="big">{{ fcr() === null ? '—' : (fcr() | number: '1.2-2') }}</div>
         kg de alimento por kg de ave. Referencia en líneas comerciales: 1,55 – 1,70.
       </ion-card-content></ion-card
     >
-    } @case ('galpon') {
-    <ion-list>
-      @for (f of galponFields; track f.label) {
-      <ng-container *ngTemplateOutlet="numberItem; context: { $implicit: f }" />
-      }
-      <ion-item>
-        <ion-select
-          label="Tipo de ave"
-          labelPlacement="stacked"
-          [value]="densityKey()"
-          (ionChange)="densityKey.set($any($event).detail.value)"
-        >
-          @for (d of densities; track d.key) {
-          <ion-select-option [value]="d.key">{{ d.label }} ({{ d.value }}/m²)</ion-select-option>
-          }
-        </ion-select>
-      </ion-item>
-    </ion-list>
-    <ion-card class="result"
+    } @case ('galpon') { @for (f of galponFields; track f.label) {
+    <ng-container *ngTemplateOutlet="numberItem; context: { $implicit: f }" />
+    }
+    <div class="form-group">
+      <ion-select
+        mode="md"
+        fill="outline"
+        label="Tipo de ave"
+        labelPlacement="stacked"
+        [value]="densityKey()"
+        (ionChange)="densityKey.set($any($event).detail.value)"
+      >
+        @for (d of densities; track d.key) {
+        <ion-select-option [value]="d.key">{{ d.label }} ({{ d.value }}/m²)</ion-select-option>
+        }
+      </ion-select>
+    </div>
+    <ion-card class="nido-card"
       ><ion-card-content>
         Área: {{ area() | number: '1.0-1' }} m²
         <div class="big">{{ capacity() | number }} aves</div>
@@ -43,10 +49,10 @@
     >
     } @case ('rentabilidad') {
     <ng-container *ngTemplateOutlet="fields; context: { $implicit: rFields }" />
-    <ion-card class="result"
+    <ion-card class="nido-card"
       ><ion-card-content>
-        Costos: {{ rCost() | currency: 'USD' }} · Ingresos: {{ rIncome() | currency: 'USD' }}
-        <div class="big">{{ rProfit() | currency: 'USD' }}</div>
+        Costos: {{ exchange.formatUsd(rCost()) }} · Ingresos: {{ exchange.formatUsd(rIncome()) }}
+        <div class="big">{{ exchange.formatUsd(rProfit()) }}</div>
         Ganancia{{ rMargin() === null ? '' : ' · margen ' + (rMargin() | number: '1.0-1') + '%' }}
       </ion-card-content></ion-card
     >
@@ -54,8 +60,10 @@
   </div>
 
   <ng-template #numberItem let-f>
-    <ion-item>
+    <div class="form-group">
       <ion-input
+        mode="md"
+        fill="outline"
         type="number"
         inputmode="decimal"
         labelPlacement="stacked"
@@ -63,13 +71,11 @@
         [ngModel]="f.value()"
         (ngModelChange)="f.value.set(+$event)"
       />
-    </ion-item>
+    </div>
   </ng-template>
   <ng-template #fields let-list>
-    <ion-list>
-      @for (f of list; track f.label) {
-      <ng-container *ngTemplateOutlet="numberItem; context: { $implicit: f }" />
-      }
-    </ion-list>
+    @for (f of list; track f.label) {
+    <ng-container *ngTemplateOutlet="numberItem; context: { $implicit: f }" />
+    }
   </ng-template>
 </ion-content>

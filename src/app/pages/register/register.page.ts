@@ -6,9 +6,7 @@ import {
   IonContent,
   IonHeader,
   IonInput,
-  IonItem,
   IonLabel,
-  IonList,
   IonSegment,
   IonSegmentButton,
   IonText,
@@ -26,8 +24,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonSegment,
     IonSegmentButton,
     IonLabel,
-    IonList,
-    IonItem,
     IonInput,
     IonButton,
     IonText,
@@ -39,8 +35,8 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     <ion-header><app-toolbar title="Registro" back="/login" /></ion-header>
     <ion-content class="ion-padding">
       @if (sentTo(); as email) {
-        <div class="max-w narrow" role="status">
-          <h2>Revisa tu correo</h2>
+        <div class="max-w narrow nido-card" role="status">
+          <h2 class="nido-section-title">Revisa tu correo</h2>
           <p>
             Te enviamos un enlace a <strong>{{ email }}</strong> para confirmar tu cuenta. Después de confirmarla,
             ingresa con tu correo y contraseña.
@@ -49,67 +45,97 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           <ion-button expand="block" routerLink="/login">Ir a ingresar</ion-button>
         </div>
       } @else {
-        <form class="max-w narrow" (ngSubmit)="submit()">
-          <ion-segment [(ngModel)]="data.role" name="role">
+        <form class="max-w narrow nido-card" (ngSubmit)="submit()">
+          <h1 class="nido-section-title">Crear cuenta</h1>
+          <ion-segment class="lib-tabs" mode="ios" [(ngModel)]="data.role" name="role">
             <ion-segment-button value="regular"><ion-label>Usuario</ion-label></ion-segment-button>
             <ion-segment-button value="socio"><ion-label>Socio / Empresa</ion-label></ion-segment-button>
           </ion-segment>
 
-          <ion-list>
-            @if (data.role === 'regular') {
-              <ion-item
-                ><ion-input
-                  label="Nombre de usuario"
-                  labelPlacement="stacked"
-                  name="username"
-                  [(ngModel)]="data.username"
-                  required
-              /></ion-item>
-            } @else {
-              <ion-item
-                ><ion-input
-                  label="Nombre de empresa"
-                  labelPlacement="stacked"
-                  name="company"
-                  [(ngModel)]="data.company_name"
-                  required
-              /></ion-item>
-              <ion-item
-                ><ion-input label="Cédula / RIF" labelPlacement="stacked" name="rif" [(ngModel)]="data.rif" required
-              /></ion-item>
-            }
-            <ion-item
-              ><ion-input
-                label="Correo"
+          @if (data.role === 'regular') {
+            <div class="form-group">
+              <ion-input
+                mode="md"
+                fill="outline"
+                label="Nombre de usuario"
                 labelPlacement="stacked"
-                type="email"
-                name="email"
-                [(ngModel)]="data.email"
+                name="username"
+                [(ngModel)]="data.username"
                 required
-            /></ion-item>
-            <ion-item
-              ><ion-input
-                label="N° de teléfono"
+              />
+            </div>
+          } @else {
+            <div class="form-group">
+              <ion-input
+                mode="md"
+                fill="outline"
+                label="Nombre de empresa"
                 labelPlacement="stacked"
-                type="tel"
-                name="phone"
-                [(ngModel)]="data.phone"
+                name="company"
+                [(ngModel)]="data.company_name"
                 required
-            /></ion-item>
-            <ion-item
-              ><ion-input label="Dirección" labelPlacement="stacked" name="address" [(ngModel)]="data.address" required
-            /></ion-item>
-            <ion-item
-              ><ion-input
-                label="Contraseña"
+              />
+            </div>
+            <div class="form-group">
+              <ion-input
+                mode="md"
+                fill="outline"
+                label="Cédula / RIF"
                 labelPlacement="stacked"
-                type="password"
-                name="password"
-                [(ngModel)]="data.password"
-                minlength="8"
+                name="rif"
+                [(ngModel)]="data.rif"
                 required
-            /></ion-item>
-          </ion-list>
+              />
+            </div>
+          }
+          <div class="form-group">
+            <ion-input
+              mode="md"
+              fill="outline"
+              label="Correo"
+              labelPlacement="stacked"
+              type="email"
+              name="email"
+              [(ngModel)]="data.email"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <ion-input
+              mode="md"
+              fill="outline"
+              label="N° de teléfono"
+              labelPlacement="stacked"
+              type="tel"
+              name="phone"
+              [(ngModel)]="data.phone"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <ion-input
+              mode="md"
+              fill="outline"
+              label="Dirección"
+              labelPlacement="stacked"
+              name="address"
+              [(ngModel)]="data.address"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <ion-input
+              mode="md"
+              fill="outline"
+              label="Contraseña"
+              labelPlacement="stacked"
+              type="password"
+              name="password"
+              [(ngModel)]="data.password"
+              minlength="8"
+              required
+            />
+          </div>
 
           @if (error()) {
             <ion-text color="danger"

@@ -41,6 +41,7 @@ export const routes: Routes = [
   // Admin
   {
     path: 'admin',
+    data: { bottomNav: false },
     canActivate: [adminGuard],
     children: [
       { path: '', loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage) },

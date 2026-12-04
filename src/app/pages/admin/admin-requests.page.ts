@@ -9,12 +9,12 @@ import {
   IonList,
   IonSegment,
   IonSegmentButton,
-  ToastController,
 } from '@ionic/angular';
 
 import { AdminService } from '../../core/admin.service';
 import type { AdminServiceRequest, RequestStatus } from '../../core/models';
 import { customerName, serviceTitle } from '../../core/models';
+import { ToastService } from '../../core/toast.service';
 import { LoadingComponent } from '../../shared/loading.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -90,7 +90,7 @@ const EMPTY_TEXT: Record<RequestStatus, string> = {
 })
 export class AdminRequestsPage {
   private readonly admin = inject(AdminService);
-  private readonly toast = inject(ToastController);
+  private readonly toast = inject(ToastService);
 
   readonly next = NEXT;
   readonly status = signal<RequestStatus>('pending');
@@ -106,8 +106,7 @@ export class AdminRequestsPage {
       await this.admin.setRequestStatus(r.id, status);
       this.items.update((xs) => xs?.filter((x) => x.id !== r.id));
     } catch {
-      const t = await this.toast.create({ message: 'No se pudo guardar. Intenta de nuevo.', duration: 2500 });
-      await t.present();
+      await this.toast.show('No se pudo guardar. Intenta de nuevo.', 2500);
     } finally {
       this.busy.set(false);
     }

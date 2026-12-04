@@ -1,16 +1,6 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonIcon } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
 import { CatalogService } from '../../core/catalog.service';
@@ -22,80 +12,92 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
  */
 @Component({
   selector: 'app-library',
-  imports: [
-    IonHeader,
-    IonContent,
-    IonList,
-    IonItem,
-    IonLabel,
-    IonIcon,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    RouterLink,
-    ToolbarComponent,
-  ],
+  imports: [IonHeader, IonContent, IonIcon, IonButton, RouterLink, ToolbarComponent],
   template: `
     <ion-header
       ><app-toolbar [title]="current()?.name ?? 'Biblioteca'" [back]="slug() ? backUrl() : undefined"
     /></ion-header>
-    <ion-content>
-      <div class="max-w">
-        @if (children().length) {
-          <ion-list>
-            @for (s of children(); track s.id) {
-              <ion-item [routerLink]="['/biblioteca', s.slug]">
-                <ion-label>{{ s.name }}</ion-label>
-              </ion-item>
+    <ion-content class="ion-padding">
+      <main class="max-w">
+        <h1 class="nido-section-title">{{ current()?.name ?? 'Biblioteca Avícola Nido' }}</h1>
+        @if (sectionLinks().length) {
+          <nav [class]="compactTabs() ? 'lib-tabs' : 'h-scroll'" aria-label="Secciones de la biblioteca">
+            @for (s of sectionLinks(); track s.id) {
+              @let active = s.id === current()?.id;
+              <a
+                [class]="compactTabs() ? 'lib-tab' : 'chip'"
+                [class.active]="active"
+                [attr.aria-current]="active ? 'page' : null"
+                [routerLink]="['/biblioteca', s.slug]"
+                >{{ s.name }}</a
+              >
             }
-          </ion-list>
+          </nav>
         }
 
-        @if (articles().length) {
-          <div class="nido-grid ion-padding">
-            @for (a of articles(); track a.id) {
-              <ion-card [routerLink]="['/articulo', a.slug]" button>
-                <img
-                  [src]="a.cover_image || 'assets/logo.svg'"
-                  [class.placeholder]="!a.cover_image"
-                  [alt]="a.title"
-                  loading="lazy"
-                />
-                <ion-card-header>
-                  <ion-card-title>
-                    @if (!auth.hasFullAccess()) {
-                      <ion-icon name="lock-closed-outline" />
-                    }
-                    {{ a.title }}
-                  </ion-card-title>
-                </ion-card-header>
-              </ion-card>
-            }
+        @for (a of articles(); track a.id) {
+          <a class="nido-card article-preview" [routerLink]="['/articulo', a.slug]">
+            <img
+              [src]="a.cover_image || 'assets/logo.svg'"
+              [class.placeholder]="!a.cover_image"
+              alt=""
+              loading="lazy"
+            />
+            <span>
+              <strong>{{ a.title }}</strong>
+              <span class="nido-badge">
+                @if (!auth.hasFullAccess()) {
+                  <ion-icon name="lock-closed-outline" aria-hidden="true" /> Membresía
+                } @else {
+                  Artículo
+                }
+              </span>
+            </span>
+          </a>
+        }
+
+        @if (
+          slug() && !children().length && !articles().length && !sectionsRes.isLoading() && !articlesRes.isLoading()
+        ) {
+          <div class="nido-card nido-empty">
+            <ion-icon name="book-outline" aria-hidden="true" />
+            <p>Pronto habrá contenido en esta sección.</p>
+            <ion-button routerLink="/tienda">Ir a la tienda</ion-button>
           </div>
         }
-
-        @if (slug() && !children().length && !articles().length) {
-          <p class="ion-padding ion-text-center">Pronto habrá contenido en esta sección.</p>
-        }
-      </div>
+      </main>
     </ion-content>
   `,
   styles: `
-    ion-card {
-      margin: 0;
+    .article-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--nido-dark);
+      text-decoration: none;
     }
-    img {
-      aspect-ratio: 4 / 3;
+    .article-preview:hover,
+    .lib-tab:not(.active):hover {
+      color: var(--nido-wine);
+    }
+    .article-preview img {
+      flex: 0 0 72px;
+      width: 72px;
+      height: 60px;
       object-fit: cover;
-      width: 100%;
+      border-radius: 8px;
+    }
+    .article-preview img.placeholder {
+      object-fit: contain;
+      padding: 8px;
       background: var(--nido-cream);
     }
-    img.placeholder {
-      object-fit: contain;
-      padding: 20%;
-    }
-    ion-card-title {
-      font-size: 1rem;
+    .article-preview strong {
+      display: block;
+      margin-bottom: 4px;
+      font:
+        500 1rem Rubik,
+        sans-serif;
     }
   `,
 })
@@ -109,6 +111,14 @@ export class LibraryPage {
 
   readonly current = computed(() => this.sections().find((s) => s.slug === this.slug()) ?? null);
   readonly children = computed(() => this.sections().filter((s) => s.parent_id === (this.current()?.id ?? null)));
+  readonly sectionLinks = computed(() => {
+    const current = this.current();
+    const children = this.children();
+    return current && !children.length
+      ? this.sections().filter((section) => section.parent_id === current.parent_id)
+      : children;
+  });
+  readonly compactTabs = computed(() => this.sectionLinks().length <= 4);
   readonly backUrl = computed(() => {
     const parent = this.sections().find((s) => s.id === this.current()?.parent_id);
     return parent ? `/biblioteca/${parent.slug}` : '/biblioteca';

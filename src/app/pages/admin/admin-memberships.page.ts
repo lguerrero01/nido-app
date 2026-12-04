@@ -10,12 +10,12 @@ import {
   IonSegment,
   IonSegmentButton,
   AlertController,
-  ToastController,
 } from '@ionic/angular';
 
 import { AdminService } from '../../core/admin.service';
 import type { AdminSubscription, SubscriptionStatus } from '../../core/models';
 import { customerName } from '../../core/models';
+import { ToastService } from '../../core/toast.service';
 import { LoadingComponent } from '../../shared/loading.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -90,7 +90,7 @@ const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
 })
 export class AdminMembershipsPage {
   private readonly admin = inject(AdminService);
-  private readonly toast = inject(ToastController);
+  private readonly toast = inject(ToastService);
   private readonly alert = inject(AlertController);
 
   readonly status = signal<SubscriptionStatus>('pending');
@@ -129,7 +129,6 @@ export class AdminMembershipsPage {
     } finally {
       this.busy.set(false);
     }
-    const t = await this.toast.create({ message, duration: 2500 });
-    await t.present();
+    await this.toast.show(message, 2500);
   }
 }

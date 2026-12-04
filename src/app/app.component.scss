@@ -1,25 +1,96 @@
-ion-menu ion-content,
-ion-menu ion-list {
-  --background: var(--nido-cream);
-  background: var(--nido-cream);
+.app-shell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
 }
-.menu-logo {
-  height: 56px;
-  margin: 12px 0 4px;
+ion-router-outlet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
-ion-note {
+
+ion-menu {
+  --width: min(285px, 90vw);
+  --background: var(--nido-surface);
+}
+ion-menu::part(container) {
+  box-shadow: -5px 0 20px var(--nido-shadow-strong);
+}
+ion-menu::part(backdrop) {
+  background: var(--nido-dark);
+  backdrop-filter: blur(2px);
+}
+ion-menu ion-content {
+  --background: var(--nido-surface);
+}
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: calc(16px + var(--ion-safe-area-top, 0px)) 16px 16px;
+  background: linear-gradient(135deg, var(--nido-dark), var(--nido-wine));
+  color: var(--nido-cream);
+}
+.sidebar-header strong {
+  font:
+    700 1.2rem Rubik,
+    sans-serif;
+}
+.sidebar-header small {
   display: block;
-  padding: 0 16px 16px;
-  color: var(--nido-brown);
 }
-ion-item {
-  --background: transparent;
-  --color: var(--nido-dark);
+.close-menu {
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
-  margin: 2px 8px;
+  background: #ffffff26;
+  color: white;
+  font-size: 1.3rem;
 }
-ion-item.selected {
-  --background: rgba(168, 30, 46, 0.12);
-  --color: var(--nido-wine);
-  font-weight: 600;
+.sidebar-nav {
+  padding: 12px 12px calc(12px + var(--ion-safe-area-bottom, 0px));
+}
+.nav-group-title {
+  margin: 12px 8px 6px;
+  color: var(--nido-terracotta);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nido-dark);
+  text-align: left;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.nav-item:hover,
+.nav-item.active {
+  background: var(--nido-cream);
+  color: var(--nido-wine);
+}
+.nav-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--nido-cream);
+  color: var(--nido-wine);
+  font-size: 1rem;
+}
+.active .nav-icon {
+  background: var(--nido-wine);
+  color: white;
 }

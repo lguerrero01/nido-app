@@ -9,6 +9,15 @@
   --nido-terracotta: #a64424;
   --nido-brown: #742c15;
   --nido-dark: #3f160a;
+  --nido-surface: #fff8f5;
+  --nido-border: #a6442433;
+  --nido-border-strong: #a6442440;
+  --nido-border-subtle: #742c1526;
+  --nido-muted-on-dark: #d8b4a6;
+  --nido-cream-deep: #f3c4b2;
+  --nido-shadow-strong: #3f160a4d;
+  --nido-shadow-black: #0003;
+  --nido-shadow: 0 4px 14px rgba(63, 22, 10, 0.12);
 
   --ion-color-primary: #a81e2e;
   --ion-color-primary-rgb: 168, 30, 46;
@@ -69,8 +78,8 @@
   --ion-color-medium-tint: #af573a;
 
   --ion-text-color: #3f160a;
-  --ion-background-color: #fffaf7;
-  --ion-background-color-rgb: 255, 250, 247;
-  --ion-toolbar-background: #a81e2e;
+  --ion-background-color: var(--nido-cream);
+  --ion-background-color-rgb: 249, 219, 207;
+  --ion-toolbar-background: linear-gradient(135deg, var(--nido-wine), var(--nido-brown));
   --ion-toolbar-color: #ffffff;
 }

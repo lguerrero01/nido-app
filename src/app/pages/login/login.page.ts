@@ -1,44 +1,43 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonList, IonText } from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonInput, IonText } from '@ionic/angular';
 
 import { AuthService, authErrorMessage } from '../../core/auth.service';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
   selector: 'app-login',
-  imports: [
-    IonHeader,
-    IonContent,
-    IonList,
-    IonItem,
-    IonInput,
-    IonButton,
-    IonText,
-    FormsModule,
-    RouterLink,
-    ToolbarComponent,
-  ],
+  imports: [IonHeader, IonContent, IonInput, IonButton, IonText, FormsModule, RouterLink, ToolbarComponent],
   template: `
     <ion-header><app-toolbar title="Ingresar" /></ion-header>
     <ion-content class="ion-padding">
-      <form class="max-w narrow" (ngSubmit)="submit()">
-        <img src="assets/logo.svg" alt="Nido" />
-        <ion-list>
-          <ion-item
-            ><ion-input label="Correo" labelPlacement="stacked" type="email" name="email" [(ngModel)]="email" required
-          /></ion-item>
-          <ion-item
-            ><ion-input
-              label="Contraseña"
-              labelPlacement="stacked"
-              type="password"
-              name="password"
-              [(ngModel)]="password"
-              required
-          /></ion-item>
-        </ion-list>
+      <form class="max-w narrow nido-card" (ngSubmit)="submit()">
+        <h1 class="nido-section-title">Ingresar</h1>
+        <div class="form-group">
+          <ion-input
+            mode="md"
+            fill="outline"
+            label="Correo"
+            labelPlacement="stacked"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <ion-input
+            mode="md"
+            fill="outline"
+            label="Contraseña"
+            labelPlacement="stacked"
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            required
+          />
+        </div>
         @if (error()) {
           <ion-text color="danger"
             ><p>{{ error() }}</p></ion-text
@@ -48,13 +47,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         <ion-button expand="block" fill="clear" routerLink="/registro">¿No tienes cuenta? Regístrate</ion-button>
       </form>
     </ion-content>
-  `,
-  styles: `
-    img {
-      display: block;
-      height: 64px;
-      margin: 24px auto;
-    }
   `,
 })
 export class LoginPage {

@@ -10,20 +10,20 @@
  */
 
 /* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+@import '@ionic/angular/css/core.css';
 
 /* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
 
 /* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
 /**
  * Ionic Dark Mode
@@ -46,25 +46,41 @@
 :root {
   --ion-font-family: 'Nunito Sans', system-ui, sans-serif;
   --nido-radius: 16px;
-  --nido-shadow-md: 0 4px 12px rgba(63, 22, 10, 0.08);
+
   --nido-shadow-lg: 0 10px 24px rgba(63, 22, 10, 0.14);
 }
 
-h1, h2, h3, ion-title, ion-card-title, .nido-section-title {
+h1,
+h2,
+h3,
+ion-title,
+ion-card-title,
+.nido-section-title {
   font-family: 'Rubik', system-ui, sans-serif;
 }
 
-body { font-size: 16px; line-height: 1.6; }
+body {
+  font-size: 16px;
+  line-height: 1.6;
+}
 
 ion-card {
   border-radius: var(--nido-radius);
-  box-shadow: var(--nido-shadow-md);
+  --background: var(--nido-surface);
+  box-shadow: var(--nido-shadow);
   transition: box-shadow 200ms ease;
 }
-ion-card.ion-activatable:hover { box-shadow: var(--nido-shadow-lg); }
+ion-card.ion-activatable:hover {
+  box-shadow: var(--nido-shadow-lg);
+}
 
-ion-button { --border-radius: 12px; min-height: 44px; font-weight: 600; text-transform: none; letter-spacing: 0; }
-ion-chip { min-height: 36px; }
+ion-button {
+  --border-radius: 12px;
+  min-height: 44px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
 
 ion-item {
   --highlight-color-focused: var(--nido-wine);
@@ -74,9 +90,20 @@ ion-item {
   outline: 3px solid rgba(168, 30, 46, 0.45);
   outline-offset: 2px;
 }
+.on-dark :focus-visible,
+.on-dark ion-button::part(native):focus-visible,
+.on-dark ion-menu-button::part(native):focus-visible,
+.on-dark ion-back-button::part(native):focus-visible {
+  outline-color: var(--nido-cream);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 .nido-grid {
@@ -84,22 +111,15 @@ ion-item {
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 12px;
 }
-.nido-section-title {
-  color: var(--nido-brown);
-  font-weight: 700;
-  margin: 20px 16px 8px;
-}
 .max-w {
-  max-width: 1100px;
+  max-width: 960px;
   margin: 0 auto;
 }
-.max-w.narrow { max-width: 560px; }
+.max-w.narrow {
+  max-width: 560px;
+}
 
 /* Estado vacío de listas */
-.nido-empty {
-  margin: 24px 16px;
-  color: var(--nido-brown);
-}
 .nido-actions {
   display: flex;
   flex-wrap: wrap;
@@ -112,4 +132,215 @@ ion-item {
 /* Botones de solo ícono: área táctil mínima de 44px */
 ion-button:has(ion-icon[slot='icon-only']) {
   min-width: 44px;
+}
+
+.nido-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 10px;
+  color: var(--nido-dark);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.nido-section-title::before {
+  content: '';
+  flex: 0 0 5px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--nido-red);
+}
+.nido-card {
+  background: var(--nido-surface);
+  border-radius: 14px;
+  border-inline-start: 5px solid var(--nido-orange);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--nido-shadow);
+}
+.nido-card.danger {
+  border-inline-start-color: var(--nido-red);
+}
+.nido-card p {
+  line-height: 1.5;
+}
+.nido-card > .nido-section-title:first-child {
+  margin-top: 0;
+}
+.nido-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--nido-cream);
+  color: var(--nido-wine);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+}
+.nido-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 24px 14px;
+  color: var(--nido-brown);
+}
+.nido-empty > ion-icon {
+  font-size: 2rem;
+  color: var(--nido-wine);
+}
+
+ion-button.button-solid:not(.ion-color),
+ion-button.button-solid.ion-color-primary {
+  --background: linear-gradient(135deg, var(--nido-red), var(--nido-wine));
+  --background-hover: var(--nido-wine);
+  --color: white;
+  --border-radius: 10px;
+  --box-shadow: 0 3px 10px #a81e2e4d;
+  font-weight: 800;
+}
+ion-input[fill='outline'],
+ion-select[fill='outline'],
+ion-textarea[fill='outline'] {
+  --border-width: 1.5px;
+  --border-style: solid;
+  --border-color: var(--nido-terracotta);
+  --border-radius: 9px;
+  --highlight-color: var(--nido-wine);
+  --highlight-color-focused: var(--nido-wine);
+  --background: var(--nido-surface);
+  min-height: 44px;
+}
+.form-group {
+  margin: 10px 0;
+}
+
+.h-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 4px 12px;
+  margin-inline: -4px;
+}
+.h-scroll::-webkit-scrollbar {
+  display: none;
+}
+.chip,
+.lib-tab {
+  min-height: 44px;
+  color: var(--nido-brown);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.chip {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border: 1.5px solid var(--nido-terracotta);
+  border-radius: 20px;
+  background: var(--nido-surface);
+  white-space: nowrap;
+}
+.chip.active,
+.lib-tab.active {
+  background: var(--nido-wine);
+  color: white;
+  border-color: var(--nido-wine);
+}
+.lib-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 6px;
+  background: var(--nido-surface);
+  border: 1px solid var(--nido-border-strong);
+  border-radius: 12px;
+}
+.lib-tab {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: transparent;
+  text-align: center;
+  border-radius: 8px;
+}
+ion-segment.lib-tabs {
+  --background: var(--nido-surface);
+}
+ion-segment.lib-tabs ion-segment-button {
+  --indicator-color: var(--nido-wine);
+  --color: var(--nido-brown);
+  --color-checked: white;
+  --border-radius: 8px;
+  min-height: 44px;
+}
+a.chip,
+a.lib-tab {
+  text-decoration: none;
+}
+a.chip {
+  display: grid;
+  place-items: center;
+}
+button:not(:disabled),
+a[href],
+ion-button,
+ion-menu-button,
+ion-back-button {
+  cursor: pointer;
+}
+
+.cart-badge {
+  border-radius: 10px;
+  padding: 1px 5px;
+  background: var(--nido-red);
+  color: white;
+  font-size: 0.65rem;
+  line-height: 1.25;
+  font-weight: 800;
+}
+ion-toast {
+  --background: var(--nido-dark);
+  --color: var(--nido-cream);
+  --button-color: var(--nido-cream);
+  --border-radius: 20px;
+  --box-shadow: 0 4px 12px var(--nido-shadow-strong);
+  font-weight: 700;
+}
+
+ion-button.button-solid.ion-color-primary::part(native) {
+  background: var(--background);
+}
+ion-searchbar.search-box {
+  padding: 0;
+  margin-bottom: 10px;
+  --background: var(--nido-surface);
+  --color: var(--nido-dark);
+  --icon-color: var(--nido-terracotta);
+  --placeholder-color: var(--nido-brown);
+  --placeholder-opacity: 1;
+  --border-radius: 10px;
+  --box-shadow: none;
+  border: 1.5px solid var(--nido-terracotta);
+  border-radius: 12px;
+}
+ion-searchbar.search-box:focus-within {
+  outline: 2px solid var(--nido-wine);
+}
+ion-searchbar.search-box .searchbar-input {
+  min-height: 44px;
+  padding-inline-end: 48px;
+}
+ion-searchbar.search-box .searchbar-clear-button {
+  min-width: 44px;
+  min-height: 44px;
+  inset-inline-end: 0;
+}
+ion-searchbar.search-box .searchbar-clear-button:focus-visible {
+  outline: 2px solid var(--nido-wine);
+  outline-offset: -4px;
 }

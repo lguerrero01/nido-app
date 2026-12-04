@@ -1,19 +1,8 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-import {
-  IonApp,
-  IonContent,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonListHeader,
-  IonMenu,
-  IonMenuToggle,
-  IonNote,
-  IonRouterOutlet,
-  IonSplitPane,
-} from '@ionic/angular';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import type { ActivatedRouteSnapshot } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { IonApp, IonContent, IonIcon, IonMenu, IonMenuToggle, IonRouterOutlet } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   addOutline,
@@ -21,6 +10,9 @@ import {
   calculatorOutline,
   carOutline,
   cartOutline,
+  closeOutline,
+  cubeOutline,
+  searchOutline,
   chatbubblesOutline,
   informationCircleOutline,
   lockClosedOutline,
@@ -39,9 +31,12 @@ import {
   chevronBack,
   chevronForward,
 } from 'ionicons/icons';
+import { filter } from 'rxjs';
 
 import { AuthService } from './core/auth.service';
 import { SERVICES } from './core/models';
+import { COMMON_PAGES } from './core/nav';
+import { BottomNavComponent } from './shared/bottom-nav.component';
 
 addIcons({
   addOutline,
@@ -49,6 +44,9 @@ addIcons({
   calculatorOutline,
   carOutline,
   cartOutline,
+  closeOutline,
+  cubeOutline,
+  searchOutline,
   chatbubblesOutline,
   informationCircleOutline,
   lockClosedOutline,
@@ -68,37 +66,75 @@ addIcons({
   chevronForward,
 });
 
+interface MenuPage {
+  title: string;
+  url: string;
+  icon: string;
+  exact?: boolean;
+}
+
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
   imports: [
     IonApp,
-    IonSplitPane,
     IonMenu,
     IonContent,
-    IonList,
-    IonListHeader,
-    IonNote,
     IonMenuToggle,
-    IonItem,
     IonIcon,
-    IonLabel,
     IonRouterOutlet,
     RouterLink,
     RouterLinkActive,
+    BottomNavComponent,
   ],
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
 
-  readonly menu = [
-    { title: 'Tienda', url: '/tienda', icon: 'storefront-outline' },
-    { title: 'Biblioteca', url: '/biblioteca', icon: 'book-outline' },
-    { title: 'Herramientas', url: '/herramientas', icon: 'calculator-outline' },
-    { title: 'Tips / Bioseguridad', url: '/biblioteca/tips-bioseguridad', icon: 'shield-checkmark-outline' },
-    ...Object.entries(SERVICES).map(([type, s]) => ({ title: s.title, url: `/servicios/${type}`, icon: s.icon })),
-    { title: 'Membresía', url: '/membresia', icon: 'ribbon-outline' },
-    { title: 'Nosotros', url: '/nosotros', icon: 'information-circle-outline' },
-  ];
+  private readonly router = inject(Router);
+  private readonly navigation = toSignal(this.router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+  readonly url = computed(() => (this.navigation()?.urlAfterRedirects ?? this.router.url).split(/[?#]/)[0]);
+  readonly showBottomNav = computed(() => {
+    this.navigation();
+    let route: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    while (route) {
+      if (route.data['bottomNav'] === false) return false;
+      route = route.firstChild;
+    }
+    return true;
+  });
+
+  readonly menu = computed<{ title: string; pages: MenuPage[] }[]>(() => [
+    { title: 'Principal', pages: [COMMON_PAGES.store] },
+    {
+      title: 'Conocimiento Avícola',
+      pages: [
+        COMMON_PAGES.library,
+        { title: 'Tips / Bioseguridad', url: '/biblioteca/tips-bioseguridad', icon: 'shield-checkmark-outline' },
+        COMMON_PAGES.tools,
+      ],
+    },
+    {
+      title: 'Servicios y Soporte',
+      pages: Object.entries(SERVICES).map(([type, service]) => ({
+        title: service.title,
+        url: '/servicios/' + type,
+        icon: service.icon,
+      })),
+    },
+    { title: 'Empresa', pages: [{ title: 'Nosotros', url: '/nosotros', icon: 'information-circle-outline' }] },
+    {
+      title: 'Cuenta',
+      pages: [
+        { title: 'Membresía', url: '/membresia', icon: 'ribbon-outline' },
+        ...(this.auth.isAdmin()
+          ? [{ title: 'Administración', url: '/admin', icon: 'settings-outline', exact: false }]
+          : []),
+        ...(this.auth.isLoggedIn()
+          ? []
+          : [{ title: 'Ingresar / Registrarse', url: '/login', icon: 'log-in-outline', exact: false }]),
+      ],
+    },
+  ]);
 }

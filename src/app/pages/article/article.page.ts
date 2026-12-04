@@ -1,33 +1,40 @@
 import { Component, inject, input, resource } from '@angular/core';
-import { IonContent, IonHeader, IonText } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import { IonButton, IonContent, IonHeader, IonIcon } from '@ionic/angular';
 
 import { CatalogService } from '../../core/catalog.service';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
   selector: 'app-article',
-  imports: [IonHeader, IonContent, IonText, ToolbarComponent],
+  imports: [IonHeader, IonContent, IonIcon, IonButton, RouterLink, ToolbarComponent],
   template: `
     <ion-header><app-toolbar [title]="article.value()?.title ?? 'Biblioteca'" back="/biblioteca" /></ion-header>
-    <ion-content>
-      <article class="max-w ion-padding">
+    <ion-content class="ion-padding">
+      <main class="max-w article-shell">
         @if (article.value(); as a) {
-          @if (a.cover_image) {
-            <img class="cover" [src]="a.cover_image" [alt]="a.title" />
-          }
-          <h1>{{ a.title }}</h1>
-          <div class="body">{{ a.body }}</div>
-          @if (a.images.length) {
-            <div class="gallery">
-              @for (img of a.images; track img) {
-                <img [src]="img" [alt]="a.title" />
-              }
-            </div>
-          }
+          <article class="nido-card">
+            @if (a.cover_image) {
+              <img class="cover" [src]="a.cover_image" [alt]="a.title" />
+            }
+            <h1 class="nido-section-title">{{ a.title }}</h1>
+            <div class="body">{{ a.body }}</div>
+            @if (a.images.length) {
+              <div class="gallery">
+                @for (img of a.images; track img) {
+                  <img [src]="img" [alt]="a.title" />
+                }
+              </div>
+            }
+          </article>
         } @else if (!article.isLoading()) {
-          <ion-text color="medium"><p>Artículo no encontrado.</p></ion-text>
+          <div class="nido-card nido-empty">
+            <ion-icon name="book-outline" aria-hidden="true" />
+            <p>Artículo no encontrado.</p>
+            <ion-button routerLink="/tienda">Ir a la tienda</ion-button>
+          </div>
         }
-      </article>
+      </main>
     </ion-content>
   `,
   styles: `
@@ -37,8 +44,8 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
       object-fit: cover;
       border-radius: 12px;
     }
-    h1 {
-      color: var(--nido-wine);
+    .article-shell {
+      max-width: 760px;
     }
     .body {
       white-space: pre-line;
@@ -46,7 +53,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     }
     .gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
       gap: 8px;
       margin-top: 16px;
     }

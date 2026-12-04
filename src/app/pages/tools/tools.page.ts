@@ -1,6 +1,6 @@
-import { CurrencyPipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import type { WritableSignal } from '@angular/core';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonCard,
@@ -8,15 +8,14 @@ import {
   IonContent,
   IonHeader,
   IonInput,
-  IonItem,
   IonLabel,
-  IonList,
   IonSegment,
   IonSegmentButton,
   IonSelect,
   IonSelectOption,
 } from '@ionic/angular';
 
+import { CurrencyService } from '../../core/currency.service';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 type Mode = 'conversion' | 'galpon' | 'rentabilidad';
@@ -41,8 +40,6 @@ const DENSITIES = {
     IonSegment,
     IonSegmentButton,
     IonLabel,
-    IonList,
-    IonItem,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -51,14 +48,10 @@ const DENSITIES = {
     FormsModule,
     NgTemplateOutlet,
     DecimalPipe,
-    CurrencyPipe,
     ToolbarComponent,
   ],
   templateUrl: 'tools.page.html',
   styles: `
-    .result {
-      background: var(--nido-cream);
-    }
     .big {
       font-size: 2rem;
       font-weight: 700;
@@ -67,6 +60,7 @@ const DENSITIES = {
   `,
 })
 export class ToolsPage {
+  readonly exchange = inject(CurrencyService);
   readonly mode = signal<Mode>('conversion');
   readonly densities = Object.entries(DENSITIES).map(([key, d]) => ({ key, ...d }));
 

@@ -9,9 +9,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
   template: `
     <ion-header><app-toolbar title="Nosotros" /></ion-header>
     <ion-content class="ion-padding">
-      <div class="max-w narrow ion-text-center">
+      <div class="max-w narrow nido-card">
         <img src="assets/logo.svg" alt="Nido" class="logo" />
-        <h1>El ecosistema del avicultor</h1>
+        <h1 class="nido-section-title">El ecosistema del avicultor</h1>
         <!-- TODO: texto de "Nosotros" del cliente -->
         <p>Tienda, biblioteca técnica, herramientas y asesoría para productores avícolas, en un solo lugar.</p>
       </div>
@@ -20,7 +20,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
   styles: `
     .logo {
       height: 72px;
-      margin: 24px 0;
+      margin: 4px 0;
     }
   `,
 })

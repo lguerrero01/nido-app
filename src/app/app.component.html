@@ -1,47 +1,44 @@
 <ion-app>
-  <ion-split-pane contentId="main-content">
-    <ion-menu contentId="main-content" type="overlay">
-      <ion-content>
-        <ion-list lines="none">
-          <ion-list-header>
-            <img src="assets/logo.svg" alt="Nido" class="menu-logo" />
-          </ion-list-header>
-          <ion-note>El ecosistema del avicultor</ion-note>
-
-          @for (p of menu; track p.url) {
+  <ion-menu contentId="main-content" menuId="nido-menu" side="end" type="overlay">
+    <div class="sidebar-header on-dark">
+      <div><strong>Menú Nido</strong><small>Todo para tu granja avícola</small></div>
+      <ion-menu-toggle [autoHide]="false" menu="nido-menu">
+        <button class="close-menu" aria-label="Cerrar menú"><ion-icon name="close-outline" /></button>
+      </ion-menu-toggle>
+    </div>
+    <ion-content>
+      <nav aria-label="Menú principal" class="sidebar-nav">
+        @for (group of menu(); track group.title) {
+          <h2 class="nav-group-title">{{ group.title }}</h2>
+          @for (page of group.pages; track page.url) {
             <ion-menu-toggle [autoHide]="false">
-              <ion-item [routerLink]="p.url" routerLinkActive="selected" routerDirection="root" detail="false">
-                <ion-icon slot="start" [name]="p.icon"></ion-icon>
-                <ion-label>{{ p.title }}</ion-label>
-              </ion-item>
+              <a
+                class="nav-item"
+                [routerLink]="page.url"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: page.exact ?? true }"
+                ariaCurrentWhenActive="page"
+                [attr.routerDirection]="page.exact === false ? null : 'root'"
+              >
+                <span class="nav-icon"><ion-icon [name]="page.icon" /></span>{{ page.title }}
+              </a>
             </ion-menu-toggle>
           }
-
-          @if (auth.isAdmin()) {
-            <ion-menu-toggle [autoHide]="false">
-              <ion-item routerLink="/admin" routerLinkActive="selected" detail="false">
-                <ion-icon slot="start" name="settings-outline"></ion-icon>
-                <ion-label>Administración</ion-label>
-              </ion-item>
-            </ion-menu-toggle>
-          }
-
+        }
+        @if (auth.isLoggedIn()) {
           <ion-menu-toggle [autoHide]="false">
-            @if (auth.isLoggedIn()) {
-              <ion-item button (click)="auth.signOut()" detail="false">
-                <ion-icon slot="start" name="log-out-outline"></ion-icon>
-                <ion-label>Cerrar sesión</ion-label>
-              </ion-item>
-            } @else {
-              <ion-item routerLink="/login" detail="false">
-                <ion-icon slot="start" name="log-in-outline"></ion-icon>
-                <ion-label>Ingresar / Registrarse</ion-label>
-              </ion-item>
-            }
+            <button class="nav-item" (click)="auth.signOut()">
+              <span class="nav-icon"><ion-icon name="log-out-outline" /></span>Cerrar sesión
+            </button>
           </ion-menu-toggle>
-        </ion-list>
-      </ion-content>
-    </ion-menu>
-    <ion-router-outlet id="main-content"></ion-router-outlet>
-  </ion-split-pane>
+        }
+      </nav>
+    </ion-content>
+  </ion-menu>
+  <div id="main-content" class="app-shell">
+    <ion-router-outlet />
+    @if (showBottomNav()) {
+      <app-bottom-nav [url]="url()" />
+    }
+  </div>
 </ion-app>
