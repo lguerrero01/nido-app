@@ -19,6 +19,18 @@ const throwIfError = ({ error }: { error: unknown }) => {
   if (error) throw error;
 };
 
+const AUTH_ERRORS: Record<string, string> = {
+  email_not_confirmed: 'Todavía no confirmaste tu correo. Revisa tu bandeja de entrada (o spam) y toca el enlace.',
+  invalid_credentials: 'Correo o contraseña incorrectos.',
+  user_already_exists: 'Ya existe una cuenta con ese correo. Ingresa con tu contraseña.',
+  weak_password: 'La contraseña es muy débil. Usa al menos 8 caracteres.',
+  over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera unos minutos e intenta de nuevo.',
+};
+
+/** Mensaje en español para un error de Supabase Auth. */
+export const authErrorMessage = (e: unknown, fallback = 'Algo salió mal. Intenta de nuevo.'): string =>
+  AUTH_ERRORS[(e as { code?: string })?.code ?? ''] ?? fallback;
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly db = inject(SupabaseService).client;
@@ -61,8 +73,20 @@ export class AuthService {
     await this.db.auth.signInWithPassword({ email, password }).then(throwIfError);
   }
 
-  async register({ email, password, ...meta }: RegisterData): Promise<void> {
-    await this.db.auth.signUp({ email, password, options: { data: meta } }).then(throwIfError);
+  /**
+   * Crea la cuenta. Devuelve false si hay que confirmar el correo antes de ingresar
+   * (Supabase no abre sesión hasta que el usuario toca el enlace del mail).
+   * `redirectPath`: ruta de la app a la que lleva ese enlace.
+   */
+  async register({ email, password, ...meta }: RegisterData, redirectPath: string): Promise<boolean> {
+    const res = await this.db.auth.signUp({
+      email,
+      password,
+      // URL absoluta: respeta el /nido-app/ de GitHub Pages.
+      options: { data: meta, emailRedirectTo: new URL(redirectPath, document.baseURI).href },
+    });
+    throwIfError(res);
+    return !!res.data.session;
   }
 
   async signOut(): Promise<void> {

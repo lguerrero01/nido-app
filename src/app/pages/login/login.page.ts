@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonList, IonText } from '@ionic/angular';
 
-import { AuthService } from '../../core/auth.service';
+import { AuthService, authErrorMessage } from '../../core/auth.service';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
@@ -74,8 +74,8 @@ export class LoginPage {
     try {
       await this.auth.signIn(this.email, this.password);
       this.router.navigateByUrl(this.next() || '/tienda');
-    } catch {
-      this.error.set('Correo o contraseña incorrectos.');
+    } catch (e) {
+      this.error.set(authErrorMessage(e, 'Correo o contraseña incorrectos.'));
     } finally {
       this.loading.set(false);
     }
