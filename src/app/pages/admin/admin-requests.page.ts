@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
 import {
   IonButton,
   IonContent,
@@ -9,18 +9,24 @@ import {
   IonList,
   IonSegment,
   IonSegmentButton,
-  IonText,
   ToastController,
 } from '@ionic/angular';
 
 import { AdminService } from '../../core/admin.service';
 import type { AdminServiceRequest, RequestStatus } from '../../core/models';
 import { customerName, serviceTitle } from '../../core/models';
+import { LoadingComponent } from '../../shared/loading.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 const NEXT: Partial<Record<RequestStatus, { status: RequestStatus; label: string }>> = {
   pending: { status: 'in_progress', label: 'Atender' },
   in_progress: { status: 'done', label: 'Terminar' },
+};
+
+const EMPTY_TEXT: Record<RequestStatus, string> = {
+  pending: 'No hay solicitudes nuevas. Las que envíen los socios aparecerán acá.',
+  in_progress: 'No hay solicitudes en curso.',
+  done: 'Todavía no se terminó ninguna solicitud.',
 };
 
 /** Solicitudes de asesoría, visitas, despachos y veterinaria. */
@@ -35,7 +41,7 @@ const NEXT: Partial<Record<RequestStatus, { status: RequestStatus; label: string
     IonItem,
     IonLabel,
     IonButton,
-    IonText,
+    LoadingComponent,
     DatePipe,
     ToolbarComponent,
   ],
@@ -43,27 +49,35 @@ const NEXT: Partial<Record<RequestStatus, { status: RequestStatus; label: string
     <ion-header><app-toolbar title="Solicitudes" back="/admin" /></ion-header>
     <ion-content>
       <div class="max-w">
-        <ion-segment [value]="status()" (ionChange)="load($any($event.detail.value))">
+        <ion-segment [value]="status()" (ionChange)="status.set($any($event.detail.value))">
           <ion-segment-button value="pending"><ion-label>Nuevas</ion-label></ion-segment-button>
           <ion-segment-button value="in_progress"><ion-label>En curso</ion-label></ion-segment-button>
           <ion-segment-button value="done"><ion-label>Terminadas</ion-label></ion-segment-button>
         </ion-segment>
-        <ion-list>
-          @for (r of items(); track r.id) {
-            <ion-item>
-              <ion-label class="ion-text-wrap">
-                <h2>{{ serviceTitle(r.type) }} · {{ customerName(r.user) }}</h2>
-                <p>Tel: {{ r.user.phone || '—' }} · {{ r.created_at | date: 'short' }}</p>
-                <p class="message">{{ r.message }}</p>
-              </ion-label>
-              @if (next[r.status]; as n) {
-                <ion-button slot="end" [disabled]="busy()" (click)="advance(r, n.status)">{{ n.label }}</ion-button>
-              }
-            </ion-item>
-          } @empty {
-            <ion-text color="medium"><p class="ion-padding">No hay solicitudes en este estado.</p></ion-text>
-          }
-        </ion-list>
+        @if (items.isLoading()) {
+          <app-loading />
+        } @else if (items.hasValue()) {
+          <ion-list>
+            @for (r of items.value(); track r.id) {
+              <ion-item>
+                <ion-label class="ion-text-wrap">
+                  <h2>{{ serviceTitle(r.type) }} · {{ customerName(r.user) }}</h2>
+                  <p>Tel: {{ r.user.phone || '—' }} · {{ r.created_at | date: 'short' }}</p>
+                  <p class="message">{{ r.message }}</p>
+                  @if (next[r.status]; as n) {
+                    <div class="nido-actions">
+                      <ion-button [disabled]="busy()" (click)="advance(r, n.status)">{{ n.label }}</ion-button>
+                    </div>
+                  }
+                </ion-label>
+              </ion-item>
+            } @empty {
+              <p class="nido-empty">{{ emptyText[status()] }}</p>
+            }
+          </ion-list>
+        } @else {
+          <p class="nido-empty">No se pudo cargar la lista. Vuelve a intentarlo en un momento.</p>
+        }
       </div>
     </ion-content>
   `,
@@ -80,25 +94,17 @@ export class AdminRequestsPage {
 
   readonly next = NEXT;
   readonly status = signal<RequestStatus>('pending');
-  readonly items = signal<AdminServiceRequest[]>([]);
+  readonly items = resource({ params: this.status, loader: ({ params }) => this.admin.serviceRequests(params) });
+  readonly emptyText = EMPTY_TEXT;
   readonly busy = signal(false);
   readonly customerName = customerName;
   readonly serviceTitle = serviceTitle;
-
-  constructor() {
-    this.load('pending');
-  }
-
-  async load(status: RequestStatus): Promise<void> {
-    this.status.set(status);
-    this.items.set(await this.admin.serviceRequests(status));
-  }
 
   async advance(r: AdminServiceRequest, status: RequestStatus): Promise<void> {
     this.busy.set(true);
     try {
       await this.admin.setRequestStatus(r.id, status);
-      this.items.update((xs) => xs.filter((x) => x.id !== r.id));
+      this.items.update((xs) => xs?.filter((x) => x.id !== r.id));
     } catch {
       const t = await this.toast.create({ message: 'No se pudo guardar. Intenta de nuevo.', duration: 2500 });
       await t.present();

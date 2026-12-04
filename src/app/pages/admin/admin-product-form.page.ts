@@ -16,11 +16,15 @@ import {
   IonTextarea,
   IonToggle,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { imageOutline } from 'ionicons/icons';
 
 import type { ProductInput } from '../../core/admin.service';
 import { AdminService } from '../../core/admin.service';
 import { PRODUCT_CATEGORIES } from '../../core/models';
 import { ToolbarComponent } from '../../shared/toolbar.component';
+
+addIcons({ imageOutline });
 
 const EMPTY: ProductInput = {
   category: 'alimentos',
@@ -61,7 +65,7 @@ const EMPTY: ProductInput = {
       <div class="max-w narrow">
         <ion-list>
           <ion-item>
-            <ion-input label="Nombre" labelPlacement="stacked" [(ngModel)]="form.name" />
+            <ion-input label="Nombre *" labelPlacement="stacked" [(ngModel)]="form.name" required />
           </ion-item>
           <ion-item>
             <ion-select label="Categoría" labelPlacement="stacked" [(ngModel)]="form.category">
@@ -75,7 +79,7 @@ const EMPTY: ProductInput = {
           </ion-item>
           <ion-item>
             <ion-input
-              label="Precio USD (con envío)"
+              label="Precio USD, con envío *"
               labelPlacement="stacked"
               type="number"
               inputmode="decimal"
@@ -97,12 +101,20 @@ const EMPTY: ProductInput = {
           <ion-item><ion-toggle [(ngModel)]="form.active">Visible en la tienda</ion-toggle></ion-item>
         </ion-list>
 
-        <h3>Fotos</h3>
+        <h3 class="nido-section-title">Fotos</h3>
+        @if (!form.images.length) {
+          <p class="nido-empty">Sin fotos. La primera que subas será la portada en la tienda.</p>
+        }
         <div class="photos">
-          @for (url of form.images; track url) {
+          @for (url of form.images; track url; let i = $index) {
             <div class="photo">
-              <img [src]="url" alt="" />
-              <ion-button fill="clear" color="danger" size="small" aria-label="Quitar foto" (click)="removeImage(url)">
+              <img [src]="url" [alt]="'Foto ' + (i + 1) + ' de ' + (form.name || 'producto')" loading="lazy" />
+              <ion-button
+                fill="clear"
+                color="tertiary"
+                [attr.aria-label]="'Quitar foto ' + (i + 1)"
+                (click)="removeImage(url)"
+              >
                 <ion-icon slot="icon-only" name="trash-outline" />
               </ion-button>
             </div>
@@ -110,7 +122,7 @@ const EMPTY: ProductInput = {
         </div>
         <input #file type="file" accept="image/*" multiple hidden (change)="upload(file)" />
         <ion-button fill="outline" [disabled]="uploading()" (click)="file.click()">
-          {{ uploading() ? 'Subiendo…' : 'Agregar fotos' }}
+          <ion-icon slot="start" name="image-outline" />{{ uploading() ? 'Subiendo…' : 'Agregar fotos' }}
         </ion-button>
 
         @if (error()) {
@@ -123,7 +135,7 @@ const EMPTY: ProductInput = {
           class="ion-margin-top"
           [disabled]="!form.name.trim() || !(form.price_usd >= 0) || saving() || uploading()"
           (click)="save()"
-          >Guardar</ion-button
+          >{{ saving() ? 'Guardando…' : 'Guardar' }}</ion-button
         >
       </div>
     </ion-content>
@@ -139,16 +151,20 @@ const EMPTY: ProductInput = {
       position: relative;
     }
     .photo img {
-      width: 96px;
-      height: 96px;
+      display: block;
+      width: 112px;
+      height: 112px;
       object-fit: cover;
-      border-radius: 12px;
+      border-radius: var(--nido-radius);
+      box-shadow: var(--nido-shadow-md);
     }
     .photo ion-button {
       position: absolute;
-      top: 0;
-      right: 0;
-      --background: rgba(255, 255, 255, 0.85);
+      top: 4px;
+      right: 4px;
+      margin: 0;
+      --border-radius: 50%;
+      --background: rgba(var(--ion-background-color-rgb), 0.92);
     }
   `,
 })

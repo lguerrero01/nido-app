@@ -19,8 +19,9 @@
 
   --ion-color-secondary: #d26f28;
   --ion-color-secondary-rgb: 210, 111, 40;
-  --ion-color-secondary-contrast: #ffffff;
-  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  /* Naranja con texto oscuro: con blanco da 3.5:1 (MASTER.md) */
+  --ion-color-secondary-contrast: #3f160a;
+  --ion-color-secondary-contrast-rgb: 63, 22, 10;
   --ion-color-secondary-shade: #b96223;
   --ion-color-secondary-tint: #d77d3e;
 
@@ -52,8 +53,24 @@
   --ion-color-dark-shade: #371309;
   --ion-color-dark-tint: #522d23;
 
+  /* success y medium con la paleta (sin verde ni gris de Ionic) */
+  --ion-color-success: #742c15;
+  --ion-color-success-rgb: 116, 44, 21;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #662712;
+  --ion-color-success-tint: #82412c;
+
+  --ion-color-medium: #a64424;
+  --ion-color-medium-rgb: 166, 68, 36;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #923c20;
+  --ion-color-medium-tint: #af573a;
+
   --ion-text-color: #3f160a;
   --ion-background-color: #fffaf7;
+  --ion-background-color-rgb: 255, 250, 247;
   --ion-toolbar-background: #a81e2e;
   --ion-toolbar-color: #ffffff;
 }

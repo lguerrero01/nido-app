@@ -11,13 +11,13 @@ import {
   IonLabel,
   IonList,
   IonSearchbar,
-  IonText,
 } from '@ionic/angular';
 import type { ViewWillEnter } from '@ionic/angular';
 
 import type { AdminProduct } from '../../core/admin.service';
 import { AdminService } from '../../core/admin.service';
 import { matchesProduct } from '../../core/models';
+import { LoadingComponent } from '../../shared/loading.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
@@ -32,7 +32,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonBadge,
     IonButton,
     IonIcon,
-    IonText,
+    LoadingComponent,
     RouterLink,
     CurrencyPipe,
     ToolbarComponent,
@@ -48,24 +48,34 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           placeholder="Buscar por nombre o marca"
           (ionInput)="query.set($any($event.target).value ?? '')"
         />
-        <ion-list>
-          @for (p of filtered(); track p.id) {
-            <ion-item [routerLink]="p.id" detail>
-              <ion-label>
-                <h2>{{ p.name }}</h2>
-                <p>{{ p.category }} · {{ p.brand || 'Sin marca' }} · {{ p.price_usd | currency: 'USD' }}</p>
-              </ion-label>
-              @if (!p.active) {
-                <ion-badge slot="end" color="medium">Oculto</ion-badge>
-              }
-              @if (p.is_offer) {
-                <ion-badge slot="end" color="secondary">Oferta</ion-badge>
-              }
-            </ion-item>
-          } @empty {
-            <ion-text color="medium"><p class="ion-padding">No hay productos.</p></ion-text>
-          }
-        </ion-list>
+        @if (products()) {
+          <ion-list>
+            @for (p of filtered(); track p.id) {
+              <ion-item [routerLink]="p.id" detail>
+                <ion-label>
+                  <h2>{{ p.name }}</h2>
+                  <p>{{ p.category }} · {{ p.brand || 'Sin marca' }} · {{ p.price_usd | currency: 'USD' }}</p>
+                </ion-label>
+                @if (!p.active) {
+                  <ion-badge slot="end" color="light">Oculto</ion-badge>
+                }
+                @if (p.is_offer) {
+                  <ion-badge slot="end" color="secondary">Oferta</ion-badge>
+                }
+              </ion-item>
+            } @empty {
+              <p class="nido-empty">
+                {{
+                  query()
+                    ? 'Ningún producto coincide con la búsqueda.'
+                    : 'Todavía no cargaste productos. Empieza con "Nuevo producto".'
+                }}
+              </p>
+            }
+          </ion-list>
+        } @else {
+          <app-loading />
+        }
       </div>
     </ion-content>
   `,
@@ -73,12 +83,14 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 export class AdminProductsPage implements ViewWillEnter {
   private readonly admin = inject(AdminService);
 
-  readonly products = signal<AdminProduct[]>([]);
+  /** null hasta la primera carga. */
+  readonly products = signal<AdminProduct[] | null>(null);
   readonly query = signal('');
 
   readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
-    return q ? this.products().filter((p) => matchesProduct(p, q)) : this.products();
+    const all = this.products() ?? [];
+    return q ? all.filter((p) => matchesProduct(p, q)) : all;
   });
 
   // Ionic deja la página en memoria: se recarga al volver del formulario.

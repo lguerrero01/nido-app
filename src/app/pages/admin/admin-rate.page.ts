@@ -59,7 +59,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
           <ion-input label="Fuente" labelPlacement="stacked" [(ngModel)]="form.source" placeholder="BCV" />
         </ion-item>
         @if (message(); as m) {
-          <ion-text [color]="m.ok ? 'success' : 'danger'"
+          <ion-text [color]="m.ok ? 'success' : 'danger'" role="status"
             ><p>{{ m.text }}</p></ion-text
           >
         }
@@ -68,7 +68,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
           class="ion-margin-top"
           [disabled]="!form.rate_date || !(form.usd_to_ves > 0) || !form.source.trim() || saving()"
           (click)="save()"
-          >Guardar tasa</ion-button
+          >{{ saving() ? 'Guardando…' : 'Guardar tasa' }}</ion-button
         >
 
         <ion-list>
@@ -78,6 +78,10 @@ const today = () => new Date().toLocaleDateString('en-CA');
               <ion-label>{{ r.rate_date | date: 'mediumDate' : 'UTC' }}</ion-label>
               <ion-label slot="end">Bs. {{ r.usd_to_ves | number: '1.2-2' }} · {{ r.source }}</ion-label>
             </ion-item>
+          } @empty {
+            <p class="nido-empty">
+              Todavía no hay tasas cargadas. La tienda muestra solo precios en USD hasta que cargues una.
+            </p>
           }
         </ion-list>
       </div>

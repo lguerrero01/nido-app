@@ -1,19 +1,24 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonContent, IonHeader, IonItem, IonLabel, IonList } from '@ionic/angular';
+import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cashOutline, eggOutline, imagesOutline, receiptOutline } from 'ionicons/icons';
 
 import { ToolbarComponent } from '../../shared/toolbar.component';
+
+addIcons({ cashOutline, eggOutline, imagesOutline, receiptOutline });
 
 /** Inicio del panel. Las secciones sin ruta todavía se cargan desde el Table Editor de Supabase. */
 @Component({
   selector: 'app-admin',
-  imports: [IonHeader, IonContent, IonList, IonItem, IonLabel, RouterLink, ToolbarComponent],
+  imports: [IonHeader, IonContent, IonList, IonItem, IonIcon, IonLabel, RouterLink, ToolbarComponent],
   template: `
     <ion-header><app-toolbar title="Administración" /></ion-header>
     <ion-content>
       <ion-list class="max-w">
         @for (s of sections; track s.title) {
           <ion-item [routerLink]="s.path" [detail]="!!s.path">
+            <ion-icon slot="start" [name]="s.icon" [color]="s.path ? 'primary' : 'tertiary'" aria-hidden="true" />
             <ion-label
               >{{ s.title }}
               @if (!s.path) {
@@ -28,13 +33,13 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 })
 export class AdminPage {
   readonly sections = [
-    { title: 'Membresías y pagos', path: 'membresias' },
-    { title: 'Solicitudes de servicio', path: 'solicitudes' },
-    { title: 'Tasa de cambio del día', path: 'tasa' },
-    { title: 'Productos', path: 'productos' },
-    { title: 'Aves en venta', path: null },
-    { title: 'Banners y ofertas', path: null },
-    { title: 'Biblioteca (artículos e imágenes)', path: null },
-    { title: 'Pedidos', path: null },
+    { title: 'Membresías y pagos', path: 'membresias', icon: 'ribbon-outline' },
+    { title: 'Solicitudes de servicio', path: 'solicitudes', icon: 'chatbubbles-outline' },
+    { title: 'Tasa de cambio del día', path: 'tasa', icon: 'cash-outline' },
+    { title: 'Productos', path: 'productos', icon: 'storefront-outline' },
+    { title: 'Aves en venta', path: null, icon: 'egg-outline' },
+    { title: 'Banners y ofertas', path: null, icon: 'images-outline' },
+    { title: 'Biblioteca (artículos e imágenes)', path: null, icon: 'book-outline' },
+    { title: 'Pedidos', path: null, icon: 'receipt-outline' },
   ];
 }

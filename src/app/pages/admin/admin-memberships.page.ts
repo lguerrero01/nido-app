@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
 import {
   IonButton,
   IonContent,
@@ -9,14 +9,22 @@ import {
   IonList,
   IonSegment,
   IonSegmentButton,
-  IonText,
+  AlertController,
   ToastController,
 } from '@ionic/angular';
 
 import { AdminService } from '../../core/admin.service';
 import type { AdminSubscription, SubscriptionStatus } from '../../core/models';
 import { customerName } from '../../core/models';
+import { LoadingComponent } from '../../shared/loading.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
+
+const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
+  pending: 'No hay pagos para revisar. Cuando un socio envíe su referencia, aparecerá acá.',
+  active: 'Todavía no hay membresías activas.',
+  expired: 'No hay membresías vencidas.',
+  cancelled: 'No hay pagos rechazados.',
+};
 
 /** Pagos de membresía: el admin revisa la referencia y activa o rechaza. */
 @Component({
@@ -30,7 +38,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonItem,
     IonLabel,
     IonButton,
-    IonText,
+    LoadingComponent,
     CurrencyPipe,
     DatePipe,
     ToolbarComponent,
@@ -39,35 +47,43 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     <ion-header><app-toolbar title="Membresías" back="/admin" /></ion-header>
     <ion-content>
       <div class="max-w">
-        <ion-segment [value]="status()" (ionChange)="load($any($event.detail.value))">
+        <ion-segment [value]="status()" (ionChange)="status.set($any($event.detail.value))">
           <ion-segment-button value="pending"><ion-label>Pendientes</ion-label></ion-segment-button>
           <ion-segment-button value="active"><ion-label>Activas</ion-label></ion-segment-button>
           <ion-segment-button value="cancelled"><ion-label>Rechazadas</ion-label></ion-segment-button>
         </ion-segment>
-        <ion-list>
-          @for (s of items(); track s.id) {
-            <ion-item>
-              <ion-label>
-                <h2>{{ customerName(s.user) }} · {{ s.plan.name }} ({{ s.amount_usd | currency: 'USD' }})</h2>
-                <p>Referencia: {{ s.payment_reference || '—' }} · Tel: {{ s.user.phone || '—' }}</p>
-                <p>
-                  Enviado el {{ s.created_at | date: 'short' }}
-                  @if (s.ends_at) {
-                    · Vence el {{ s.ends_at | date: 'mediumDate' }}
+        @if (items.isLoading()) {
+          <app-loading />
+        } @else if (items.hasValue()) {
+          <ion-list>
+            @for (s of items.value(); track s.id) {
+              <ion-item>
+                <ion-label class="ion-text-wrap">
+                  <h2>{{ customerName(s.user) }} · {{ s.plan.name }} ({{ s.amount_usd | currency: 'USD' }})</h2>
+                  <p>Referencia: {{ s.payment_reference || '—' }} · Tel: {{ s.user.phone || '—' }}</p>
+                  <p>
+                    Enviado el {{ s.created_at | date: 'short' }}
+                    @if (s.ends_at) {
+                      · Vence el {{ s.ends_at | date: 'mediumDate' }}
+                    }
+                  </p>
+                  @if (s.status === 'pending') {
+                    <div class="nido-actions">
+                      <ion-button [disabled]="busy()" (click)="activate(s)">Activar</ion-button>
+                      <ion-button fill="outline" color="tertiary" [disabled]="busy()" (click)="reject(s)"
+                        >Rechazar</ion-button
+                      >
+                    </div>
                   }
-                </p>
-              </ion-label>
-              @if (s.status === 'pending') {
-                <ion-button slot="end" [disabled]="busy()" (click)="activate(s)">Activar</ion-button>
-                <ion-button slot="end" fill="outline" color="danger" [disabled]="busy()" (click)="reject(s)"
-                  >Rechazar</ion-button
-                >
-              }
-            </ion-item>
-          } @empty {
-            <ion-text color="medium"><p class="ion-padding">No hay membresías en este estado.</p></ion-text>
-          }
-        </ion-list>
+                </ion-label>
+              </ion-item>
+            } @empty {
+              <p class="nido-empty">{{ emptyText[status()] }}</p>
+            }
+          </ion-list>
+        } @else {
+          <p class="nido-empty">No se pudo cargar la lista. Vuelve a intentarlo en un momento.</p>
+        }
       </div>
     </ion-content>
   `,
@@ -75,26 +91,29 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 export class AdminMembershipsPage {
   private readonly admin = inject(AdminService);
   private readonly toast = inject(ToastController);
+  private readonly alert = inject(AlertController);
 
   readonly status = signal<SubscriptionStatus>('pending');
-  readonly items = signal<AdminSubscription[]>([]);
+  readonly items = resource({ params: this.status, loader: ({ params }) => this.admin.subscriptions(params) });
+  readonly emptyText = EMPTY_TEXT;
   readonly busy = signal(false);
   readonly customerName = customerName;
-
-  constructor() {
-    this.load('pending');
-  }
-
-  async load(status: SubscriptionStatus): Promise<void> {
-    this.status.set(status);
-    this.items.set(await this.admin.subscriptions(status));
-  }
 
   activate(s: AdminSubscription): Promise<void> {
     return this.run(() => this.admin.activateSubscription(s.id), s, `Membresía de ${customerName(s.user)} activada.`);
   }
 
-  reject(s: AdminSubscription): Promise<void> {
+  async reject(s: AdminSubscription): Promise<void> {
+    const confirm = await this.alert.create({
+      header: 'Rechazar pago',
+      message: `¿Rechazar el pago de ${customerName(s.user)} (referencia ${s.payment_reference || '—'})?`,
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Rechazar', role: 'confirm' },
+      ],
+    });
+    await confirm.present();
+    if ((await confirm.onDidDismiss()).role !== 'confirm') return;
     return this.run(() => this.admin.rejectSubscription(s.id), s, `Pago de ${customerName(s.user)} rechazado.`);
   }
 
@@ -104,7 +123,7 @@ export class AdminMembershipsPage {
     let message = ok;
     try {
       await action();
-      this.items.update((xs) => xs.filter((x) => x.id !== s.id));
+      this.items.update((xs) => xs?.filter((x) => x.id !== s.id));
     } catch {
       message = 'No se pudo guardar. Intenta de nuevo.';
     } finally {

@@ -94,3 +94,22 @@ ion-item {
   margin: 0 auto;
 }
 .max-w.narrow { max-width: 560px; }
+
+/* Estado vacío de listas */
+.nido-empty {
+  margin: 24px 16px;
+  color: var(--nido-brown);
+}
+.nido-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.nido-actions ion-button {
+  margin: 0;
+}
+/* Botones de solo ícono: área táctil mínima de 44px */
+ion-button:has(ion-icon[slot='icon-only']) {
+  min-width: 44px;
+}
