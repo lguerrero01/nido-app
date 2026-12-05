@@ -14,6 +14,7 @@ import type {
   RequestStatus,
   SubscriptionStatus,
 } from './models';
+import { CUSTOMER_COLUMNS } from './models';
 import { SupabaseService } from './supabase.service';
 
 export type AdminProduct = Product & { active: boolean };
@@ -23,7 +24,6 @@ const PRODUCT_COLUMNS = 'id, category, name, brand, price_usd, description, imag
 const BIRD_COLUMNS = 'id, breed, age_weeks, vaccines, price_usd, description, images, active';
 const BANNER_COLUMNS = 'id, image_url, link, sort_order, active';
 const ARTICLE_COLUMNS = 'id, section_id, slug, title, cover_image, images, body, sort_order, published';
-const CUSTOMER = 'user:profiles(full_name, username, company_name, phone)';
 
 /** Lecturas y escrituras del panel de administración. RLS (admin_all) da el acceso. */
 @Injectable({ providedIn: 'root' })
@@ -34,7 +34,7 @@ export class AdminService {
     const { data } = await this.db
       .from('subscriptions')
       .select(
-        `id, status, payment_reference, amount_usd, created_at, ends_at, plan:membership_plans(name), ${CUSTOMER}`,
+        `id, status, payment_reference, amount_usd, created_at, ends_at, plan:membership_plans(name), ${CUSTOMER_COLUMNS}`,
       )
       .eq('status', status)
       .order('created_at', { ascending: false })
@@ -59,7 +59,7 @@ export class AdminService {
   async serviceRequests(status: RequestStatus): Promise<AdminServiceRequest[]> {
     const { data } = await this.db
       .from('service_requests')
-      .select(`id, type, message, status, created_at, ${CUSTOMER}`)
+      .select(`id, type, message, status, created_at, ${CUSTOMER_COLUMNS}`)
       .eq('status', status)
       .order('created_at', { ascending: false })
       .limit(100)

@@ -28,6 +28,15 @@ export class CartService {
     this.save(this.items().filter((i) => i !== item));
   }
 
+  clear(): void {
+    this.items.set([]);
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      // El pedido ya quedó registrado. El carrito se vacía en esta sesión.
+    }
+  }
+
   private save(items: CartItem[]) {
     this.items.set(items);
     localStorage.setItem(KEY, JSON.stringify(items));

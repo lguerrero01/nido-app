@@ -31,16 +31,16 @@ import { CurrencyService } from '../core/currency.service';
 export class PriceComponent {
   private readonly exchange = inject(CurrencyService);
   readonly usd = input.required<number>();
+  readonly bs = input<number | null>();
 
   private readonly dollars = computed(() => this.exchange.formatUsd(this.usd()));
   private readonly bolivars = computed(() => {
+    const saved = this.bs();
+    if (saved !== undefined) return saved === null ? null : this.exchange.formatBs(saved);
     const rate = this.exchange.rate();
     return rate === null ? null : this.exchange.formatBs(this.usd() * rate);
   });
-  protected readonly primary = computed(() =>
-    this.exchange.displayCurrency() === 'BS' ? this.bolivars() : this.dollars(),
-  );
-  protected readonly secondary = computed(() =>
-    this.exchange.displayCurrency() === 'BS' ? this.dollars() : this.bolivars(),
-  );
+  private readonly showBsFirst = computed(() => this.bolivars() !== null && this.exchange.currency() === 'BS');
+  protected readonly primary = computed(() => (this.showBsFirst() ? this.bolivars() : this.dollars()));
+  protected readonly secondary = computed(() => (this.showBsFirst() ? this.dollars() : this.bolivars()));
 }

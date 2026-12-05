@@ -20,6 +20,7 @@ import {
   logOutOutline,
   medkitOutline,
   peopleOutline,
+  receiptOutline,
   ribbonOutline,
   settingsOutline,
   shieldCheckmarkOutline,
@@ -54,6 +55,7 @@ addIcons({
   logOutOutline,
   medkitOutline,
   peopleOutline,
+  receiptOutline,
   ribbonOutline,
   settingsOutline,
   shieldCheckmarkOutline,
@@ -128,6 +130,7 @@ export class AppComponent {
       title: 'Cuenta',
       pages: [
         { title: 'Membresía', url: '/membresia', icon: 'ribbon-outline' },
+        ...(this.auth.isLoggedIn() ? [COMMON_PAGES.orders] : []),
         ...(this.auth.isAdmin()
           ? [{ title: 'Administración', url: '/admin', icon: 'settings-outline', exact: false }]
           : []),

@@ -115,6 +115,7 @@ export type RequestStatus = 'pending' | 'in_progress' | 'done';
 
 export type Customer = Pick<Profile, 'full_name' | 'username' | 'company_name' | 'phone'>;
 
+export const CUSTOMER_COLUMNS = 'user:profiles(full_name, username, company_name, phone)';
 export const customerName = (u: Customer): string => u.company_name || u.full_name || u.username || 'Sin nombre';
 
 export interface AdminSubscription {

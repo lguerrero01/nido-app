@@ -8,7 +8,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 
 addIcons({ cashOutline, eggOutline, imagesOutline, receiptOutline });
 
-/** Inicio del panel. Las secciones sin ruta todavía se cargan desde el Table Editor de Supabase. */
+/** Inicio del panel de administración. */
 @Component({
   selector: 'app-admin',
   imports: [IonHeader, IonContent, IonList, IonItem, IonIcon, IonLabel, RouterLink, ToolbarComponent],
@@ -17,14 +17,9 @@ addIcons({ cashOutline, eggOutline, imagesOutline, receiptOutline });
     <ion-content>
       <ion-list class="max-w">
         @for (s of sections; track s.title) {
-          <ion-item [routerLink]="s.path" [detail]="!!s.path">
-            <ion-icon slot="start" [name]="s.icon" [color]="s.path ? 'primary' : 'tertiary'" aria-hidden="true" />
-            <ion-label
-              >{{ s.title }}
-              @if (!s.path) {
-                <p>Próximamente (por ahora, desde Supabase)</p>
-              }
-            </ion-label>
+          <ion-item [routerLink]="s.path" [detail]="true">
+            <ion-icon slot="start" [name]="s.icon" color="primary" aria-hidden="true" />
+            <ion-label>{{ s.title }}</ion-label>
           </ion-item>
         }
       </ion-list>
@@ -40,6 +35,6 @@ export class AdminPage {
     { title: 'Aves en venta', path: 'aves', icon: 'egg-outline' },
     { title: 'Banners y ofertas', path: 'banners', icon: 'images-outline' },
     { title: 'Biblioteca (artículos e imágenes)', path: 'biblioteca', icon: 'book-outline' },
-    { title: 'Pedidos', path: null, icon: 'receipt-outline' },
+    { title: 'Pedidos', path: 'pedidos', icon: 'receipt-outline' },
   ];
 }

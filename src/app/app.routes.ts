@@ -22,6 +22,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/cart/cart.page').then((m) => m.CartPage),
   },
+  {
+    path: 'pedidos',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/orders/orders.page').then((m) => m.OrdersPage),
+  },
   // Con membresía activa
   {
     path: 'articulo/:slug',
@@ -45,6 +50,10 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     children: [
       { path: '', loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage) },
+      {
+        path: 'pedidos',
+        loadComponent: () => import('./pages/admin/admin-orders.page').then((m) => m.AdminOrdersPage),
+      },
       {
         path: 'membresias',
         loadComponent: () => import('./pages/admin/admin-memberships.page').then((m) => m.AdminMembershipsPage),
