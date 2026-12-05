@@ -19,6 +19,7 @@ import {
 import type { ProductInput } from '../../core/admin.service';
 import { AdminService } from '../../core/admin.service';
 import { PRODUCT_CATEGORIES } from '../../core/models';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 import { ImageListComponent } from './image-list.component';
@@ -39,6 +40,7 @@ const EMPTY: ProductInput = {
 @Component({
   selector: 'app-admin-product-form',
   imports: [
+    SkeletonComponent,
     IonHeader,
     IonContent,
     IonList,
@@ -60,74 +62,78 @@ const EMPTY: ProductInput = {
     /></ion-header>
     <ion-content class="ion-padding">
       <div class="max-w narrow">
-        <ion-list>
-          <ion-item>
-            <ion-input label="Nombre *" labelPlacement="stacked" [(ngModel)]="form.name" required />
-          </ion-item>
-          <ion-item>
-            <ion-select label="Categoría" labelPlacement="stacked" [(ngModel)]="form.category">
-              @for (c of categories; track c) {
-                <ion-select-option [value]="c">{{ c }}</ion-select-option>
-              }
-            </ion-select>
-          </ion-item>
-          <ion-item>
-            <ion-input label="Marca" labelPlacement="stacked" [(ngModel)]="form.brand" />
-          </ion-item>
-          <ion-item>
-            <ion-input
-              label="Precio USD, con envío *"
-              labelPlacement="stacked"
-              type="number"
-              inputmode="decimal"
-              min="0"
-              [(ngModel)]="form.price_usd"
-            />
-          </ion-item>
-          <ion-item>
-            <ion-input
-              label="Precio anterior en USD (opcional)"
-              labelPlacement="stacked"
-              type="number"
-              inputmode="decimal"
-              step="0.01"
-              [(ngModel)]="form.compare_at_usd"
-            />
-          </ion-item>
-          <ion-item>
-            <ion-textarea
-              label="Descripción"
-              labelPlacement="stacked"
-              [autoGrow]="true"
-              rows="3"
-              [(ngModel)]="form.description"
-            />
-          </ion-item>
-          <ion-item><ion-toggle [(ngModel)]="form.is_offer">Oferta</ion-toggle></ion-item>
-          <ion-item><ion-toggle [(ngModel)]="form.is_recommended">Recomendado</ion-toggle></ion-item>
-          <ion-item><ion-toggle [(ngModel)]="form.active">Visible en la tienda</ion-toggle></ion-item>
-        </ion-list>
+        @if (loading()) {
+          <app-skeleton variant="form" [count]="8" style="--nido-skeleton-height: 60px" />
+        } @else if (ready()) {
+          <ion-list animate.enter="nido-enter">
+            <ion-item>
+              <ion-input label="Nombre *" labelPlacement="stacked" [(ngModel)]="form.name" required />
+            </ion-item>
+            <ion-item>
+              <ion-select label="Categoría" labelPlacement="stacked" [(ngModel)]="form.category">
+                @for (c of categories; track c) {
+                  <ion-select-option [value]="c">{{ c }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Marca" labelPlacement="stacked" [(ngModel)]="form.brand" />
+            </ion-item>
+            <ion-item>
+              <ion-input
+                label="Precio USD, con envío *"
+                labelPlacement="stacked"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                [(ngModel)]="form.price_usd"
+              />
+            </ion-item>
+            <ion-item>
+              <ion-input
+                label="Precio anterior en USD (opcional)"
+                labelPlacement="stacked"
+                type="number"
+                inputmode="decimal"
+                step="0.01"
+                [(ngModel)]="form.compare_at_usd"
+              />
+            </ion-item>
+            <ion-item>
+              <ion-textarea
+                label="Descripción"
+                labelPlacement="stacked"
+                [autoGrow]="true"
+                rows="3"
+                [(ngModel)]="form.description"
+              />
+            </ion-item>
+            <ion-item><ion-toggle [(ngModel)]="form.is_offer">Oferta</ion-toggle></ion-item>
+            <ion-item><ion-toggle [(ngModel)]="form.is_recommended">Recomendado</ion-toggle></ion-item>
+            <ion-item><ion-toggle [(ngModel)]="form.active">Visible en la tienda</ion-toggle></ion-item>
+          </ion-list>
 
-        <app-image-list
-          folder="products"
-          [subject]="form.name || 'producto'"
-          emptyMessage="Sin fotos. La primera que subas será la portada en la tienda."
-          [(images)]="form.images"
-          (uploadingChange)="uploading.set($event)"
-        />
+          <app-image-list
+            folder="products"
+            [subject]="form.name || 'producto'"
+            emptyMessage="Sin fotos. La primera que subas será la portada en la tienda."
+            [(images)]="form.images"
+            (uploadingChange)="uploading.set($event)"
+          />
 
-        @if (error()) {
-          <ion-text color="danger"
-            ><p>{{ error() }}</p></ion-text
+          <ion-button
+            expand="block"
+            class="ion-margin-top"
+            [disabled]="!form.name.trim() || !(form.price_usd >= 0) || saving() || uploading()"
+            (click)="save()"
+            >{{ saving() ? 'Guardando…' : 'Guardar' }}</ion-button
           >
         }
-        <ion-button
-          expand="block"
-          class="ion-margin-top"
-          [disabled]="!form.name.trim() || !(form.price_usd >= 0) || saving() || uploading()"
-          (click)="save()"
-          >{{ saving() ? 'Guardando…' : 'Guardar' }}</ion-button
-        >
+        @if (error()) {
+          <ion-text color="danger"
+            ><p role="alert">{{ error() }}</p></ion-text
+          >
+        }
       </div>
     </ion-content>
   `,
@@ -139,6 +145,9 @@ export class AdminProductFormPage implements OnInit {
   readonly id = input.required<string>();
   readonly isNew = computed(() => this.id() === 'nuevo');
   readonly categories = PRODUCT_CATEGORIES;
+  readonly loading = signal(false);
+  private readonly productLoaded = signal(false);
+  readonly ready = computed(() => this.isNew() || this.productLoaded());
   readonly saving = signal(false);
   readonly uploading = signal(false);
   readonly error = signal('');
@@ -147,13 +156,21 @@ export class AdminProductFormPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     if (this.isNew()) return;
-    const p = await this.admin.product(this.id());
-    if (!p) {
-      this.error.set('El producto no existe.');
-      return;
+    this.loading.set(true);
+    try {
+      const p = await this.admin.product(this.id());
+      if (!p) {
+        this.error.set('El producto no existe.');
+        return;
+      }
+      this.originalComparePrice = p.compare_at_usd;
+      this.form = p;
+      this.productLoaded.set(true);
+    } catch {
+      this.error.set('No se pudo cargar el producto.');
+    } finally {
+      this.loading.set(false);
     }
-    this.originalComparePrice = p.compare_at_usd;
-    this.form = p;
   }
 
   async save(): Promise<void> {

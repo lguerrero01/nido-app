@@ -12,8 +12,10 @@ const dollars = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maxim
 export class CurrencyService {
   private readonly catalog = inject(CatalogService);
   private readonly exchangeRate = signal<number | null>(null);
+  private readonly ratePending = signal(true);
   private readonly preference = signal<Currency>(this.readPreference());
 
+  readonly rateLoading = this.ratePending.asReadonly();
   readonly rate = this.exchangeRate.asReadonly();
   readonly rateLabel = computed(() => {
     const rate = this.rate();
@@ -30,7 +32,8 @@ export class CurrencyService {
       })
       .catch(() => {
         // La tasa queda sin calcular si falla la consulta.
-      });
+      })
+      .finally(() => this.ratePending.set(false));
   }
 
   set(currency: Currency): void {

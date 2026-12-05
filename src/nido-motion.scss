@@ -1,0 +1,79 @@
+@mixin utilities {
+  :root {
+    --nido-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .nido-enter {
+    animation: nido-enter 220ms var(--nido-motion-ease) var(--nido-enter-delay, 0ms) both;
+  }
+
+  @for $index from 2 through 5 {
+    .nido-enter:nth-child(#{$index}) {
+      --nido-enter-delay: #{($index - 1) * 22}ms;
+    }
+  }
+  .nido-enter:nth-child(n + 6) {
+    --nido-enter-delay: 110ms;
+  }
+
+  @keyframes nido-enter {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nido-cart-pulse {
+    animation: nido-cart-pulse 280ms var(--nido-motion-ease);
+  }
+
+  @keyframes nido-cart-pulse {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+
+  .nido-interactive,
+  ion-button,
+  ion-card[button] {
+    transition: scale 150ms var(--nido-motion-ease);
+  }
+  .nido-interactive:not(:disabled):active,
+  ion-button:not(.button-disabled):active,
+  ion-card[button]:active {
+    scale: 0.97;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nido-interactive:not(:disabled):hover:not(:active),
+    ion-button:not(.button-disabled):hover:not(:active),
+    ion-card[button]:hover:not(:active) {
+      scale: 1.015;
+    }
+  }
+
+  ion-button::part(native):focus-visible,
+  ion-card[button]::part(native):focus-visible,
+  ion-item::part(native):focus-visible {
+    outline: 2px solid var(--nido-wine);
+    outline-offset: -3px;
+  }
+  .on-dark ion-button::part(native):focus-visible {
+    outline-color: var(--nido-cream);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nido-enter,
+    .nido-cart-pulse {
+      animation: none;
+    }
+    .nido-interactive,
+    ion-button,
+    ion-card[button] {
+      scale: none !important;
+    }
+  }
+}

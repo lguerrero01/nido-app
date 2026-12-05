@@ -5,9 +5,11 @@ import { IonBackButton, IonButton, IonIcon, IonMenuButton, IonToolbar } from '@i
 import { CartService } from '../core/cart.service';
 import { CurrencyService } from '../core/currency.service';
 
+import { SkeletonComponent } from './skeleton.component';
+
 @Component({
   selector: 'app-toolbar',
-  imports: [IonToolbar, IonMenuButton, IonBackButton, IonButton, IonIcon, RouterLink],
+  imports: [IonToolbar, IonMenuButton, IonBackButton, IonButton, IonIcon, RouterLink, SkeletonComponent],
   template: `
     <ion-toolbar>
       @let rateLabel = exchange.rateLabel();
@@ -26,23 +28,27 @@ import { CurrencyService } from '../core/currency.service';
           }
         </div>
         <div class="header-actions">
-          <button
-            type="button"
-            class="rate-pill"
-            (click)="exchange.toggle()"
-            [disabled]="!rateLabel"
-            [attr.aria-label]="
-              !rateLabel
-                ? 'Tasa BCV no disponible'
-                : 'BCV ' +
-                  rateLabel +
-                  '. Cambiar precios a ' +
-                  (exchange.currency() === 'USD' ? 'bolívares' : 'dólares')
-            "
-          >
-            <small>BCV</small>
-            <strong>{{ rateLabel ?? '—' }}</strong>
-          </button>
+          @if (exchange.rateLoading()) {
+            <div class="rate-pill"><small>BCV</small><app-skeleton label="Cargando tasa BCV" /></div>
+          } @else {
+            <button
+              type="button"
+              class="rate-pill"
+              (click)="exchange.toggle()"
+              [disabled]="!rateLabel"
+              [attr.aria-label]="
+                !rateLabel
+                  ? 'Tasa BCV no disponible'
+                  : 'BCV ' +
+                    rateLabel +
+                    '. Cambiar precios a ' +
+                    (exchange.currency() === 'USD' ? 'bolívares' : 'dólares')
+              "
+            >
+              <small>BCV</small>
+              <strong>{{ rateLabel ?? '—' }}</strong>
+            </button>
+          }
           <ion-button
             class="cart"
             fill="clear"
@@ -51,7 +57,11 @@ import { CurrencyService } from '../core/currency.service';
           >
             <ion-icon slot="icon-only" name="cart-outline" />
             @if (cart.count()) {
-              <span class="cart-badge" aria-hidden="true">{{ cart.count() }}</span>
+              @for (feedback of [cartFeedback()]; track feedback) {
+                <span class="cart-badge" aria-hidden="true" [animate.enter]="feedback ? 'nido-cart-pulse' : ''">
+                  {{ cart.count() }}
+                </span>
+              }
             }
           </ion-button>
           <ion-menu-button menu="nido-menu" aria-label="Abrir menú" />
@@ -139,6 +149,14 @@ import { CurrencyService } from '../core/currency.service';
       color: white;
       cursor: pointer;
     }
+    div.rate-pill {
+      display: grid;
+      align-content: center;
+      text-align: center;
+      cursor: default;
+      --nido-skeleton-line-height: 12px;
+      --nido-skeleton-line-width: 100%;
+    }
     .rate-pill:disabled {
       cursor: default;
     }
@@ -188,6 +206,7 @@ import { CurrencyService } from '../core/currency.service';
 })
 export class ToolbarComponent {
   readonly title = input('Nido');
+  readonly cartFeedback = input(0);
   readonly back = input<string>();
   readonly cart = inject(CartService);
   readonly exchange = inject(CurrencyService);

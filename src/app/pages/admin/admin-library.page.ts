@@ -21,7 +21,7 @@ import { AdminService } from '../../core/admin.service';
 import { CatalogService } from '../../core/catalog.service';
 import type { AdminArticle, LibrarySection } from '../../core/models';
 import { librarySectionOptions } from '../../core/models';
-import { LoadingComponent } from '../../shared/loading.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 addIcons({ addOutline });
@@ -40,7 +40,7 @@ addIcons({ addOutline });
     IonSelect,
     IonSelectOption,
     IonText,
-    LoadingComponent,
+    SkeletonComponent,
     RouterLink,
     ToolbarComponent,
   ],
@@ -48,7 +48,9 @@ addIcons({ addOutline });
     <ion-header><app-toolbar title="Biblioteca" back="/admin" /></ion-header>
     <ion-content>
       <div class="max-w">
-        @if (options().length) {
+        @if (!sections() && !error()) {
+          <app-skeleton variant="form" label="Cargando secciones" />
+        } @else if (options().length) {
           <ion-item>
             <ion-select
               label="Sección"
@@ -77,7 +79,7 @@ addIcons({ addOutline });
           } @else {
             <ion-list>
               @for (article of list; track article.id) {
-                <ion-item [routerLink]="article.id" detail>
+                <ion-item animate.enter="nido-enter" [routerLink]="article.id" detail>
                   <ion-label>{{ article.title }}</ion-label>
                   @if (!article.published) {
                     <ion-badge slot="end" color="light">Borrador</ion-badge>
@@ -91,7 +93,7 @@ addIcons({ addOutline });
             </ion-list>
           }
         } @else {
-          <app-loading />
+          <app-skeleton variant="row" [count]="4" style="--nido-skeleton-height: 48px" />
         }
       </div>
     </ion-content>

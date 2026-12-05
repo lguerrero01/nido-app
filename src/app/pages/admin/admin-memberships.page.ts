@@ -17,7 +17,7 @@ import type { AdminSubscription, SubscriptionStatus } from '../../core/models';
 import { customerName } from '../../core/models';
 import { paymentLabel } from '../../core/payment-methods.service';
 import { ToastService } from '../../core/toast.service';
-import { LoadingComponent } from '../../shared/loading.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
@@ -39,7 +39,7 @@ const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
     IonItem,
     IonLabel,
     IonButton,
-    LoadingComponent,
+    SkeletonComponent,
     CurrencyPipe,
     DatePipe,
     ToolbarComponent,
@@ -54,11 +54,11 @@ const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
           <ion-segment-button value="cancelled"><ion-label>Rechazadas</ion-label></ion-segment-button>
         </ion-segment>
         @if (items.isLoading()) {
-          <app-loading />
+          <app-skeleton variant="row" [count]="3" style="--nido-skeleton-height: 110px" />
         } @else if (items.hasValue()) {
           <ion-list>
             @for (s of items.value(); track s.id) {
-              <ion-item>
+              <ion-item animate.enter="nido-enter">
                 <ion-label class="ion-text-wrap">
                   <h2>{{ customerName(s.user) }} · {{ s.plan.name }} ({{ s.amount_usd | currency: 'USD' }})</h2>
                   <p>Referencia: {{ s.payment_reference || '—' }} · Tel: {{ s.user.phone || '—' }}</p>

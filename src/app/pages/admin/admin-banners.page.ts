@@ -21,7 +21,7 @@ import { arrowDownOutline, arrowUpOutline, trashOutline } from 'ionicons/icons';
 import { AdminService } from '../../core/admin.service';
 import type { AdminBanner, BannerInput, ProductCategory } from '../../core/models';
 import { PRODUCT_CATEGORIES } from '../../core/models';
-import { LoadingComponent } from '../../shared/loading.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 import { ImageListComponent } from './image-list.component';
@@ -58,7 +58,7 @@ function bannerRow(banner: AdminBanner): BannerRow {
     IonIcon,
     IonText,
     FormsModule,
-    LoadingComponent,
+    SkeletonComponent,
     ToolbarComponent,
     ImageListComponent,
   ],
@@ -81,10 +81,10 @@ function bannerRow(banner: AdminBanner): BannerRow {
 
           <ion-list class="ion-margin-top">
             @for (banner of list; track banner.id; let index = $index) {
-              <ion-item>
+              <ion-item animate.enter="nido-enter">
                 <div class="banner">
                   <div class="banner-controls">
-                    <img [src]="banner.image_url" [alt]="'Banner ' + (index + 1)" loading="lazy" />
+                    <img [src]="banner.image_url" [alt]="'Banner ' + (index + 1)" loading="lazy" decoding="async" />
                     <ion-toggle
                       [checked]="banner.active"
                       [disabled]="busy()"
@@ -166,7 +166,13 @@ function bannerRow(banner: AdminBanner): BannerRow {
             }
           </ion-list>
         } @else if (!error()) {
-          <app-loading />
+          <app-skeleton variant="form" label="Cargando editor de banners" style="margin-bottom: 16px" />
+          <app-skeleton
+            variant="card"
+            thumbnail
+            [count]="2"
+            style="--nido-skeleton-height: 280px; --nido-skeleton-media-height: 64px; --nido-skeleton-media-width: 112px"
+          />
         }
         @if (error()) {
           <ion-text color="danger"

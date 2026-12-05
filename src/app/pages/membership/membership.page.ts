@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, resource, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -17,11 +17,13 @@ import { CatalogService } from '../../core/catalog.service';
 import type { MembershipPlan } from '../../core/models';
 import { PaymentSelectorComponent } from '../../shared/payment-selector.component';
 import { PriceComponent } from '../../shared/price.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
   selector: 'app-membership',
   imports: [
+    SkeletonComponent,
     IonHeader,
     IonContent,
     IonCard,
@@ -45,23 +47,30 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           <ion-text color="success"><h2>Tu membresía está activa. Tienes acceso a todo Nido.</h2></ion-text>
         } @else {
           <p>Para acceder a la biblioteca, herramientas, asesoría y compras necesitas una membresía.</p>
-          <div class="nido-grid">
-            @for (p of plans(); track p.id) {
-              <ion-card
-                class="nido-card plan"
-                [class.selected]="selected()?.id === p.id"
-                (click)="selectPlan(p)"
-                button
-              >
-                <ion-card-header
-                  ><ion-card-title>{{ p.name }}</ion-card-title></ion-card-header
+          @if (plans.isLoading()) {
+            <app-skeleton variant="grid" [count]="2" class="plans-loading" label="Cargando planes" />
+          } @else if (plans.error()) {
+            <p role="alert">No se pudieron cargar los planes.</p>
+          } @else if (plans.hasValue()) {
+            <div class="nido-grid">
+              @for (p of plans.value(); track p.id) {
+                <ion-card
+                  class="nido-card plan"
+                  animate.enter="nido-enter"
+                  [class.selected]="selected()?.id === p.id"
+                  (click)="selectPlan(p)"
+                  button
                 >
-                <ion-card-content
-                  ><app-price [usd]="p.price_usd" /> / {{ p.code === 'anual' ? 'año' : 'mes' }}</ion-card-content
-                >
-              </ion-card>
-            }
-          </div>
+                  <ion-card-header
+                    ><ion-card-title>{{ p.name }}</ion-card-title></ion-card-header
+                  >
+                  <ion-card-content
+                    ><app-price [usd]="p.price_usd" /> / {{ p.code === 'anual' ? 'año' : 'mes' }}</ion-card-content
+                  >
+                </ion-card>
+              }
+            </div>
+          }
 
           @if (selected(); as plan) {
             <app-payment-selector #payment [usd]="plan.price_usd" [disabled]="busy() || sent()" />
@@ -97,6 +106,11 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     </ion-content>
   `,
   styles: `
+    .plans-loading {
+      --nido-skeleton-grid: repeat(auto-fill, minmax(160px, 1fr));
+      --nido-skeleton-height: 108px;
+      --nido-skeleton-gap: 12px;
+    }
     .selected {
       outline: 3px solid var(--nido-wine);
     }
@@ -111,16 +125,12 @@ export class MembershipPage {
   private readonly catalog = inject(CatalogService);
   private readonly payment = viewChild(PaymentSelectorComponent);
 
-  readonly plans = signal<MembershipPlan[]>([]);
+  readonly plans = resource({ loader: () => this.catalog.plans() });
   readonly selected = signal<MembershipPlan | null>(null);
   readonly sent = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
   reference = '';
-
-  constructor() {
-    this.catalog.plans().then((p) => this.plans.set(p));
-  }
 
   ionViewWillEnter(): void {
     this.payment()?.reload();

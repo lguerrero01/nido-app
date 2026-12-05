@@ -16,7 +16,7 @@ import {
 
 import { AdminService } from '../../core/admin.service';
 import type { BirdInput } from '../../core/models';
-import { LoadingComponent } from '../../shared/loading.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 import { ImageListComponent } from './image-list.component';
@@ -35,7 +35,7 @@ import { ImageListComponent } from './image-list.component';
     IonText,
     FormsModule,
     ToolbarComponent,
-    LoadingComponent,
+    SkeletonComponent,
     ImageListComponent,
   ],
   template: `
@@ -43,9 +43,9 @@ import { ImageListComponent } from './image-list.component';
     <ion-content class="ion-padding">
       <div class="max-w narrow">
         @if (loading()) {
-          <app-loading />
+          <app-skeleton variant="form" [count]="6" style="--nido-skeleton-height: 62px" />
         } @else if (ready()) {
-          <ion-list>
+          <ion-list animate.enter="nido-enter">
             <ion-item><ion-input label="Raza *" labelPlacement="stacked" [(ngModel)]="form.breed" required /></ion-item>
             <ion-item>
               <ion-input

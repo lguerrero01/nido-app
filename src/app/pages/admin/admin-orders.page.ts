@@ -17,8 +17,8 @@ import { ORDER_STATUS, OrdersService } from '../../core/orders.service';
 import type { AdminOrder, OrderStatus } from '../../core/orders.service';
 import { paymentLabel } from '../../core/payment-methods.service';
 import { ToastService } from '../../core/toast.service';
-import { LoadingComponent } from '../../shared/loading.component';
 import { OrderItemsComponent } from '../../shared/order-items.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
@@ -38,7 +38,7 @@ const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>>
     IonItem,
     IonLabel,
     IonButton,
-    LoadingComponent,
+    SkeletonComponent,
     OrderItemsComponent,
     CurrencyPipe,
     DatePipe,
@@ -56,11 +56,11 @@ const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>>
           }
         </ion-segment>
         @if (orders.isLoading()) {
-          <app-loading />
+          <app-skeleton variant="row" [count]="3" style="--nido-skeleton-height: 148px" />
         } @else if (orders.hasValue()) {
           <ion-list>
             @for (order of orders.value(); track order.id) {
-              <ion-item>
+              <ion-item animate.enter="nido-enter">
                 <ion-label class="ion-text-wrap">
                   <h2>{{ customerName(order.user) }} · {{ order.total_usd | currency: 'USD' }}</h2>
                   <p>

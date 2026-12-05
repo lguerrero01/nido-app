@@ -1,3 +1,5 @@
+@use './nido-motion';
+
 /*
  * App Global CSS
  * ----------------------------------------------------------------------------
@@ -68,10 +70,6 @@ ion-card {
   border-radius: var(--nido-radius);
   --background: var(--nido-surface);
   box-shadow: var(--nido-shadow);
-  transition: box-shadow 200ms ease;
-}
-ion-card.ion-activatable:hover {
-  box-shadow: var(--nido-shadow-lg);
 }
 
 ion-button {
@@ -344,3 +342,30 @@ ion-searchbar.search-box .searchbar-clear-button:focus-visible {
   outline: 2px solid var(--nido-wine);
   outline-offset: -4px;
 }
+
+.store {
+  --nido-skeleton-grid: repeat(2, minmax(0, 1fr));
+  --nido-skeleton-gap: 12px;
+
+  @media (min-width: 640px) {
+    --nido-skeleton-grid: repeat(3, minmax(0, 1fr));
+  }
+
+  .banner-loading {
+    --nido-skeleton-media-height: clamp(155px, 30vw, 300px);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .recommendations-loading {
+    --nido-skeleton-height: 142px;
+    flex: 0 0 100%;
+  }
+
+  .catalog-loading {
+    --nido-skeleton-media-height: 105px;
+    --nido-skeleton-height: 202px;
+  }
+}
+
+@include nido-motion.utilities;

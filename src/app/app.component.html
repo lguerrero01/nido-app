@@ -46,7 +46,7 @@
     </ion-content>
   </ion-menu>
   <div id="main-content" class="app-shell">
-    <ion-router-outlet />
+    <ion-router-outlet [animated]="!reducedMotion()" />
     @if (pwaInstall.showIosHint()) {
       <aside class="install-hint" aria-label="Instalar Nido">
         <p>Toca Compartir y luego «Agregar a inicio».</p>

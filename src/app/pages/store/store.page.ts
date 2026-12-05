@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonIcon, IonSearchbar } from '@ionic/angular';
 
@@ -12,8 +12,10 @@ import { CurrencyService } from '../../core/currency.service';
 import { loginUrl } from '../../core/guards';
 import type { Banner, BirdForSale, Product, ProductCategory } from '../../core/models';
 import { matchesProduct, PRODUCT_CATEGORIES } from '../../core/models';
+import { REDUCED_MOTION } from '../../core/reduced-motion';
 import { ToastService } from '../../core/toast.service';
 import { PriceComponent } from '../../shared/price.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 type StoreCard = {
@@ -61,6 +63,7 @@ const EDITORIAL_CARDS = [
     RouterLink,
     ToolbarComponent,
     PriceComponent,
+    SkeletonComponent,
   ],
 })
 export class StorePage {
@@ -81,11 +84,12 @@ export class StorePage {
   readonly birds = signal<BirdForSale[]>([]);
   readonly banners = signal<Banner[]>([]);
   readonly exchange = inject(CurrencyService);
-  readonly loaded = signal(false);
+  readonly cartFeedback = signal(0);
+  private readonly loaded = signal(false);
   readonly slide = signal(0);
   readonly rotating = signal(true);
   readonly hovering = signal(false);
-  readonly reducedMotion;
+  readonly reducedMotion = inject(REDUCED_MOTION);
   private readonly visible = signal(false);
   readonly categoryIcons: Record<ProductCategory, string> = {
     aves: '🐣',
@@ -104,6 +108,7 @@ export class StorePage {
   readonly search = signal('');
   readonly category = signal<ProductCategory | null>(null);
   readonly error = signal(false);
+  readonly loading = computed(() => !this.loaded() && !this.error());
 
   /** Sin búsqueda ni filtro: se muestran banners, ofertas y recomendaciones. */
   readonly browsing = computed(() => !this.search() && !this.category());
@@ -196,12 +201,6 @@ export class StorePage {
       })
       .catch(() => this.error.set(true));
 
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.reducedMotion = signal(motion.matches);
-    const updateMotion = () => this.reducedMotion.set(motion.matches);
-    motion.addEventListener('change', updateMotion);
-    inject(DestroyRef).onDestroy(() => motion.removeEventListener('change', updateMotion));
-
     effect((onCleanup) => {
       const count = this.banners().length;
       if (
@@ -259,6 +258,7 @@ export class StorePage {
       return;
     }
     this.cart.add(item);
+    this.cartFeedback.update((count) => count + 1);
     await this.toast.show(`${item.name} agregado al carrito`);
   }
 }

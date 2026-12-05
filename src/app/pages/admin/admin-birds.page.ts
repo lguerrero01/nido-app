@@ -19,7 +19,7 @@ import { addOutline } from 'ionicons/icons';
 
 import { AdminService } from '../../core/admin.service';
 import type { AdminBird } from '../../core/models';
-import { LoadingComponent } from '../../shared/loading.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 addIcons({ addOutline });
@@ -37,7 +37,7 @@ addIcons({ addOutline });
     IonBadge,
     IonButton,
     IonIcon,
-    LoadingComponent,
+    SkeletonComponent,
     RouterLink,
     CurrencyPipe,
     ToolbarComponent,
@@ -57,7 +57,7 @@ addIcons({ addOutline });
         } @else if (birds()) {
           <ion-list>
             @for (p of filtered(); track p.id) {
-              <ion-item [routerLink]="p.id" detail>
+              <ion-item animate.enter="nido-enter" [routerLink]="p.id" detail>
                 <ion-label>
                   <h2>{{ p.breed }}</h2>
                   <p>{{ p.age_weeks }} sem. · {{ p.price_usd | currency: 'USD' }}</p>
@@ -77,7 +77,7 @@ addIcons({ addOutline });
             }
           </ion-list>
         } @else {
-          <app-loading />
+          <app-skeleton variant="row" [count]="4" style="--nido-skeleton-height: 58px" />
         }
       </div>
     </ion-content>

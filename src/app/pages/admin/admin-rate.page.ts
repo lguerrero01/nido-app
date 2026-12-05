@@ -15,6 +15,7 @@ import {
 
 import { AdminService } from '../../core/admin.service';
 import type { ExchangeRate } from '../../core/models';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 /** Fecha local en formato YYYY-MM-DD (toISOString daría la fecha UTC). */
@@ -24,6 +25,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 @Component({
   selector: 'app-admin-rate',
   imports: [
+    SkeletonComponent,
     IonHeader,
     IonContent,
     IonList,
@@ -73,15 +75,21 @@ const today = () => new Date().toLocaleDateString('en-CA');
 
         <ion-list>
           <ion-list-header>Últimas tasas</ion-list-header>
-          @for (r of rates(); track r.id) {
-            <ion-item>
-              <ion-label>{{ r.rate_date | date: 'mediumDate' : 'UTC' }}</ion-label>
-              <ion-label slot="end">Bs. {{ r.usd_to_ves | number: '1.2-2' }} · {{ r.source }}</ion-label>
-            </ion-item>
-          } @empty {
-            <p class="nido-empty">
-              Todavía no hay tasas cargadas. La tienda muestra solo precios en USD hasta que cargues una.
-            </p>
+          @if (loading()) {
+            <app-skeleton variant="row" [count]="4" style="--nido-skeleton-height: 48px" />
+          } @else if (loadError()) {
+            <p class="nido-empty" role="alert">No se pudieron cargar las tasas.</p>
+          } @else {
+            @for (r of rates(); track r.id) {
+              <ion-item animate.enter="nido-enter">
+                <ion-label>{{ r.rate_date | date: 'mediumDate' : 'UTC' }}</ion-label>
+                <ion-label slot="end">Bs. {{ r.usd_to_ves | number: '1.2-2' }} · {{ r.source }}</ion-label>
+              </ion-item>
+            } @empty {
+              <p class="nido-empty">
+                Todavía no hay tasas cargadas. La tienda muestra solo precios en USD hasta que cargues una.
+              </p>
+            }
           }
         </ion-list>
       </div>
@@ -91,17 +99,31 @@ const today = () => new Date().toLocaleDateString('en-CA');
 export class AdminRatePage {
   private readonly admin = inject(AdminService);
 
+  private loadRequest = 0;
   readonly rates = signal<ExchangeRate[]>([]);
+  readonly loading = signal(true);
+  readonly loadError = signal(false);
   readonly saving = signal(false);
   readonly message = signal<{ ok: boolean; text: string } | null>(null);
   form = { rate_date: today(), usd_to_ves: 0, source: 'BCV' };
 
   constructor() {
-    this.load();
+    void this.load().catch(() => undefined);
   }
 
   private async load(): Promise<void> {
-    this.rates.set(await this.admin.rates());
+    const request = ++this.loadRequest;
+    this.loading.set(true);
+    this.loadError.set(false);
+    try {
+      const rates = await this.admin.rates();
+      if (request === this.loadRequest) this.rates.set(rates);
+    } catch (error) {
+      if (request === this.loadRequest) this.loadError.set(true);
+      throw error;
+    } finally {
+      if (request === this.loadRequest) this.loading.set(false);
+    }
   }
 
   async save(): Promise<void> {

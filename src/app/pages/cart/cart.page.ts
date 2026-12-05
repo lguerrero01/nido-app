@@ -32,10 +32,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
       <main class="max-w narrow">
         <h1 class="nido-section-title">Carrito</h1>
         @if (cart.items().length) {
-          @for (i of cart.items(); track i.kind + i.id) {
-            <article class="nido-card cart-row">
+          @for (i of cart.items(); track i.kind + ':' + i.id) {
+            <article class="nido-card cart-row" animate.enter="nido-enter">
               @if (i.image) {
-                <ion-thumbnail><img [src]="i.image" alt="" /></ion-thumbnail>
+                <ion-thumbnail
+                  ><img [src]="i.image" alt="" [attr.loading]="$index > 1 ? 'lazy' : null" decoding="async"
+                /></ion-thumbnail>
               }
               <div class="cart-details">
                 <h2>{{ i.name }}</h2>

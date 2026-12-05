@@ -18,7 +18,7 @@ addIcons({ imageOutline, trashOutline });
     <div class="photos">
       @for (url of images(); track $index; let i = $index) {
         <div class="photo">
-          <img [src]="url" [alt]="'Foto ' + (i + 1) + ' de ' + subject()" loading="lazy" />
+          <img [src]="url" [alt]="'Foto ' + (i + 1) + ' de ' + subject()" loading="lazy" decoding="async" />
           <ion-button
             fill="clear"
             color="tertiary"

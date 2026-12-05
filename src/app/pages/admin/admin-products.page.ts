@@ -17,7 +17,7 @@ import type { ViewWillEnter } from '@ionic/angular';
 import type { AdminProduct } from '../../core/admin.service';
 import { AdminService } from '../../core/admin.service';
 import { matchesProduct } from '../../core/models';
-import { LoadingComponent } from '../../shared/loading.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
@@ -32,7 +32,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonBadge,
     IonButton,
     IonIcon,
-    LoadingComponent,
+    SkeletonComponent,
     RouterLink,
     CurrencyPipe,
     ToolbarComponent,
@@ -48,10 +48,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           placeholder="Buscar por nombre o marca"
           (ionInput)="query.set($any($event.target).value ?? '')"
         />
-        @if (products()) {
+        @if (error()) {
+          <p class="nido-empty" role="alert">{{ error() }}</p>
+        } @else if (products()) {
           <ion-list>
             @for (p of filtered(); track p.id) {
-              <ion-item [routerLink]="p.id" detail>
+              <ion-item animate.enter="nido-enter" [routerLink]="p.id" detail>
                 <ion-label>
                   <h2>{{ p.name }}</h2>
                   <p>{{ p.category }} · {{ p.brand || 'Sin marca' }} · {{ p.price_usd | currency: 'USD' }}</p>
@@ -74,7 +76,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
             }
           </ion-list>
         } @else {
-          <app-loading />
+          <app-skeleton variant="row" [count]="4" style="--nido-skeleton-height: 58px" />
         }
       </div>
     </ion-content>
@@ -86,6 +88,7 @@ export class AdminProductsPage implements ViewWillEnter {
   /** null hasta la primera carga. */
   readonly products = signal<AdminProduct[] | null>(null);
   readonly query = signal('');
+  readonly error = signal('');
 
   readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -95,6 +98,11 @@ export class AdminProductsPage implements ViewWillEnter {
 
   // Ionic deja la página en memoria: se recarga al volver del formulario.
   async ionViewWillEnter(): Promise<void> {
-    this.products.set(await this.admin.products());
+    this.error.set('');
+    try {
+      this.products.set(await this.admin.products());
+    } catch {
+      this.error.set('No se pudieron cargar los productos.');
+    }
   }
 }

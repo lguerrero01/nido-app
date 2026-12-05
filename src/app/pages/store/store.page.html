@@ -1,10 +1,13 @@
-<ion-header><app-toolbar title="Tienda" /></ion-header>
+<ion-header><app-toolbar title="Tienda" [cartFeedback]="cartFeedback()" /></ion-header>
 
 <ion-content>
   <main class="max-w store">
-    @if (browsing()) { @if (banners().length) {
+    @if (browsing()) { @if (loading()) {
+    <app-skeleton variant="image" class="banner-loading" label="Cargando promociones" />
+    } @else if (banners().length) {
     <section
       class="banner-carousel on-dark"
+      animate.enter="nido-enter"
       aria-label="Promociones"
       (mouseenter)="hovering.set(true)"
       (mouseleave)="hovering.set(false)"
@@ -12,13 +15,15 @@
       @if (banners()[slide()]; as banner) {
       <div class="banner-slide">
         @if (banner.link) {
-        <a [href]="banner.link" (focus)="stopRotation()"><img [src]="banner.image_url" alt="Abrir promoción" /></a>
+        <a [href]="banner.link" (focus)="stopRotation()"
+          ><img [src]="banner.image_url" decoding="async" alt="Abrir promoción"
+        /></a>
         } @else {
-        <img [src]="banner.image_url" alt="Promoción de Nido" />
+        <img [src]="banner.image_url" decoding="async" alt="Promoción de Nido" />
         } @if (banner.category; as category) {
         <button
           type="button"
-          class="banner-cta"
+          class="banner-cta nido-interactive"
           (focus)="stopRotation()"
           (click)="selectBannerCategory(category, catalogHeading)"
         >
@@ -57,14 +62,20 @@
     <section>
       <h2 class="nido-section-title">{{ h.title }}</h2>
       <div class="h-scroll">
-        @if (h.kind === 'rec-card') { @for (tip of editorialCards; track tip.title) {
-        <a class="rec-card editorial-card on-dark" [routerLink]="['/biblioteca', tip.section]">
+        @if (h.kind === 'rec-card') { @if (loading()) {
+        <app-skeleton class="recommendations-loading" variant="rail" [count]="3" label="Cargando recomendaciones" />
+        } @else { @for (tip of editorialCards; track tip.title) {
+        <a
+          class="rec-card editorial-card on-dark nido-interactive"
+          animate.enter="nido-enter"
+          [routerLink]="['/biblioteca', tip.section]"
+        >
           <span class="rec-tag">{{ tip.tag }}</span>
           <h3 class="product-name">{{ tip.title }}</h3>
           <p class="product-desc">{{ tip.text }}</p>
         </a>
-        } } @for (card of h.items; track card.item.id) {
-        <article [class]="h.kind" [class.on-dark]="h.kind === 'rec-card'">
+        } } } @for (card of h.items; track card.item.id) {
+        <article animate.enter="nido-enter" [class]="h.kind" [class.on-dark]="h.kind === 'rec-card'">
           @if (h.kind === 'offer-card') {
           <ng-container *ngTemplateOutlet="photo; context: { image: card.item.image, discount: card.discount }" />
           } @else {
@@ -89,7 +100,7 @@
         currency.value;
         <button
           type="button"
-          class="curr-btn"
+          class="curr-btn nido-interactive"
           [class.active]="active"
           [attr.aria-pressed]="active"
           [disabled]="currency.value === 'BS' && !exchange.rate()"
@@ -111,7 +122,7 @@
     <div class="h-scroll filter-chips" role="group" aria-label="Categorías">
       <button
         type="button"
-        class="chip"
+        class="chip nido-interactive"
         [class.active]="category() === null"
         [attr.aria-pressed]="category() === null"
         (click)="category.set(null)"
@@ -133,7 +144,9 @@
 
     @if (error()) {
     <p class="nido-card danger" role="alert">No se pudo cargar la tienda. Revisa la conexión con Supabase.</p>
-    } @else if (loaded() && !filteredBirds().length && !filteredProducts().length) {
+    } @else if (loading()) {
+    <app-skeleton variant="grid" class="catalog-loading" thumbnail [count]="6" label="Cargando productos y aves" />
+    } @else if (!filteredBirds().length && !filteredProducts().length) {
     <div class="nido-card nido-empty">
       <ion-icon name="search-outline" aria-hidden="true" />
       <p>No encontramos productos ni aves.</p>
@@ -141,8 +154,7 @@
       <ion-button (click)="search.set(''); category.set(null)">Ver toda la tienda</ion-button>
       }
     </div>
-    }
-
+    } @else {
     <div class="products-grid">
       @for (bird of filteredBirds(); track bird.item.id) {
       <ng-container *ngTemplateOutlet="card; context: bird" />
@@ -150,12 +162,13 @@
       <ng-container *ngTemplateOutlet="card; context: product" />
       }
     </div>
+    }
     <p class="ion-text-center note">Todos los precios incluyen envío.</p>
   </main>
 
   <ng-template #photo let-image="image" let-badge="badge" let-discount="discount">
     <div class="product-img">
-      @if (image) { <img [src]="image" alt="" loading="lazy" /> } @else {
+      @if (image) { <img [src]="image" alt="" loading="lazy" decoding="async" /> } @else {
       <ion-icon name="cube-outline" aria-hidden="true" /> } @if (badge) {
       <span class="product-cat-badge">{{ badge }}</span> } @if (discount !== null && discount !== undefined) {
       <span class="discount-badge">-{{ discount }}%</span>
@@ -170,7 +183,7 @@
         }
         <app-price [usd]="item.price_usd" />
       </div>
-      <button type="button" class="add-btn" [attr.aria-label]="addLabel" (click)="add(item)">+</button>
+      <button type="button" class="add-btn nido-interactive" [attr.aria-label]="addLabel" (click)="add(item)">+</button>
     </div>
   </ng-template>
   <ng-template
@@ -181,7 +194,7 @@
     let-description="description"
     let-subtitle="subtitle"
   >
-    <article class="product-card">
+    <article class="product-card" animate.enter="nido-enter">
       <ng-container *ngTemplateOutlet="photo; context: { image: item.image, badge }" />
       <div class="product-body">
         <h3 class="product-name">{{ item.name }}</h3>

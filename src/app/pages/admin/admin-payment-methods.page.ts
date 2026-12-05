@@ -22,11 +22,13 @@ import {
 } from '../../core/payment-methods.service';
 import type { PaymentKind, PaymentMethod, PaymentMethodInput } from '../../core/payment-methods.service';
 import { ToastService } from '../../core/toast.service';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
   selector: 'app-admin-payment-methods',
   imports: [
+    SkeletonComponent,
     FormsModule,
     IonHeader,
     IonContent,
@@ -124,11 +126,11 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         </form>
 
         @if (methods.isLoading()) {
-          <p role="status">Cargando métodos de pago…</p>
+          <app-skeleton variant="row" [count]="3" style="--nido-skeleton-height: 66px" />
         } @else if (methods.hasValue()) {
           <ion-list>
             @for (method of methods.value(); track method.id) {
-              <ion-item>
+              <ion-item animate.enter="nido-enter">
                 <ion-label class="ion-text-wrap">
                   <h2>{{ method.label }}</h2>
                   <p>

@@ -8,19 +8,21 @@ import { CurrencyService } from '../core/currency.service';
 import { PAYMENT_FIELDS, PAYMENT_FIELDS_BY_KIND, PaymentMethodsService } from '../core/payment-methods.service';
 import { ToastService } from '../core/toast.service';
 
+import { SkeletonComponent } from './skeleton.component';
+
 @Component({
   selector: 'app-payment-selector',
-  imports: [DecimalPipe, FormsModule, IonButton, IonSelect, IonSelectOption],
+  imports: [SkeletonComponent, DecimalPipe, FormsModule, IonButton, IonSelect, IonSelectOption],
   template: `
     @if (methods.isLoading()) {
-      <p role="status">Cargando métodos de pago…</p>
+      <app-skeleton class="form-group" variant="form" label="Cargando métodos de pago" />
     } @else if (!methods.hasValue()) {
       <p role="status">No se pudieron cargar los métodos de pago.</p>
       <ion-button type="button" fill="outline" (click)="reload()">Reintentar</ion-button>
     } @else if (!methods.value().length) {
       <p class="nido-empty" role="status">No hay métodos de pago activos en este momento.</p>
     } @else {
-      <div class="form-group">
+      <div class="form-group" animate.enter="nido-enter">
         <ion-select
           mode="md"
           fill="outline"
@@ -38,7 +40,7 @@ import { ToastService } from '../core/toast.service';
         </ion-select>
       </div>
       @if (selected(); as method) {
-        <section class="nido-card" aria-label="Datos de destino">
+        <section animate.enter="nido-enter" class="nido-card" aria-label="Datos de destino">
           @if (method.kind === 'binance') {
             <p><strong>Monto a pagar:</strong> {{ usd() | number: '1.2-2' }} USDT</p>
           } @else if (rate(); as bcv) {
@@ -46,7 +48,7 @@ import { ToastService } from '../core/toast.service';
           }
           @if (!rate() && (requireRate() || method.kind !== 'binance')) {
             @if (exchangeRate.isLoading()) {
-              <p role="status">Consultando la tasa BCV…</p>
+              <app-skeleton label="Consultando la tasa BCV" style="margin-block: 16px" />
             } @else {
               <p role="status">Se necesita una tasa BCV vigente para confirmar el pago.</p>
               <ion-button type="button" fill="outline" (click)="exchangeRate.reload()">Reintentar</ion-button>

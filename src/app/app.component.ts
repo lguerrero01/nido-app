@@ -40,6 +40,7 @@ import { AuthService } from './core/auth.service';
 import { COMMON_PAGES, SERVICE_LINKS } from './core/nav';
 import { PwaInstallService } from './core/pwa-install.service';
 import { PwaUpdateService } from './core/pwa-update.service';
+import { REDUCED_MOTION } from './core/reduced-motion';
 import { BottomNavComponent } from './shared/bottom-nav.component';
 
 addIcons({
@@ -98,6 +99,7 @@ interface MenuPage {
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
+  readonly reducedMotion = inject(REDUCED_MOTION);
   readonly pwaInstall = inject(PwaInstallService);
 
   constructor() {

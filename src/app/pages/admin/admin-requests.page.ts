@@ -15,7 +15,7 @@ import { AdminService } from '../../core/admin.service';
 import type { AdminServiceRequest, RequestStatus } from '../../core/models';
 import { customerName, serviceTitle } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
-import { LoadingComponent } from '../../shared/loading.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 const NEXT: Partial<Record<RequestStatus, { status: RequestStatus; label: string }>> = {
@@ -41,7 +41,7 @@ const EMPTY_TEXT: Record<RequestStatus, string> = {
     IonItem,
     IonLabel,
     IonButton,
-    LoadingComponent,
+    SkeletonComponent,
     DatePipe,
     ToolbarComponent,
   ],
@@ -55,11 +55,11 @@ const EMPTY_TEXT: Record<RequestStatus, string> = {
           <ion-segment-button value="done"><ion-label>Terminadas</ion-label></ion-segment-button>
         </ion-segment>
         @if (items.isLoading()) {
-          <app-loading />
+          <app-skeleton variant="row" [count]="3" style="--nido-skeleton-height: 110px" />
         } @else if (items.hasValue()) {
           <ion-list>
             @for (r of items.value(); track r.id) {
-              <ion-item>
+              <ion-item animate.enter="nido-enter">
                 <ion-label class="ion-text-wrap">
                   <h2>{{ serviceTitle(r.type) }} · {{ customerName(r.user) }}</h2>
                   <p>Tel: {{ r.user.phone || '—' }} · {{ r.created_at | date: 'short' }}</p>

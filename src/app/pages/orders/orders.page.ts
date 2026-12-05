@@ -5,9 +5,9 @@ import { IonChip, IonContent, IonHeader } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
 import { ORDER_STATUS, OrdersService } from '../../core/orders.service';
 import { paymentLabel } from '../../core/payment-methods.service';
-import { LoadingComponent } from '../../shared/loading.component';
 import { OrderItemsComponent } from '../../shared/order-items.component';
 import { PriceComponent } from '../../shared/price.component';
+import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
@@ -17,7 +17,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonContent,
     IonChip,
     DatePipe,
-    LoadingComponent,
+    SkeletonComponent,
     OrderItemsComponent,
     PriceComponent,
     ToolbarComponent,
@@ -28,10 +28,10 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
       <main class="max-w narrow">
         <h1 class="nido-section-title">Mis pedidos</h1>
         @if (orders.isLoading()) {
-          <app-loading />
+          <app-skeleton variant="card" [count]="2" style="--nido-skeleton-height: 154px" />
         } @else if (orders.hasValue()) {
           @for (order of orders.value(); track order.id) {
-            <article class="nido-card">
+            <article animate.enter="nido-enter" class="nido-card">
               <header class="summary">
                 <div>
                   <time [attr.datetime]="order.created_at">{{ order.created_at | date: 'short' }}</time>

@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.placeholder {
+  display: grid;
+  gap: var(--nido-skeleton-gap, 8px);
+}
+.shape {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--nido-cream) 55%, var(--nido-surface));
+}
+.shape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--nido-surface), transparent);
+  opacity: 0.75;
+  transform: translateX(-100%);
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.line-shape {
+  width: var(--nido-skeleton-line-width, 76%);
+  height: var(--nido-skeleton-line-height, 16px);
+}
+.caption {
+  width: 44%;
+  height: 10px;
+}
+.detail {
+  width: 64%;
+  height: 12px;
+}
+.media {
+  width: var(--nido-skeleton-media-width, 100%);
+  height: var(--nido-skeleton-media-height, auto);
+  aspect-ratio: 16 / 9;
+}
+.copy,
+.body,
+.field {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+.row-shape,
+.card-shape,
+.field {
+  min-height: var(--nido-skeleton-height, 56px);
+  background: var(--nido-surface);
+  border: 1px solid var(--nido-border);
+  border-radius: 12px;
+}
+.row-shape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.copy {
+  flex: 1;
+}
+.thumbnail {
+  width: 72px;
+  height: 60px;
+  flex: none;
+}
+.trailing {
+  width: 12%;
+  height: 12px;
+}
+.field {
+  padding: 7px 12px;
+}
+.input {
+  height: 20px;
+}
+.card-shape {
+  overflow: hidden;
+}
+.card-shape .media {
+  border-radius: 0;
+}
+.body {
+  padding: 14px;
+}
+.article .body {
+  padding: 16px 0 0;
+}
+.article .card-shape {
+  padding: 14px;
+  border-inline-start: 5px solid var(--nido-orange);
+}
+.article .media {
+  border-radius: 12px;
+  max-height: 360px;
+}
+.article .detail {
+  width: 92%;
+}
+.grid {
+  grid-template-columns: var(--nido-skeleton-grid, repeat(2, minmax(0, 1fr)));
+}
+.rail {
+  grid-auto-flow: column;
+  grid-auto-columns: 245px;
+  overflow: hidden;
+}
+.chips {
+  display: flex;
+  overflow: hidden;
+}
+.chip-shape {
+  flex: 0 0 min(30%, 104px);
+  height: 44px;
+  border-radius: 999px;
+}
+.chip-shape:nth-child(even) {
+  flex-basis: min(23%, 80px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shape::after {
+    display: none;
+  }
+}
