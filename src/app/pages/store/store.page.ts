@@ -203,7 +203,7 @@ export class StorePage {
   /** Ver la tienda es libre; comprar requiere registro. */
   async add(item: Omit<CartItem, 'qty'>): Promise<void> {
     if (!this.auth.isLoggedIn()) {
-      this.router.navigateByUrl(loginUrl(this.router.url));
+      this.router.navigateByUrl(loginUrl(this.router, this.router.url));
       return;
     }
     this.cart.add(item);
