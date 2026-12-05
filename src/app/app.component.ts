@@ -8,6 +8,7 @@ import {
   addOutline,
   bookOutline,
   calculatorOutline,
+  callOutline,
   carOutline,
   cartOutline,
   closeOutline,
@@ -36,8 +37,7 @@ import {
 import { filter } from 'rxjs';
 
 import { AuthService } from './core/auth.service';
-import { SERVICES } from './core/models';
-import { COMMON_PAGES } from './core/nav';
+import { COMMON_PAGES, SERVICE_LINKS } from './core/nav';
 import { PwaInstallService } from './core/pwa-install.service';
 import { PwaUpdateService } from './core/pwa-update.service';
 import { BottomNavComponent } from './shared/bottom-nav.component';
@@ -46,6 +46,7 @@ addIcons({
   addOutline,
   bookOutline,
   calculatorOutline,
+  callOutline,
   carOutline,
   cartOutline,
   closeOutline,
@@ -128,13 +129,12 @@ export class AppComponent {
     },
     {
       title: 'Servicios y Soporte',
-      pages: Object.entries(SERVICES).map(([type, service]) => ({
-        title: service.title,
-        url: '/servicios/' + type,
-        icon: service.icon,
-      })),
+      pages: SERVICE_LINKS,
     },
-    { title: 'Empresa', pages: [{ title: 'Nosotros', url: '/nosotros', icon: 'information-circle-outline' }] },
+    {
+      title: 'Empresa',
+      pages: [{ title: 'Nosotros', url: '/nosotros', icon: 'information-circle-outline' }, COMMON_PAGES.contact],
+    },
     {
       title: 'Cuenta',
       pages: [

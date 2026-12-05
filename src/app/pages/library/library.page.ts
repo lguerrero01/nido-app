@@ -1,9 +1,10 @@
-import { Component, computed, inject, input, resource } from '@angular/core';
+import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonIcon } from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonIcon, IonSearchbar } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
 import { CatalogService } from '../../core/catalog.service';
+import { foldCaseAndAccents } from '../../core/models';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 /**
@@ -12,7 +13,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
  */
 @Component({
   selector: 'app-library',
-  imports: [IonHeader, IonContent, IonIcon, IonButton, RouterLink, ToolbarComponent],
+  imports: [IonHeader, IonContent, IonIcon, IonButton, IonSearchbar, RouterLink, ToolbarComponent],
   template: `
     <ion-header
       ><app-toolbar [title]="current()?.name ?? 'Biblioteca'" [back]="slug() ? backUrl() : undefined"
@@ -33,6 +34,25 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               >
             }
           </nav>
+        }
+
+        <ion-searchbar
+          class="search-box"
+          aria-label="Buscar enfermedad, síntoma o línea genética"
+          placeholder="Buscar enfermedad, síntoma o línea genética..."
+          [value]="search()"
+          (ionInput)="search.set($event.detail.value ?? '')"
+        />
+
+        @if (searching()) {
+          @if (searchResults.isLoading()) {
+            <p role="status">Buscando en la biblioteca…</p>
+          } @else if (searchResults.error()) {
+            <p role="alert">No se pudo buscar en la biblioteca.</p>
+            <ion-button fill="outline" (click)="searchResults.reload()">Reintentar</ion-button>
+          } @else if (!articles().length) {
+            <p class="nido-card nido-empty" role="status">No encontramos artículos para esta búsqueda.</p>
+          }
         }
 
         @for (a of articles(); track a.id) {
@@ -57,7 +77,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         }
 
         @if (
-          slug() && !children().length && !articles().length && !sectionsRes.isLoading() && !articlesRes.isLoading()
+          !searching() &&
+          slug() &&
+          !children().length &&
+          !articles().length &&
+          !sectionsRes.isLoading() &&
+          !articlesRes.isLoading()
         ) {
           <div class="nido-card nido-empty">
             <ion-icon name="book-outline" aria-hidden="true" />
@@ -106,6 +131,9 @@ export class LibraryPage {
   private readonly catalog = inject(CatalogService);
 
   readonly slug = input<string>();
+  readonly search = signal('');
+  private readonly query = computed(() => foldCaseAndAccents(this.search()).trim());
+  readonly searching = computed(() => !!this.query());
   private readonly sectionsRes = resource({ loader: () => this.catalog.sections() });
   private readonly sections = computed(() => this.sectionsRes.value() ?? []);
 
@@ -128,5 +156,20 @@ export class LibraryPage {
     params: () => this.current()?.id,
     loader: ({ params }) => this.catalog.articlePreviews(params),
   });
-  readonly articles = computed(() => this.articlesRes.value() ?? []);
+  readonly searchResults = resource({
+    params: () => this.searching() || undefined,
+    loader: ({ abortSignal }) => this.catalog.searchableArticlePreviews(abortSignal),
+  });
+  readonly articles = computed(() => {
+    if (!this.searching()) return this.articlesRes.hasValue() ? this.articlesRes.value() : [];
+    if (!this.searchResults.hasValue()) return [];
+    const sections = new Map(this.sections().map(({ id, name }) => [id, name]));
+    const terms = this.query().split(/\s+/);
+    return this.searchResults.value().filter((article) => {
+      const text = foldCaseAndAccents(
+        [article.title, article.slug, article.search_metadata, sections.get(article.section_id)].join(' '),
+      );
+      return terms.every((term) => text.includes(term));
+    });
+  });
 }

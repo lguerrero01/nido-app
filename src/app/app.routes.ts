@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage) },
   { path: 'registro', loadComponent: () => import('./pages/register/register.page').then((m) => m.RegisterPage) },
   { path: 'nosotros', loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage) },
+  { path: 'contacto', loadComponent: () => import('./pages/contact/contact.page').then((m) => m.ContactPage) },
   { path: 'biblioteca', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
   { path: 'biblioteca/:slug', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
   // Con sesión
@@ -50,6 +51,11 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     children: [
       { path: '', loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage) },
+      {
+        path: 'pagos',
+        loadComponent: () =>
+          import('./pages/admin/admin-payment-methods.page').then((m) => m.AdminPaymentMethodsPage),
+      },
       {
         path: 'pedidos',
         loadComponent: () => import('./pages/admin/admin-orders.page').then((m) => m.AdminOrdersPage),

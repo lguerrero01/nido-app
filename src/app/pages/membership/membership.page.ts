@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -15,6 +15,7 @@ import {
 import { AuthService } from '../../core/auth.service';
 import { CatalogService } from '../../core/catalog.service';
 import type { MembershipPlan } from '../../core/models';
+import { PaymentSelectorComponent } from '../../shared/payment-selector.component';
 import { PriceComponent } from '../../shared/price.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -33,6 +34,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     PriceComponent,
     FormsModule,
     ToolbarComponent,
+    PaymentSelectorComponent,
   ],
   template: `
     <ion-header><app-toolbar title="Membresía" /></ion-header>
@@ -48,7 +50,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               <ion-card
                 class="nido-card plan"
                 [class.selected]="selected()?.id === p.id"
-                (click)="selected.set(p)"
+                (click)="selectPlan(p)"
                 button
               >
                 <ion-card-header
@@ -62,19 +64,22 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           </div>
 
           @if (selected(); as plan) {
-            <!-- TODO: integrar pasarela de pago. Por ahora se registra la referencia y el admin activa el plan. -->
+            <app-payment-selector #payment [usd]="plan.price_usd" [disabled]="busy() || sent()" />
             <div class="form-group">
               <ion-input
                 mode="md"
                 fill="outline"
-                label="Referencia de pago"
+                [label]="payment.referenceLabel()"
                 labelPlacement="stacked"
                 [(ngModel)]="reference"
-                placeholder="N° de transferencia / pago móvil"
+                [disabled]="busy() || sent()"
               />
             </div>
-            <ion-button expand="block" [disabled]="!reference || sent()" (click)="request(plan)"
-              >Enviar pago del plan {{ plan.name }}</ion-button
+            <ion-button
+              expand="block"
+              [disabled]="busy() || sent() || !payment.payableKind() || !reference.trim()"
+              (click)="request(plan, payment)"
+              >{{ busy() ? 'Enviando…' : 'Enviar pago del plan ' + plan.name }}</ion-button
             >
           }
           @if (sent()) {
@@ -104,10 +109,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 export class MembershipPage {
   readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
+  private readonly payment = viewChild(PaymentSelectorComponent);
 
   readonly plans = signal<MembershipPlan[]>([]);
   readonly selected = signal<MembershipPlan | null>(null);
   readonly sent = signal(false);
+  readonly busy = signal(false);
   readonly error = signal('');
   reference = '';
 
@@ -115,13 +122,27 @@ export class MembershipPage {
     this.catalog.plans().then((p) => this.plans.set(p));
   }
 
-  async request(plan: MembershipPlan): Promise<void> {
+  ionViewWillEnter(): void {
+    this.payment()?.reload();
+  }
+
+  selectPlan(plan: MembershipPlan): void {
+    if (!this.busy() && !this.sent()) this.selected.set(plan);
+  }
+
+  async request(plan: MembershipPlan, payment: PaymentSelectorComponent): Promise<void> {
+    const kind = payment.payableKind();
+    if (this.busy() || this.sent() || !kind || !this.reference.trim()) return;
+
     this.error.set('');
+    this.busy.set(true);
     try {
-      await this.catalog.requestSubscription(plan.id, this.reference);
+      await this.catalog.requestSubscription(plan.id, this.reference, kind);
       this.sent.set(true);
     } catch {
       this.error.set('No se pudo registrar el pago. Intenta de nuevo.');
+    } finally {
+      this.busy.set(false);
     }
   }
 }

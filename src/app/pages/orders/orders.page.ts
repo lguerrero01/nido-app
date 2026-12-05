@@ -4,6 +4,7 @@ import { IonChip, IonContent, IonHeader } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
 import { ORDER_STATUS, OrdersService } from '../../core/orders.service';
+import { paymentLabel } from '../../core/payment-methods.service';
 import { LoadingComponent } from '../../shared/loading.component';
 import { OrderItemsComponent } from '../../shared/order-items.component';
 import { PriceComponent } from '../../shared/price.component';
@@ -38,6 +39,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 </div>
                 <app-price [usd]="order.total_usd" [bs]="order.total_bs" />
               </header>
+              @if (order.payment_method) {
+                <p>Método de pago: {{ paymentLabel(order.payment_method) }}</p>
+              }
               <app-order-items [items]="order.items" />
             </article>
           } @empty {
@@ -64,6 +68,7 @@ export class OrdersPage {
   private readonly service = inject(OrdersService);
 
   readonly labels = ORDER_STATUS;
+  protected readonly paymentLabel = paymentLabel;
   readonly orders = resource({
     params: () => this.auth.session()?.user.id,
     loader: ({ params }) => this.service.mine(params),

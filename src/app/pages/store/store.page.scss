@@ -17,6 +17,22 @@
   display: block;
   outline-offset: -4px;
 }
+.banner-slide {
+  position: relative;
+}
+.banner-cta {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  min-height: 44px;
+  padding: 8px 16px;
+  max-width: calc(100% - 28px);
+  border-radius: 8px;
+  background: var(--nido-cream);
+  color: var(--nido-wine);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
 .banner-controls {
   display: flex;
   flex-wrap: wrap;
@@ -71,6 +87,27 @@
   margin-bottom: 8px;
   height: 75px;
 }
+.discount-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: var(--nido-wine);
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.offer-prices {
+  display: grid;
+  gap: 3px;
+}
+.offer-price-old {
+  --nido-price-decoration: line-through;
+  --nido-price-main: var(--nido-brown);
+  --nido-price-sub: var(--nido-brown);
+  color: var(--nido-brown);
+}
 .rec-card {
   flex: 0 0 245px;
   padding: 14px;
@@ -81,6 +118,15 @@
 .rec-card .product-name,
 .rec-card .product-desc {
   color: white;
+}
+.editorial-card {
+  text-decoration: none;
+}
+.editorial-card:focus-visible {
+  outline-offset: -4px;
+}
+.editorial-card .product-desc {
+  display: block;
 }
 .rec-tag {
   align-self: flex-start;

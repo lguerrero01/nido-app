@@ -85,6 +85,16 @@ const EMPTY: ProductInput = {
             />
           </ion-item>
           <ion-item>
+            <ion-input
+              label="Precio anterior en USD (opcional)"
+              labelPlacement="stacked"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              [(ngModel)]="form.compare_at_usd"
+            />
+          </ion-item>
+          <ion-item>
             <ion-textarea
               label="Descripción"
               labelPlacement="stacked"
@@ -133,6 +143,7 @@ export class AdminProductFormPage implements OnInit {
   readonly uploading = signal(false);
   readonly error = signal('');
   form: ProductInput = { ...EMPTY };
+  private originalComparePrice?: number | null;
 
   async ngOnInit(): Promise<void> {
     if (this.isNew()) return;
@@ -141,21 +152,32 @@ export class AdminProductFormPage implements OnInit {
       this.error.set('El producto no existe.');
       return;
     }
-    const { id: _id, ...data } = p;
-    this.form = data;
+    this.originalComparePrice = p.compare_at_usd;
+    this.form = p;
   }
 
   async save(): Promise<void> {
-    this.saving.set(true);
     this.error.set('');
     const f = this.form;
+    const price = Number(f.price_usd);
+    const previous = f.compare_at_usd == null ? null : Number(f.compare_at_usd);
+    if (previous !== null && (!Number.isFinite(previous) || previous <= price)) {
+      this.error.set('El precio anterior debe ser mayor que el precio actual.');
+      return;
+    }
+    this.saving.set(true);
     try {
       await this.admin.saveProduct(this.isNew() ? null : this.id(), {
-        ...f,
+        category: f.category,
+        images: f.images,
+        active: f.active,
+        is_offer: f.is_offer,
+        is_recommended: f.is_recommended,
         name: f.name.trim(),
         brand: f.brand?.trim() || null,
         description: f.description?.trim() || null,
-        price_usd: Number(f.price_usd),
+        price_usd: price,
+        ...(previous !== null || this.originalComparePrice != null ? { compare_at_usd: previous } : {}),
       });
       await this.router.navigateByUrl('/admin/productos');
     } catch {

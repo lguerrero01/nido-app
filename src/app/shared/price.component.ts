@@ -16,6 +16,10 @@ import { CurrencyService } from '../core/currency.service';
       line-height: 1.25;
       overflow-wrap: anywhere;
     }
+    .price-main,
+    .price-sub {
+      text-decoration: var(--nido-price-decoration, none);
+    }
     .price-main {
       color: var(--nido-price-main, var(--nido-wine));
       font-size: 0.98rem;

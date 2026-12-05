@@ -15,6 +15,7 @@ import {
 import { AdminService } from '../../core/admin.service';
 import type { AdminSubscription, SubscriptionStatus } from '../../core/models';
 import { customerName } from '../../core/models';
+import { paymentLabel } from '../../core/payment-methods.service';
 import { ToastService } from '../../core/toast.service';
 import { LoadingComponent } from '../../shared/loading.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
@@ -61,6 +62,9 @@ const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
                 <ion-label class="ion-text-wrap">
                   <h2>{{ customerName(s.user) }} · {{ s.plan.name }} ({{ s.amount_usd | currency: 'USD' }})</h2>
                   <p>Referencia: {{ s.payment_reference || '—' }} · Tel: {{ s.user.phone || '—' }}</p>
+                  @if (s.payment_method) {
+                    <p>Método de pago: {{ paymentLabel(s.payment_method) }}</p>
+                  }
                   <p>
                     Enviado el {{ s.created_at | date: 'short' }}
                     @if (s.ends_at) {
@@ -89,6 +93,7 @@ const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
   `,
 })
 export class AdminMembershipsPage {
+  protected readonly paymentLabel = paymentLabel;
   private readonly admin = inject(AdminService);
   private readonly toast = inject(ToastService);
   private readonly alert = inject(AlertController);

@@ -29,6 +29,7 @@ addIcons({ cashOutline, eggOutline, imagesOutline, receiptOutline });
 export class AdminPage {
   readonly sections = [
     { title: 'Membresías y pagos', path: 'membresias', icon: 'ribbon-outline' },
+    { title: 'Métodos de pago', path: 'pagos', icon: 'cash-outline' },
     { title: 'Solicitudes de servicio', path: 'solicitudes', icon: 'chatbubbles-outline' },
     { title: 'Tasa de cambio del día', path: 'tasa', icon: 'cash-outline' },
     { title: 'Productos', path: 'productos', icon: 'storefront-outline' },

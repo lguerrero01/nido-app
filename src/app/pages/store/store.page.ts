@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonIcon, IonSearchbar } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
@@ -22,7 +22,30 @@ type StoreCard = {
   description: string | null;
   subtitle: string | null;
   addLabel: string;
+  previousPrice?: number;
+  discount?: number;
 };
+
+const EDITORIAL_CARDS = [
+  {
+    tag: 'Tip de Manejo',
+    title: 'Control de Amoníaco en Cama',
+    text: 'Mantén ventilación cruzada los primeros 14 días para evitar problemas respiratorios y ascitis.',
+    section: 'temperatura-y-humedad',
+  },
+  {
+    tag: 'Bioseguridad',
+    title: 'Pediluvio en Entrada de Galpón',
+    text: 'Renueva el desinfectante cada 48 horas para cortar el ingreso de Coccidiosis y Coriza.',
+    section: 'tips-bioseguridad',
+  },
+  {
+    tag: 'Postura',
+    title: 'Calcio Grueso en la Tarde',
+    text: 'Suministra carbonato de calcio grueso al final de la tarde para mejorar la cáscara del huevo.',
+    section: 'ponedoras',
+  },
+];
 
 @Component({
   selector: 'app-store',
@@ -35,6 +58,7 @@ type StoreCard = {
     IonSearchbar,
     IonButton,
     NgTemplateOutlet,
+    RouterLink,
     ToolbarComponent,
     PriceComponent,
   ],
@@ -47,6 +71,12 @@ export class StorePage {
   private readonly toast = inject(ToastService);
 
   readonly categories = PRODUCT_CATEGORIES;
+  readonly editorialCards = EDITORIAL_CARDS;
+  private readonly bannerLabels: Partial<Record<ProductCategory, string>> = {
+    aves: 'Ver aves disponibles',
+    vacunas: 'Explorar vacunas',
+    alimentos: 'Ver alimentos',
+  };
   readonly products = signal<Product[]>([]);
   readonly birds = signal<BirdForSale[]>([]);
   readonly banners = signal<Banner[]>([]);
@@ -101,14 +131,24 @@ export class StorePage {
       {
         title: 'Ofertas del Día',
         kind: 'offer-card',
-        items: cards.filter(({ product }) => product.is_offer).map(({ card }) => card),
+        items: cards
+          .filter(({ product }) => product.is_offer)
+          .map(({ product, card }): StoreCard => {
+            const previousPrice = product.compare_at_usd;
+            if (previousPrice == null || previousPrice <= product.price_usd) return card;
+            return {
+              ...card,
+              previousPrice,
+              discount: Math.round((1 - product.price_usd / previousPrice) * 100),
+            };
+          }),
       },
       {
         title: 'Recomendaciones Nido',
         kind: 'rec-card',
         items: cards
           .filter(({ product }) => product.is_recommended)
-          .map(({ card }) => ({ ...card, badge: card.subtitle || card.badge })),
+          .map(({ card }): StoreCard => ({ ...card, badge: card.subtitle || card.badge })),
       },
     ];
   });
@@ -198,6 +238,18 @@ export class StorePage {
 
   toggleCategory(c: ProductCategory): void {
     this.category.update((cur) => (cur === c ? null : c));
+  }
+
+  bannerLabel(banner: Banner, category: ProductCategory): string {
+    return banner.button_text?.trim() || this.bannerLabels[category] || `Ver ${category}`;
+  }
+
+  selectBannerCategory(category: ProductCategory, heading: HTMLElement): void {
+    this.hovering.set(false);
+    this.search.set('');
+    this.category.set(category);
+    heading.focus({ preventScroll: true });
+    requestAnimationFrame(() => heading.scrollIntoView({ block: 'start' }));
   }
 
   /** Ver la tienda es libre; comprar requiere registro. */

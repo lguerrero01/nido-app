@@ -1,21 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonInput,
-  IonSelect,
-  IonSelectOption,
-  IonTextarea,
-  IonThumbnail,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonIcon, IonInput, IonTextarea, IonThumbnail } from '@ionic/angular';
 
 import { CartService } from '../../core/cart.service';
 import { OrdersService } from '../../core/orders.service';
 import { ToastService } from '../../core/toast.service';
+import { PaymentSelectorComponent } from '../../shared/payment-selector.component';
 import { PriceComponent } from '../../shared/price.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -28,13 +19,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonButton,
     IonIcon,
     IonInput,
-    IonSelect,
-    IonSelectOption,
     IonTextarea,
     FormsModule,
     RouterLink,
     ToolbarComponent,
     PriceComponent,
+    PaymentSelectorComponent,
   ],
   template: `
     <ion-header><app-toolbar title="Carrito" back="/tienda" /></ion-header>
@@ -65,29 +55,15 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           <div class="nido-card cart-row total">
             <strong>Total estimado (envío incluido)</strong><app-price [usd]="cart.total()" />
           </div>
-          <form class="nido-card" (ngSubmit)="confirm()">
+          <form class="nido-card" (ngSubmit)="confirm(payment)">
             <h2 class="nido-section-title">Datos de pago</h2>
             <p>Registra la referencia de tu pago. Revisaremos el pedido antes de confirmar el pago.</p>
-            <div class="form-group">
-              <ion-select
-                mode="md"
-                fill="outline"
-                label="Método de pago"
-                labelPlacement="stacked"
-                placeholder="Elige un método"
-                name="method"
-                [(ngModel)]="method"
-                [disabled]="busy()"
-              >
-                <ion-select-option value="Pago móvil">Pago móvil</ion-select-option>
-                <ion-select-option value="Transferencia bancaria">Transferencia bancaria</ion-select-option>
-              </ion-select>
-            </div>
+            <app-payment-selector #payment [usd]="cart.total()" [disabled]="busy()" [requireRate]="true" />
             <div class="form-group">
               <ion-input
                 mode="md"
                 fill="outline"
-                label="Referencia de pago"
+                [label]="payment.referenceLabel()"
                 labelPlacement="stacked"
                 name="reference"
                 [(ngModel)]="reference"
@@ -105,7 +81,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 [disabled]="busy()"
               />
             </div>
-            <ion-button type="submit" expand="block" [disabled]="busy() || !method || !reference.trim()">
+            <ion-button type="submit" expand="block" [disabled]="busy() || !payment.payableKind() || !reference.trim()">
               {{ busy() ? 'Registrando pedido…' : 'Confirmar pedido' }}
             </ion-button>
           </form>
@@ -154,19 +130,24 @@ export class CartPage {
   private readonly orders = inject(OrdersService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly payment = viewChild(PaymentSelectorComponent);
 
   readonly busy = signal(false);
-  method = '';
   reference = '';
   notes = '';
 
-  async confirm(): Promise<void> {
+  ionViewWillEnter(): void {
+    this.payment()?.reload();
+  }
+
+  async confirm(payment: PaymentSelectorComponent): Promise<void> {
     const items = this.cart.items();
-    if (this.busy() || !items.length || !this.method || !this.reference.trim()) return;
+    const kind = payment.payableKind();
+    if (this.busy() || !items.length || !kind || !this.reference.trim()) return;
 
     this.busy.set(true);
     try {
-      await this.orders.create(items, this.reference, this.method, this.notes);
+      await this.orders.create(items, this.reference, kind, this.notes);
     } catch (error) {
       const code = (error as { code?: string })?.code;
       let message = 'No se pudo registrar el pedido. Intenta de nuevo.';
@@ -180,7 +161,6 @@ export class CartPage {
     }
 
     this.cart.clear();
-    this.method = '';
     this.reference = '';
     this.notes = '';
     await this.toast.show('Pedido registrado. Tu pago queda pendiente de confirmación.', 2500);

@@ -15,6 +15,7 @@ import {
 import { customerName } from '../../core/models';
 import { ORDER_STATUS, OrdersService } from '../../core/orders.service';
 import type { AdminOrder, OrderStatus } from '../../core/orders.service';
+import { paymentLabel } from '../../core/payment-methods.service';
 import { ToastService } from '../../core/toast.service';
 import { LoadingComponent } from '../../shared/loading.component';
 import { OrderItemsComponent } from '../../shared/order-items.component';
@@ -68,7 +69,7 @@ const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>>
                       · {{ order.total_bs | currency: 'VES' : 'Bs. ' }}
                     }
                   </p>
-                  <p>Referencia: {{ order.payment_reference || '—' }} · {{ order.payment_method || '—' }}</p>
+                  <p>Referencia: {{ order.payment_reference || '—' }} · {{ paymentLabel(order.payment_method) }}</p>
                   @if (order.notes) {
                     <p>Notas: {{ order.notes }}</p>
                   }
@@ -99,6 +100,7 @@ const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>>
   `,
 })
 export class AdminOrdersPage {
+  protected readonly paymentLabel = paymentLabel;
   private readonly service = inject(OrdersService);
   private readonly toast = inject(ToastService);
   private readonly alert = inject(AlertController);

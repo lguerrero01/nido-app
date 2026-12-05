@@ -9,11 +9,24 @@
       (mouseenter)="hovering.set(true)"
       (mouseleave)="hovering.set(false)"
     >
-      @if (banners()[slide()]; as banner) { @if (banner.link) {
-      <a [href]="banner.link" (focus)="stopRotation()"><img [src]="banner.image_url" alt="Abrir promoción" /></a>
-      } @else {
-      <img [src]="banner.image_url" alt="Promoción de Nido" />
-      } } @if (banners().length > 1) {
+      @if (banners()[slide()]; as banner) {
+      <div class="banner-slide">
+        @if (banner.link) {
+        <a [href]="banner.link" (focus)="stopRotation()"><img [src]="banner.image_url" alt="Abrir promoción" /></a>
+        } @else {
+        <img [src]="banner.image_url" alt="Promoción de Nido" />
+        } @if (banner.category; as category) {
+        <button
+          type="button"
+          class="banner-cta"
+          (focus)="stopRotation()"
+          (click)="selectBannerCategory(category, catalogHeading)"
+        >
+          {{ bannerLabel(banner, category) }} <span aria-hidden="true">→</span>
+        </button>
+        }
+      </div>
+      } @if (banners().length > 1) {
       <div class="banner-controls">
         @if (!reducedMotion()) {
         <button
@@ -40,14 +53,20 @@
       </div>
       }
     </section>
-    } @for (h of highlights(); track h.title) { @if (h.items.length) {
+    } @for (h of highlights(); track h.title) { @if (h.items.length || h.kind === 'rec-card') {
     <section>
       <h2 class="nido-section-title">{{ h.title }}</h2>
       <div class="h-scroll">
-        @for (card of h.items; track card.item.id) {
+        @if (h.kind === 'rec-card') { @for (tip of editorialCards; track tip.title) {
+        <a class="rec-card editorial-card on-dark" [routerLink]="['/biblioteca', tip.section]">
+          <span class="rec-tag">{{ tip.tag }}</span>
+          <h3 class="product-name">{{ tip.title }}</h3>
+          <p class="product-desc">{{ tip.text }}</p>
+        </a>
+        } } @for (card of h.items; track card.item.id) {
         <article [class]="h.kind" [class.on-dark]="h.kind === 'rec-card'">
           @if (h.kind === 'offer-card') {
-          <ng-container *ngTemplateOutlet="photo; context: { image: card.item.image }" />
+          <ng-container *ngTemplateOutlet="photo; context: { image: card.item.image, discount: card.discount }" />
           } @else {
           <span class="rec-tag">{{ card.badge }}</span>
           }
@@ -62,12 +81,12 @@
     </section>
     } } }
 
-    <h2 class="nido-section-title">Tienda Avícola</h2>
+    <h2 #catalogHeading class="nido-section-title" tabindex="-1">Tienda Avícola</h2>
     <div class="currency-toggle-bar">
       <span>Ver precios en: <strong>{{ exchange.displayCurrency() === 'USD' ? 'USD' : 'Bs.' }}</strong></span>
       <div class="currency-btns" role="group" aria-label="Moneda de visualización">
-        @for (currency of currencies; track currency.value) {
-        @let active = exchange.displayCurrency() === currency.value;
+        @for (currency of currencies; track currency.value) { @let active = exchange.displayCurrency() ===
+        currency.value;
         <button
           type="button"
           class="curr-btn"
@@ -86,7 +105,7 @@
       aria-label="Buscar productos o aves"
       placeholder="Buscar productos o aves"
       [value]="search()"
-      (ionInput)="search.set($any($event).detail.value ?? '')"
+      (ionInput)="search.set($event.detail.value ?? '')"
     />
 
     <div class="h-scroll filter-chips" role="group" aria-label="Categorías">
@@ -134,22 +153,34 @@
     <p class="ion-text-center note">Todos los precios incluyen envío.</p>
   </main>
 
-  <ng-template #photo let-image="image" let-badge="badge">
+  <ng-template #photo let-image="image" let-badge="badge" let-discount="discount">
     <div class="product-img">
       @if (image) { <img [src]="image" alt="" loading="lazy" /> } @else {
       <ion-icon name="cube-outline" aria-hidden="true" /> } @if (badge) {
-      <span class="product-cat-badge">{{ badge }}</span> }
+      <span class="product-cat-badge">{{ badge }}</span> } @if (discount !== null && discount !== undefined) {
+      <span class="discount-badge">-{{ discount }}%</span>
+      }
     </div>
   </ng-template>
-  <ng-template #footer let-item="item" let-addLabel="addLabel">
+  <ng-template #footer let-item="item" let-addLabel="addLabel" let-previousPrice="previousPrice">
     <div class="product-footer">
-      <app-price [usd]="item.price_usd" />
-      <button type="button" class="add-btn" [attr.aria-label]="addLabel" (click)="add(item)">
-        +
-      </button>
+      <div class="offer-prices">
+        @if (previousPrice !== null && previousPrice !== undefined) {
+        <del class="offer-price-old" aria-label="Precio anterior"><app-price [usd]="previousPrice" /></del>
+        }
+        <app-price [usd]="item.price_usd" />
+      </div>
+      <button type="button" class="add-btn" [attr.aria-label]="addLabel" (click)="add(item)">+</button>
     </div>
   </ng-template>
-  <ng-template #card let-addLabel="addLabel" let-item="item" let-badge="badge" let-description="description" let-subtitle="subtitle">
+  <ng-template
+    #card
+    let-addLabel="addLabel"
+    let-item="item"
+    let-badge="badge"
+    let-description="description"
+    let-subtitle="subtitle"
+  >
     <article class="product-card">
       <ng-container *ngTemplateOutlet="photo; context: { image: item.image, badge }" />
       <div class="product-body">

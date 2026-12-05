@@ -9,6 +9,8 @@ import {
   IonInput,
   IonItem,
   IonList,
+  IonSelect,
+  IonSelectOption,
   IonText,
   IonToggle,
 } from '@ionic/angular';
@@ -17,7 +19,8 @@ import { addIcons } from 'ionicons';
 import { arrowDownOutline, arrowUpOutline, trashOutline } from 'ionicons/icons';
 
 import { AdminService } from '../../core/admin.service';
-import type { AdminBanner, BannerInput } from '../../core/models';
+import type { AdminBanner, BannerInput, ProductCategory } from '../../core/models';
+import { PRODUCT_CATEGORIES } from '../../core/models';
 import { LoadingComponent } from '../../shared/loading.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -25,7 +28,20 @@ import { ImageListComponent } from './image-list.component';
 
 addIcons({ arrowDownOutline, arrowUpOutline, trashOutline });
 
-type BannerRow = AdminBanner & { draftLink: string };
+type BannerRow = AdminBanner & {
+  draftLink: string;
+  draftCategory: ProductCategory | null;
+  draftButtonText: string;
+};
+
+function bannerRow(banner: AdminBanner): BannerRow {
+  return {
+    ...banner,
+    draftLink: banner.link ?? '',
+    draftCategory: banner.category ?? null,
+    draftButtonText: banner.button_text ?? '',
+  };
+}
 
 @Component({
   selector: 'app-admin-banners',
@@ -35,6 +51,8 @@ type BannerRow = AdminBanner & { draftLink: string };
     IonList,
     IonItem,
     IonInput,
+    IonSelect,
+    IonSelectOption,
     IonToggle,
     IonButton,
     IonIcon,
@@ -81,6 +99,25 @@ type BannerRow = AdminBanner & { draftLink: string };
                     [(ngModel)]="banner.draftLink"
                     [disabled]="busy()"
                   />
+                  <ion-select
+                    label="Categoría del botón"
+                    labelPlacement="stacked"
+                    [(ngModel)]="banner.draftCategory"
+                    [disabled]="busy()"
+                  >
+                    <ion-select-option [value]="null">Sin botón de categoría</ion-select-option>
+                    @for (category of categories; track category) {
+                      <ion-select-option [value]="category">{{ category }}</ion-select-option>
+                    }
+                  </ion-select>
+                  @if (banner.draftCategory) {
+                    <ion-input
+                      label="Texto del botón (opcional)"
+                      labelPlacement="stacked"
+                      [(ngModel)]="banner.draftButtonText"
+                      [disabled]="busy()"
+                    />
+                  }
                   <div class="banner-controls">
                     <ion-button
                       fill="outline"
@@ -88,6 +125,13 @@ type BannerRow = AdminBanner & { draftLink: string };
                       (click)="update(banner, { link: banner.draftLink.trim() || null })"
                     >
                       Guardar enlace
+                    </ion-button>
+                    <ion-button
+                      fill="outline"
+                      [disabled]="busy() || !categoryChanged(banner)"
+                      (click)="saveCategory(banner)"
+                    >
+                      Guardar botón
                     </ion-button>
                     <ion-button
                       fill="clear"
@@ -156,6 +200,7 @@ export class AdminBannersPage implements ViewWillEnter {
   private readonly alert = inject(AlertController);
 
   readonly banners = signal<BannerRow[] | null>(null);
+  readonly categories = PRODUCT_CATEGORIES;
   readonly busy = signal(false);
   readonly uploading = signal(false);
   readonly error = signal('');
@@ -173,7 +218,7 @@ export class AdminBannersPage implements ViewWillEnter {
 
   private async load(): Promise<void> {
     const banners = await this.admin.banners();
-    this.banners.set(banners.map((banner) => ({ ...banner, draftLink: banner.link ?? '' })));
+    this.banners.set(banners.map(bannerRow));
   }
 
   async create(): Promise<void> {
@@ -188,7 +233,7 @@ export class AdminBannersPage implements ViewWillEnter {
         active: true,
         sort_order: sortOrder,
       });
-      this.banners.set([...list, { ...banner, draftLink: banner.link ?? '' }]);
+      this.banners.set([...list, bannerRow(banner)]);
       this.newImage = [];
     });
   }
@@ -209,6 +254,20 @@ export class AdminBannersPage implements ViewWillEnter {
     await this.run('No se pudo guardar el cambio.', async () => {
       await this.admin.updateBanner(banner.id, patch);
       this.patchBanner(banner.id, patch);
+    });
+  }
+
+  categoryChanged(banner: BannerRow): boolean {
+    return (
+      banner.draftCategory !== (banner.category ?? null) ||
+      (banner.draftCategory !== null && banner.draftButtonText.trim() !== (banner.button_text ?? ''))
+    );
+  }
+
+  async saveCategory(banner: BannerRow): Promise<void> {
+    await this.update(banner, {
+      category: banner.draftCategory,
+      button_text: banner.draftCategory ? banner.draftButtonText.trim() || null : null,
     });
   }
 

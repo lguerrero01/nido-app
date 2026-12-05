@@ -29,6 +29,7 @@ export interface Product {
   name: string;
   brand: string | null;
   price_usd: number; // incluye envío
+  compare_at_usd?: number | null;
   description: string | null;
   images: string[];
   is_offer: boolean;
@@ -49,6 +50,8 @@ export interface Banner {
   id: string;
   image_url: string;
   link: string | null;
+  category?: ProductCategory | null;
+  button_text?: string | null;
 }
 
 export interface MembershipPlan {
@@ -73,6 +76,7 @@ export interface LibraryArticlePreview {
   slug: string;
   title: string;
   cover_image: string | null;
+  search_metadata?: string | null;
 }
 
 export interface LibraryArticle extends LibraryArticlePreview {
@@ -122,6 +126,7 @@ export interface AdminSubscription {
   id: string;
   status: SubscriptionStatus;
   payment_reference: string | null;
+  payment_method: string | null;
   amount_usd: number;
   created_at: string;
   ends_at: string | null;
@@ -158,11 +163,12 @@ export type AdminArticle = Omit<LibraryArticle, 'data' | 'body'> & {
 };
 export type ArticleInput = Omit<AdminArticle, 'id'>;
 
+export function foldCaseAndAccents(text: string): string {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
 export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
+  return foldCaseAndAccents(text)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }

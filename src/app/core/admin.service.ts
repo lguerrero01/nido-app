@@ -22,7 +22,6 @@ export type ProductInput = Omit<AdminProduct, 'id'>;
 
 const PRODUCT_COLUMNS = 'id, category, name, brand, price_usd, description, images, is_offer, is_recommended, active';
 const BIRD_COLUMNS = 'id, breed, age_weeks, vaccines, price_usd, description, images, active';
-const BANNER_COLUMNS = 'id, image_url, link, sort_order, active';
 const ARTICLE_COLUMNS = 'id, section_id, slug, title, cover_image, images, body, sort_order, published';
 
 /** Lecturas y escrituras del panel de administración. RLS (admin_all) da el acceso. */
@@ -34,7 +33,7 @@ export class AdminService {
     const { data } = await this.db
       .from('subscriptions')
       .select(
-        `id, status, payment_reference, amount_usd, created_at, ends_at, plan:membership_plans(name), ${CUSTOMER_COLUMNS}`,
+        `id, status, payment_reference, payment_method, amount_usd, created_at, ends_at, plan:membership_plans(name), ${CUSTOMER_COLUMNS}`,
       )
       .eq('status', status)
       .order('created_at', { ascending: false })
@@ -97,7 +96,7 @@ export class AdminService {
   }
 
   async product(id: string): Promise<AdminProduct | null> {
-    const { data } = await this.db.from('products').select(PRODUCT_COLUMNS).eq('id', id).maybeSingle().throwOnError();
+    const { data } = await this.db.from('products').select('*').eq('id', id).maybeSingle().throwOnError();
     return data;
   }
 
@@ -131,17 +130,12 @@ export class AdminService {
   }
 
   async banners(): Promise<AdminBanner[]> {
-    const { data } = await this.db
-      .from('banners')
-      .select(BANNER_COLUMNS)
-      .order('sort_order')
-      .order('id')
-      .throwOnError();
+    const { data } = await this.db.from('banners').select('*').order('sort_order').order('id').throwOnError();
     return data;
   }
 
   async createBanner(input: BannerInput): Promise<AdminBanner> {
-    const { data } = await this.db.from('banners').insert(input).select(BANNER_COLUMNS).single().throwOnError();
+    const { data } = await this.db.from('banners').insert(input).select('*').single().throwOnError();
     return data;
   }
 

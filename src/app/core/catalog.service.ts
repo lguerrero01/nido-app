@@ -53,9 +53,14 @@ export class CatalogService {
   }
 
   async todayRate(): Promise<number | null> {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Caracas', dateStyle: 'short' }).format(
+      new Date(),
+    );
     const { data } = await this.db
       .from('exchange_rates')
       .select('usd_to_ves')
+      .eq('active', true)
+      .lte('rate_date', today)
       .order('rate_date', { ascending: false })
       .limit(1)
       .maybeSingle()
@@ -73,8 +78,11 @@ export class CatalogService {
       .then((r) => r.data),
   );
 
-  async requestSubscription(planId: string, paymentReference: string): Promise<void> {
-    await this.db.from('subscriptions').insert({ plan_id: planId, payment_reference: paymentReference }).throwOnError();
+  async requestSubscription(planId: string, paymentReference: string, paymentMethod: string): Promise<void> {
+    await this.db
+      .from('subscriptions')
+      .insert({ plan_id: planId, payment_reference: paymentReference.trim(), payment_method: paymentMethod })
+      .throwOnError();
   }
 
   readonly sections = once<LibrarySection[]>(() =>
@@ -94,6 +102,23 @@ export class CatalogService {
       .order('title')
       .throwOnError();
     return data;
+  }
+
+  async searchableArticlePreviews(signal: AbortSignal): Promise<LibraryArticlePreview[]> {
+    const articles: LibraryArticlePreview[] = [];
+    const pageSize = 500;
+    while (true) {
+      const { data } = await this.db
+        .from('library_article_previews')
+        .select('*')
+        .order('title')
+        .order('id')
+        .range(articles.length, articles.length + pageSize - 1)
+        .abortSignal(signal)
+        .throwOnError();
+      articles.push(...data);
+      if (data.length < pageSize) return articles;
+    }
   }
 
   async article(slug: string): Promise<LibraryArticle | null> {

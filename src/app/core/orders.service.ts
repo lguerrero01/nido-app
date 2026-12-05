@@ -21,17 +21,18 @@ export interface Order {
   created_at: string;
   total_usd: number;
   total_bs: number | null;
+  payment_method: string | null;
   items: { id: string; name: string; qty: number; subtotal_usd: number }[];
 }
 
 export interface AdminOrder extends Order {
   user: Customer;
   payment_reference: string | null;
-  payment_method: string | null;
   notes: string | null;
 }
 
-const COLUMNS = 'id, status, created_at, total_usd, total_bs, items:order_items(id, name, qty, subtotal_usd)';
+const COLUMNS =
+  'id, status, created_at, total_usd, total_bs, payment_method, items:order_items(id, name, qty, subtotal_usd)';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
@@ -61,7 +62,7 @@ export class OrdersService {
   async adminOrders(status: OrderStatus): Promise<AdminOrder[]> {
     const { data } = await this.db
       .from('orders')
-      .select(`${COLUMNS}, payment_reference, payment_method, notes, ${CUSTOMER_COLUMNS}`)
+      .select(`${COLUMNS}, payment_reference, notes, ${CUSTOMER_COLUMNS}`)
       .eq('status', status)
       .order('created_at', { ascending: false })
       .throwOnError();
