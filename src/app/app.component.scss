@@ -92,3 +92,28 @@ ion-menu ion-content {
   background: var(--nido-wine);
   color: white;
 }
+.install-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 12px;
+  background: var(--nido-surface);
+  border-top: 1px solid var(--nido-border);
+  color: var(--nido-dark);
+  font-size: 0.875rem;
+}
+.install-hint:last-child {
+  padding-bottom: calc(4px + var(--ion-safe-area-bottom, 0px));
+}
+.install-hint p {
+  margin: 0;
+}
+.install-hint button {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--nido-cream);
+  color: var(--nido-wine);
+  font-size: 1.2rem;
+}

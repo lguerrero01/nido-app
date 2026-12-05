@@ -12,6 +12,7 @@ import {
   cartOutline,
   closeOutline,
   cubeOutline,
+  downloadOutline,
   searchOutline,
   chatbubblesOutline,
   informationCircleOutline,
@@ -37,6 +38,8 @@ import { filter } from 'rxjs';
 import { AuthService } from './core/auth.service';
 import { SERVICES } from './core/models';
 import { COMMON_PAGES } from './core/nav';
+import { PwaInstallService } from './core/pwa-install.service';
+import { PwaUpdateService } from './core/pwa-update.service';
 import { BottomNavComponent } from './shared/bottom-nav.component';
 
 addIcons({
@@ -47,6 +50,7 @@ addIcons({
   cartOutline,
   closeOutline,
   cubeOutline,
+  downloadOutline,
   searchOutline,
   chatbubblesOutline,
   informationCircleOutline,
@@ -93,6 +97,11 @@ interface MenuPage {
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
+  readonly pwaInstall = inject(PwaInstallService);
+
+  constructor() {
+    inject(PwaUpdateService);
+  }
 
   private readonly router = inject(Router);
   private readonly navigation = toSignal(this.router.events.pipe(filter((event) => event instanceof NavigationEnd)));
