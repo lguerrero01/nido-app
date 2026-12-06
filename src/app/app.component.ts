@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { ActivatedRouteSnapshot } from '@angular/router';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -21,6 +21,7 @@ import {
   logInOutline,
   logOutOutline,
   medkitOutline,
+  megaphoneOutline,
   peopleOutline,
   receiptOutline,
   ribbonOutline,
@@ -36,6 +37,7 @@ import {
 } from 'ionicons/icons';
 import { filter } from 'rxjs';
 
+import { AnnouncementsService } from './core/announcements.service';
 import { AuthService } from './core/auth.service';
 import { ExitConfirmationService } from './core/exit-confirmation.service';
 import { COMMON_PAGES, SERVICE_LINKS } from './core/nav';
@@ -62,6 +64,7 @@ addIcons({
   logInOutline,
   logOutOutline,
   medkitOutline,
+  megaphoneOutline,
   peopleOutline,
   receiptOutline,
   ribbonOutline,
@@ -105,9 +108,14 @@ export class AppComponent {
   readonly auth = inject(AuthService);
   readonly reducedMotion = inject(REDUCED_MOTION);
   readonly pwaInstall = inject(PwaInstallService);
+  readonly announcements = inject(AnnouncementsService);
+  readonly announcementsUrl = COMMON_PAGES.announcements.url;
 
   constructor() {
     inject(PwaUpdateService);
+    effect(() => {
+      if (this.url() !== this.announcementsUrl) void this.announcements.refreshUnread();
+    });
   }
 
   private readonly router = inject(Router);
@@ -129,7 +137,7 @@ export class AppComponent {
   });
 
   readonly menu = computed<{ title: string; pages: MenuPage[] }[]>(() => [
-    { title: 'Principal', pages: [COMMON_PAGES.store] },
+    { title: 'Principal', pages: [COMMON_PAGES.store, COMMON_PAGES.community, COMMON_PAGES.announcements] },
     {
       title: 'Conocimiento Avícola',
       pages: [

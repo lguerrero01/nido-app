@@ -87,6 +87,7 @@
         >Agregar al carrito</ion-button
       >
     </article>
+    <app-catalog-reviews [target]="{ id: item.id, kind: bird ? 'bird' : 'product' }" />
     } @else {
     <p class="nido-card nido-empty" role="status">
       {{ bird ? 'Esta ave no está disponible.' : 'Este producto no está disponible.' }}

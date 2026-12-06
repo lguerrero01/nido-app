@@ -117,3 +117,10 @@ ion-menu ion-content {
   color: var(--nido-wine);
   font-size: 1.2rem;
 }
+.nido-news-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  margin-inline-start: 0.25rem;
+}

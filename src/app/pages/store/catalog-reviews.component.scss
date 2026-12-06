@@ -1,0 +1,41 @@
+.nido-reviews {
+  margin-block: 1.5rem;
+}
+
+.nido-reviews h2, .nido-reviews p {
+  margin-block: 0;
+}
+
+.nido-reviews p + p {
+  margin-top: 0.5rem;
+}
+
+.nido-reviews fieldset {
+  border: 0;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.nido-stars, .nido-star {
+  color: var(--ion-color-primary);
+}
+
+.nido-star {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.nido-star input {
+  position: absolute;
+  opacity: 0;
+}
+
+.nido-star:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  border-radius: 0.25rem;
+}

@@ -58,6 +58,16 @@
       </div>
       }
     </section>
+    } @if (featured(); as news) {
+    <aside class="nido-card nido-store-news max-w" aria-label="Comunicado" animate.enter="nido-enter">
+      <a routerLink="/novedades">
+        <ion-icon name="megaphone-outline" aria-hidden="true" />
+        {{ news.title }}
+      </a>
+      <ion-button fill="clear" size="small" aria-label="Cerrar este comunicado" (click)="dismissNews(news)">
+        <ion-icon slot="icon-only" name="close-outline" aria-hidden="true" />
+      </ion-button>
+    </aside>
     } @for (h of highlights(); track h.title) { @if (h.items.length || h.kind === 'rec-card') {
     <section class="nido-highlights">
       <h2 class="nido-section-title">{{ h.title }}</h2>
@@ -87,6 +97,7 @@
             />
             <h3 class="product-name">{{ card.item.name }}</h3>
           </a>
+          <ng-container *ngTemplateOutlet="rating; context: { item: card.item }" />
           @if (h.kind === 'rec-card') {
           <p class="product-desc">{{ card.description }}</p>
           }
@@ -221,6 +232,17 @@
       }
     </div>
   </ng-template>
+  <ng-template #rating let-item="item">
+    @if (ratings.hasValue() && ratings.value()[item.kind === 'bird' ? 'bird' : 'product'].get(item.id); as stats) {
+    <p
+      class="nido-store-rating"
+      role="img"
+      [attr.aria-label]="(stats.average | number: '1.1-1' : 'es') + ' de 5 estrellas, ' + stats.count + ' reseñas'"
+    >
+      ★ {{ stats.average | number: '1.1-1' : 'es' }} ({{ stats.count }})
+    </p>
+    }
+  </ng-template>
   <ng-template
     #card
     let-addLabel="addLabel"
@@ -237,6 +259,7 @@
         <h3 class="product-name">{{ item.name }}</h3>
       </a>
       <div class="product-body">
+        <ng-container *ngTemplateOutlet="rating; context: { item }" />
         @if (subtitle) {
         <p class="product-subtitle">{{ subtitle }}</p>
         } @if (description) {

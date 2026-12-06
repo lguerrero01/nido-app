@@ -1,0 +1,95 @@
+<ion-header><app-toolbar title="Comunicados" back="/admin" /></ion-header>
+<ion-content class="ion-padding">
+  <main class="max-w narrow nido-community">
+    <form class="nido-card" (ngSubmit)="save()">
+      <h1 class="nido-section-title">{{ draft() ? 'Editar comunicado' : 'Nuevo comunicado' }}</h1>
+      <label
+        >Título
+        <input
+          name="title"
+          required
+          minlength="3"
+          maxlength="120"
+          [ngModel]="title()"
+          (ngModelChange)="title.set($event)"
+          [disabled]="busy()"
+        />
+      </label>
+      <label
+        >Texto
+        <textarea
+          name="body"
+          rows="5"
+          maxlength="4000"
+          [ngModel]="body()"
+          (ngModelChange)="body.set($event)"
+          [disabled]="busy()"
+        ></textarea>
+      </label>
+      <app-image-list
+        folder="announcements"
+        label="Imagen del comunicado"
+        subject="el comunicado"
+        [multiple]="false"
+        [disabled]="busy()"
+        [images]="images()"
+        (imagesChange)="images.set($event)"
+        (uploadingChange)="uploading.set($event)"
+      />
+      <div class="nido-community-actions">
+        <label
+          ><input
+            type="checkbox"
+            name="published"
+            [ngModel]="published()"
+            (ngModelChange)="published.set($event)"
+            [disabled]="busy()"
+          />
+          Publicado</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            name="pinned"
+            [ngModel]="pinned()"
+            (ngModelChange)="pinned.set($event)"
+            [disabled]="busy()"
+          />
+          Fijado</label
+        >
+      </div>
+      <div class="nido-community-actions">
+        <ion-button type="submit" [disabled]="disabled() || initial.isLoading() || title().trim().length < 3">
+          {{ draft() ? 'Guardar cambios' : 'Crear comunicado' }}
+        </ion-button>
+        @if (draft()) {
+        <ion-button fill="clear" [disabled]="disabled()" (click)="reset()">Cancelar edición</ion-button> }
+      </div>
+    </form>
+
+    <h2 class="nido-section-title">Comunicados</h2>
+    @if (initial.isLoading()) {
+    <app-skeleton variant="card" [count]="2" label="Cargando comunicados" />
+    } @else if (initial.error()) {
+    <p role="alert">No se pudieron cargar los comunicados.</p>
+    <ion-button fill="outline" (click)="initial.reload()">Reintentar</ion-button>
+    } @else { @for (article of page().rows; track article.id) {
+    <article class="nido-card" animate.enter="nido-enter">
+      <h3 class="nido-section-title">{{ article.title }}</h3>
+      <p class="nido-community-meta">
+        {{ article.published ? 'Publicado' : 'Oculto' }}{{ article.pinned ? ' · Fijado' : '' }}
+      </p>
+      <div class="nido-community-actions">
+        <ion-button fill="outline" size="small" [disabled]="disabled()" (click)="draft.set(article)">Editar</ion-button>
+        <ion-button fill="clear" size="small" color="danger" [disabled]="disabled()" (click)="remove(article)"
+          >Borrar</ion-button
+        >
+      </div>
+    </article>
+    } @empty {
+    <p class="nido-empty">Todavía no hay comunicados.</p>
+    } @if (page().hasMore) {
+    <ion-button fill="outline" [disabled]="disabled()" (click)="more()">Ver más</ion-button>
+    } }
+  </main>
+</ion-content>

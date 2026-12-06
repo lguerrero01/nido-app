@@ -1,0 +1,80 @@
+<div class="nido-community">
+  @if (auth.isLoggedIn()) {
+    <form class="nido-card" (ngSubmit)="publish()">
+      <label>
+        {{ postId() ? 'Escribe un comentario' : 'Comparte una duda o experiencia' }}
+        <textarea
+          name="body"
+          [rows]="postId() ? 2 : 3"
+          [maxlength]="postId() ? 1000 : 2000"
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          [disabled]="busy()"
+        ></textarea>
+      </label>
+      <ion-button
+        type="submit"
+        [disabled]="busy() || initial.isLoading() || draft().trim().length < (postId() ? 1 : 3)"
+      >
+        {{ postId() ? 'Comentar' : 'Publicar' }}
+      </ion-button>
+    </form>
+  } @else {
+    <p>
+      <a [routerLink]="login">{{ postId() ? 'Inicia sesión para comentar' : 'Inicia sesión para publicar' }}</a>
+    </p>
+  }
+
+  @if (initial.isLoading()) {
+    <app-skeleton variant="card" [count]="postId() ? 1 : 3" label="Cargando comunidad" />
+  } @else if (initial.error()) {
+    <p role="alert">No se pudo cargar el contenido.</p>
+    <ion-button fill="outline" (click)="initial.reload()">Reintentar</ion-button>
+  } @else {
+    @for (message of page().rows; track message.id) {
+      <article class="nido-card" animate.enter="nido-enter">
+        <div class="nido-community-meta">
+          <strong>{{ message.author_name }}</strong>
+          <time [attr.datetime]="message.created_at">{{ message.created_at | nidoRelativeDate }}</time>
+        </div>
+        <p class="nido-community-body">{{ message.body }}</p>
+        <div class="nido-community-actions">
+          @if (!postId()) {
+            <ion-button
+              size="small"
+              fill="outline"
+              [attr.aria-expanded]="openThreads().has(message.id)"
+              [attr.aria-controls]="'comentarios-' + message.id"
+              (click)="toggleComments(message.id)"
+            >
+              {{ openThreads().has(message.id) ? 'Ocultar comentarios' : 'Ver comentarios' }}
+            </ion-button>
+          }
+          @if (auth.session(); as session) {
+            @if (message.user_id === session.user.id) {
+              <ion-button size="small" fill="clear" color="danger" [disabled]="busy()" (click)="remove(message)">
+                {{ postId() ? 'Borrar mi comentario' : 'Borrar mi publicación' }}
+              </ion-button>
+            } @else {
+              <ion-button size="small" fill="clear" (click)="report(message.id)">Reportar</ion-button>
+            }
+          }
+        </div>
+        @if (!postId()) {
+          <div [id]="'comentarios-' + message.id">
+            @if (openThreads().has(message.id)) {
+              <app-community-feed [postId]="message.id" />
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="nido-empty">{{ postId() ? 'Todavía no hay comentarios.' : 'Todavía no hay publicaciones.' }}</p>
+    }
+    @if (page().hasMore) {
+      <ion-button fill="outline" [disabled]="busy()" (click)="loadMore()">{{
+        postId() ? 'Ver más comentarios' : 'Ver más'
+      }}</ion-button>
+    }
+  }
+</div>

@@ -1,0 +1,79 @@
+<ion-header><app-toolbar title="Moderación" back="/admin" /></ion-header>
+<ion-content class="ion-padding">
+  <main class="max-w narrow nido-community">
+    <h1 class="nido-section-title">Moderación</h1>
+    <ion-segment
+      aria-label="Tipo de contenido"
+      [scrollable]="true"
+      [value]="tab()"
+      (ionChange)="select($event.detail.value)"
+    >
+      @for (option of tabs; track option.id) {
+      <ion-segment-button [value]="option.id">{{ option.label }}</ion-segment-button>
+      }
+    </ion-segment>
+    @if (initial.isLoading()) {
+    <app-skeleton variant="card" [count]="2" label="Cargando contenido para moderar" />
+    } @else if (initial.error()) {
+    <p role="alert">No se pudo cargar el contenido.</p>
+    <ion-button fill="outline" (click)="initial.reload()">Reintentar</ion-button>
+    } @else { @for (entry of page().rows; track entry.id) {
+    <article class="nido-card" animate.enter="nido-enter">
+      <div class="nido-community-meta">
+        <strong>{{ labels[entry.target_type] }}</strong>
+        <time [attr.datetime]="entry.created_at">{{ entry.created_at | date: 'medium' : undefined : 'es' }}</time>
+        @if (entry.rating !== null) { <span>{{ entry.rating }} de 5 estrellas</span> }
+      </div>
+      @if (entry.body) {
+      <p class="nido-community-body">{{ entry.body }}</p>
+      } @if ('reporter_name' in entry) { @if (!entry.target_exists) {
+      <p>El contenido fue borrado.</p>
+      }
+      <p>Reportado por <strong>{{ entry.reporter_name }}</strong></p>
+      <p class="nido-community-body"><strong>Motivo</strong> · {{ entry.reason || 'Sin motivo indicado' }}</p>
+      <div class="nido-community-actions">
+        <ion-button
+          fill="outline"
+          size="small"
+          [disabled]="busy() || !entry.target_exists"
+          (click)="resolve(entry, 'hide')"
+          >Ocultar</ion-button
+        >
+        <ion-button
+          fill="outline"
+          size="small"
+          color="danger"
+          [disabled]="busy() || !entry.target_exists"
+          (click)="resolve(entry, 'delete')"
+          >Borrar</ion-button
+        >
+        <ion-button fill="clear" size="small" [disabled]="busy()" (click)="resolve(entry, 'dismiss')"
+          >Descartar reporte</ion-button
+        >
+      </div>
+      } @else {
+      <p>{{ entry.author_name }} · {{ entry.hidden ? 'Oculto' : 'Visible' }}</p>
+      <div class="nido-community-actions">
+        <ion-button
+          fill="outline"
+          size="small"
+          [disabled]="busy()"
+          (click)="manage(entry, entry.hidden ? 'show' : 'hide')"
+        >
+          {{ entry.hidden ? 'Mostrar' : 'Ocultar' }}
+        </ion-button>
+        <ion-button fill="outline" size="small" color="danger" [disabled]="busy()" (click)="manage(entry, 'delete')"
+          >Borrar</ion-button
+        >
+      </div>
+      }
+    </article>
+    } @empty {
+    <p class="nido-empty">
+      {{ tab() === 'reports' ? 'No hay reportes pendientes.' : 'No hay contenido en esta pestaña.' }}
+    </p>
+    } @if (page().hasMore) {
+    <ion-button fill="outline" [disabled]="busy()" (click)="more()">Ver más</ion-button>
+    } }
+  </main>
+</ion-content>

@@ -8,6 +8,8 @@ export const SERVICE_LINKS = Object.entries(SERVICES).map(([type, { title, icon 
 
 export const COMMON_PAGES = {
   store: { title: 'Tienda', url: '/tienda', icon: 'storefront-outline' },
+  community: { title: 'Comunidad', url: '/comunidad', icon: 'chatbubbles-outline' },
+  announcements: { title: 'Novedades', url: '/novedades', icon: 'megaphone-outline' },
   library: { title: 'Biblioteca', url: '/biblioteca', icon: 'book-outline' },
   tools: { title: 'Herramientas', url: '/herramientas', icon: 'calculator-outline' },
   orders: { title: 'Mis pedidos', url: '/pedidos', icon: 'receipt-outline' },

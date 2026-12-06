@@ -1,5 +1,11 @@
 <ion-app>
-  <ion-menu contentId="main-content" menuId="nido-menu" side="end" type="overlay">
+  <ion-menu
+    contentId="main-content"
+    menuId="nido-menu"
+    side="end"
+    type="overlay"
+    (ionWillOpen)="announcements.refreshUnread()"
+  >
     <div class="sidebar-header on-dark">
       <div>
         <img src="assets/brand/logo-crema-512.png" alt="Nido" width="44" height="44" />
@@ -24,6 +30,9 @@
                 [attr.routerDirection]="page.exact === false ? null : 'root'"
               >
                 <span class="nav-icon"><ion-icon [name]="page.icon" /></span>{{ page.title }}
+                @if (page.url === announcementsUrl && announcements.unread()) {
+                  <span class="nido-news-dot" role="img" aria-label="Hay comunicados nuevos"></span>
+                }
               </a>
             </ion-menu-toggle>
           }

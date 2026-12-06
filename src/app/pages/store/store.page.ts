@@ -1,13 +1,15 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { Component, computed, effect, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonIcon, IonSearchbar } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { filterOutline } from 'ionicons/icons';
 
+import { AnnouncementsService, type Announcement } from '../../core/announcements.service';
 import type { CartItem } from '../../core/cart.service';
 import { CatalogCart, catalogCartItem, catalogDiscount } from '../../core/catalog-cart';
 import { CatalogService } from '../../core/catalog.service';
+import { CommunityService } from '../../core/community.service';
 import type { Currency } from '../../core/currency.service';
 import { CurrencyService } from '../../core/currency.service';
 import type { Banner, BirdForSale, Product, ProductCategory } from '../../core/models';
@@ -58,6 +60,7 @@ const EDITORIAL_CARDS = [
   styleUrls: ['store.page.scss'],
   providers: [CatalogCart],
   imports: [
+    DecimalPipe,
     HighlightRailDirective,
     IonHeader,
     IonIcon,
@@ -73,7 +76,15 @@ const EDITORIAL_CARDS = [
 })
 export class StorePage {
   private readonly catalog = inject(CatalogService);
+  private readonly announcements = inject(AnnouncementsService);
+  private readonly community = inject(CommunityService);
   readonly catalogCart = inject(CatalogCart);
+  readonly featuredNews = resource({ loader: () => this.announcements.featured() });
+  private readonly dismissedNews = signal('');
+  readonly featured = computed(() => {
+    const article = this.featuredNews.hasValue() ? this.featuredNews.value() : null;
+    return article?.id === this.dismissedNews() ? null : article;
+  });
 
   readonly categories = PRODUCT_CATEGORIES;
   readonly editorialCards = EDITORIAL_CARDS;
@@ -85,6 +96,25 @@ export class StorePage {
   readonly products = signal<Product[]>([]);
   readonly birds = signal<BirdForSale[]>([]);
   readonly banners = signal<Banner[]>([]);
+  readonly ratings = resource({
+    params: () => ({ products: this.products(), birds: this.birds() }),
+    loader: async ({ params }) => {
+      const [products, birds] = await Promise.all([
+        this.community.reviewStats(
+          params.products.map(({ id }) => id),
+          'product',
+        ),
+        this.community.reviewStats(
+          params.birds.map(({ id }) => id),
+          'bird',
+        ),
+      ]);
+      return {
+        product: new Map(products.map((row) => [row.product_id, row])),
+        bird: new Map(birds.map((row) => [row.bird_id, row])),
+      };
+    },
+  });
   readonly exchange = inject(CurrencyService);
   readonly filtersOpen = signal(false);
   private readonly loaded = signal(false);
@@ -199,11 +229,17 @@ export class StorePage {
   }
 
   ionViewWillEnter(): void {
+    this.featuredNews.reload();
     if (this.loaded())
       void this.catalog
         .birds()
         .then((birds) => this.birds.set(birds))
         .catch(() => undefined);
+  }
+
+  dismissNews(article: Announcement): void {
+    this.announcements.dismiss(article.id);
+    this.dismissedNews.set(article.id);
   }
 
   ionViewDidEnter(): void {

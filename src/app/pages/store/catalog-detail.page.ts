@@ -12,10 +12,13 @@ import { PriceComponent } from '../../shared/price.component';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
+import { CatalogReviewsComponent } from './catalog-reviews.component';
+
 @Component({
   selector: 'app-catalog-detail',
   imports: [
     BirdQuantityComponent,
+    CatalogReviewsComponent,
     IonButton,
     IonContent,
     IonHeader,

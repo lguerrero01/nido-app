@@ -32,7 +32,14 @@ export interface Order {
   total_usd: number;
   total_bs: number | null;
   payment_method: string | null;
-  items: { id: string; name: string; qty: number; subtotal_usd: number }[];
+  items: {
+    id: string;
+    name: string;
+    qty: number;
+    subtotal_usd: number;
+    product_id: string | null;
+    bird_id: string | null;
+  }[];
 }
 
 export interface AdminOrder extends Order {
@@ -42,7 +49,7 @@ export interface AdminOrder extends Order {
 }
 
 const COLUMNS =
-  'id, status, created_at, received_at, shipping_address, shipping_lat, shipping_lng, total_usd, total_bs, payment_method, items:order_items(id, name, qty, subtotal_usd)';
+  'id, status, created_at, received_at, shipping_address, shipping_lat, shipping_lng, total_usd, total_bs, payment_method, items:order_items(id, name, qty, subtotal_usd, product_id, bird_id)';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersService {

@@ -1,0 +1,60 @@
+.nido-community {
+  display: grid;
+  gap: 1rem;
+}
+
+.nido-community .nido-card {
+  padding: 1rem;
+  min-width: 0;
+}
+
+.nido-community .nido-card > :first-child {
+  margin-top: 0;
+}
+
+.nido-community-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nido-community-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.nido-community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nido-community label:has(> textarea), .nido-community label:has(> input:not([type='checkbox'])) {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 0.75rem;
+}
+
+.nido-community textarea, .nido-community input:not([type='radio'], [type='checkbox']) {
+  width: 100%;
+  background: var(--ion-background-color);
+  color: var(--ion-text-color);
+  border: 1px solid var(--ion-color-medium);
+  border-radius: var(--nido-radius);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+}
+
+.nido-community textarea {
+  resize: vertical;
+}
+
+.nido-community-image {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  border-radius: var(--nido-radius);
+}

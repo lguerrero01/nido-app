@@ -1,0 +1,91 @@
+<section class="nido-community nido-reviews" aria-labelledby="nido-reviews-title">
+  <h2 id="nido-reviews-title" class="nido-section-title">Reseñas</h2>
+  @if (reviews.isLoading()) {
+    <app-skeleton variant="card" label="Cargando reseñas" />
+  } @else if (reviews.error()) {
+    <p role="alert">No se pudieron cargar las reseñas.</p>
+    <ion-button fill="outline" (click)="reviews.reload()">Reintentar</ion-button>
+  } @else if (reviews.hasValue()) {
+    @if (reviews.value().stats; as stats) {
+      <p aria-live="polite">
+        <strong><span aria-hidden="true">★</span> {{ stats.average | number: '1.1-1' : 'es' }} de 5</strong>
+        · {{ stats.count }} {{ stats.count === 1 ? 'reseña' : 'reseñas' }}
+      </p>
+    }
+    @for (review of page().rows; track review.id) {
+      <article class="nido-card" animate.enter="nido-enter">
+        <div class="nido-community-meta">
+          <strong>{{ review.author_name }}</strong>
+          <time [attr.datetime]="review.created_at">{{
+            review.created_at | date: 'mediumDate' : undefined : 'es'
+          }}</time>
+        </div>
+        <p class="nido-stars" role="img" [attr.aria-label]="review.rating + ' de 5 estrellas'">
+          {{ '★★★★★'.slice(0, review.rating) + '☆☆☆☆☆'.slice(review.rating) }}
+        </p>
+        @if (review.comment) {
+          <p class="nido-community-body">{{ review.comment }}</p>
+        }
+        @if (auth.isLoggedIn()) {
+          <ion-button size="small" fill="clear" (click)="report(review.id)">Reportar</ion-button>
+        }
+      </article>
+    } @empty {
+      <p class="nido-empty">Todavía no hay reseñas.</p>
+    }
+    @if (page().hasMore) {
+      <ion-button fill="outline" [disabled]="busy()" (click)="more()">Ver más reseñas</ion-button>
+    }
+  }
+  @if (access.isLoading()) {
+    <app-skeleton variant="card" label="Cargando opciones para reseñar" />
+  } @else if (access.error()) {
+    <p role="alert">No se pudo verificar si puedes reseñar.</p>
+    <ion-button fill="outline" (click)="access.reload()">Reintentar</ion-button>
+  } @else if (access.hasValue() && access.value().eligible) {
+    @let own = access.value().own;
+    <form class="nido-card" (ngSubmit)="save()">
+      <h3 class="nido-section-title">{{ own ? 'Edita tu reseña' : 'Califica tu compra' }}</h3>
+      @if (own?.hidden) {
+        <p>Tu reseña está oculta. Los cambios se guardan sin volver a publicarla.</p>
+      }
+      <fieldset [disabled]="busy()">
+        <legend>Calificación</legend>
+        @for (star of stars; track star) {
+          <label class="nido-star">
+            <input
+              type="radio"
+              name="rating"
+              [value]="star"
+              [ngModel]="rating()"
+              (ngModelChange)="rating.set($event)"
+              [attr.aria-label]="star + (star === 1 ? ' estrella' : ' estrellas')"
+            />
+            <span aria-hidden="true">{{ star <= rating() ? '★' : '☆' }}</span>
+          </label>
+        }
+      </fieldset>
+      <label
+        >Comentario (opcional)
+        <textarea
+          name="comment"
+          rows="3"
+          maxlength="1000"
+          [ngModel]="comment()"
+          (ngModelChange)="comment.set($event)"
+          [disabled]="busy()"
+        ></textarea>
+      </label>
+      <div class="nido-community-actions">
+        <ion-button type="submit" [disabled]="busy() || !rating()">Guardar reseña</ion-button>
+        @if (own) {
+          <ion-button fill="clear" color="danger" [disabled]="busy()" (click)="remove(own.id)"
+            >Borrar mi reseña</ion-button
+          >
+        }
+      </div>
+    </form>
+  } @else {
+    <p>Solo pueden opinar quienes recibieron este producto</p>
+  }
+</section>

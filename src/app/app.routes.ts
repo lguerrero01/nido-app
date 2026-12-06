@@ -6,6 +6,11 @@ export const routes: Routes = [
   { path: '', redirectTo: 'tienda', pathMatch: 'full' },
   // Público: vista previa de la tienda y portadas de la biblioteca
   { path: 'tienda', loadComponent: () => import('./pages/store/store.page').then((m) => m.StorePage) },
+  { path: 'comunidad', loadComponent: () => import('./pages/community/community.page').then((m) => m.CommunityPage) },
+  {
+    path: 'novedades',
+    loadComponent: () => import('./pages/community/announcements.page').then((m) => m.AnnouncementsPage),
+  },
   { path: 'login', loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage) },
   { path: 'registro', loadComponent: () => import('./pages/register/register.page').then((m) => m.RegisterPage) },
   { path: 'nosotros', loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage) },
@@ -51,6 +56,14 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     children: [
       { path: '', loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage) },
+      {
+        path: 'comunicados',
+        loadComponent: () => import('./pages/admin/admin-announcements.page').then((m) => m.AdminAnnouncementsPage),
+      },
+      {
+        path: 'moderacion',
+        loadComponent: () => import('./pages/admin/admin-moderation.page').then((m) => m.AdminModerationPage),
+      },
       {
         path: 'pagos',
         loadComponent: () => import('./pages/admin/admin-payment-methods.page').then((m) => m.AdminPaymentMethodsPage),

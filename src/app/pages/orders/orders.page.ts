@@ -51,7 +51,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 <p>Método de pago: {{ paymentLabel(order.payment_method) }}</p>
               }
               <app-order-delivery [order]="order" />
-              <app-order-items [items]="order.items" />
+              <app-order-items [items]="order.items" [canReview]="order.status === 'recibido'" />
               @if (order.status === 'entregado') {
                 <div class="nido-receipt">
                   <p>Confirma que recibiste tu pedido</p>

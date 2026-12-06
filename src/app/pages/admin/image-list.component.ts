@@ -90,7 +90,7 @@ addIcons({ imageOutline, trashOutline });
 export class ImageListComponent {
   private readonly admin = inject(AdminService);
   readonly folder = input.required<string>();
-  readonly wide = computed(() => ['library', 'banners'].includes(this.folder()));
+  readonly wide = computed(() => ['library', 'banners', 'announcements'].includes(this.folder()));
   readonly multiple = input(true);
   readonly disabled = input(false);
   readonly label = input('Fotos');

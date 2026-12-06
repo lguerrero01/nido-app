@@ -23,6 +23,19 @@ addIcons({ cashOutline, eggOutline, imagesOutline, receiptOutline });
           </ion-item>
         }
       </ion-list>
+      <section class="max-w nido-card ion-padding ion-margin-top" aria-labelledby="admin-community-title">
+        <h2 id="admin-community-title" class="nido-section-title">Comunidad y comunicados</h2>
+        <ion-list>
+          <ion-item routerLink="comunicados" [detail]="true">
+            <ion-icon slot="start" name="megaphone-outline" color="primary" aria-hidden="true" />
+            <ion-label>Comunicados</ion-label>
+          </ion-item>
+          <ion-item routerLink="moderacion" [detail]="true">
+            <ion-icon slot="start" name="shield-checkmark-outline" color="primary" aria-hidden="true" />
+            <ion-label>Moderación</ion-label>
+          </ion-item>
+        </ion-list>
+      </section>
     </ion-content>
   `,
 })
