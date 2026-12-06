@@ -43,6 +43,7 @@ import { PwaInstallService } from './core/pwa-install.service';
 import { PwaUpdateService } from './core/pwa-update.service';
 import { REDUCED_MOTION } from './core/reduced-motion';
 import { BottomNavComponent } from './shared/bottom-nav.component';
+import { InstallButtonComponent } from './shared/install-button.component';
 
 addIcons({
   addOutline,
@@ -96,6 +97,7 @@ interface MenuPage {
     RouterLink,
     RouterLinkActive,
     BottomNavComponent,
+    InstallButtonComponent,
   ],
 })
 export class AppComponent {
@@ -111,6 +113,11 @@ export class AppComponent {
   private readonly router = inject(Router);
   private readonly navigation = toSignal(this.router.events.pipe(filter((event) => event instanceof NavigationEnd)));
   readonly url = computed(() => (this.navigation()?.urlAfterRedirects ?? this.router.url).split(/[?#]/)[0]);
+  readonly showInstallButton = computed(
+    () =>
+      this.pwaInstall.showInstallButton() &&
+      !/^\/(?:admin|carrito|tienda\/(?:ave|producto))(?:[/;]|$)/.test(this.url()),
+  );
   readonly showBottomNav = computed(() => {
     this.navigation();
     let route: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;

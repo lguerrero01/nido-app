@@ -35,9 +35,9 @@
             </button>
           </ion-menu-toggle>
         }
-        @if (pwaInstall.canInstall()) {
+        @if (pwaInstall.installAvailable()) {
           <ion-menu-toggle [autoHide]="false">
-            <button type="button" class="nav-item" (click)="pwaInstall.install()">
+            <button type="button" class="nav-item" (click)="pwaInstall.requestInstall()">
               <span class="nav-icon"><ion-icon name="download-outline" /></span>Instalar app
             </button>
           </ion-menu-toggle>
@@ -47,8 +47,11 @@
   </ion-menu>
   <div id="main-content" class="app-shell">
     <ion-router-outlet [animated]="!reducedMotion()" />
-    @if (pwaInstall.showIosHint()) {
-      <aside class="install-hint" aria-label="Instalar Nido">
+    @if (showInstallButton()) {
+      <app-install-button />
+    }
+    @if (pwaInstall.showIosInstructions()) {
+      <aside class="install-hint" aria-label="Instalar Nido" aria-live="polite">
         <p>Toca Compartir y luego «Agregar a inicio».</p>
         <button type="button" aria-label="Cerrar aviso de instalación" (click)="pwaInstall.dismissIosHint()">
           <ion-icon name="close-outline" />
