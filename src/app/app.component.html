@@ -3,7 +3,7 @@
     <div class="sidebar-header on-dark">
       <div>
         <img src="assets/brand/logo-crema-512.png" alt="Nido" width="44" height="44" />
-        <small>Todo para tu granja avícola</small>
+        <small>El ecosistema del avicultor</small>
       </div>
       <ion-menu-toggle [autoHide]="false" menu="nido-menu">
         <button class="close-menu" aria-label="Cerrar menú"><ion-icon name="close-outline" /></button>
@@ -30,7 +30,7 @@
         }
         @if (auth.isLoggedIn()) {
           <ion-menu-toggle [autoHide]="false">
-            <button class="nav-item" (click)="auth.signOut()">
+            <button class="nav-item" (click)="exitConfirmation.signOut()">
               <span class="nav-icon"><ion-icon name="log-out-outline" /></span>Cerrar sesión
             </button>
           </ion-menu-toggle>

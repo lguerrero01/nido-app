@@ -1,17 +1,15 @@
-.store {
+.nido-catalog {
   padding: 14px;
 }
 .banner-carousel {
-  background: var(--nido-dark);
-  border-radius: 16px;
   overflow: hidden;
-  box-shadow: var(--nido-shadow);
 }
 .banner-carousel img {
   display: block;
   width: 100%;
-  height: clamp(155px, 30vw, 300px);
+  aspect-ratio: 16 / 9;
   object-fit: cover;
+  object-position: center;
 }
 .banner-carousel a:focus-visible {
   display: block;
@@ -19,6 +17,7 @@
 }
 .banner-slide {
   position: relative;
+  background: var(--nido-dark);
 }
 .banner-cta {
   position: absolute;
@@ -38,13 +37,18 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px;
+  min-height: 24px;
+  padding-inline: 8px;
+  background: color-mix(in srgb, var(--nido-surface) 68%, transparent);
+  color: var(--nido-brown);
 }
 .banner-controls button {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 24px;
+  min-width: 32px;
   background: transparent;
-  color: var(--nido-cream);
+  color: inherit;
+  font-size: 0.7rem;
+  opacity: 0.8;
 }
 .banner-controls button:focus-visible {
   outline-offset: -4px;
@@ -59,13 +63,14 @@
   display: block;
   margin: auto;
   width: 8px;
-  height: 8px;
+  height: 3px;
   border-radius: 8px;
-  background: var(--nido-muted-on-dark);
+  background: currentColor;
+  opacity: 0.5;
 }
 .dot.active::before {
   width: 18px;
-  background: white;
+  opacity: 1;
 }
 .offer-card,
 .rec-card,
@@ -78,14 +83,14 @@
   border: 1px solid var(--nido-border);
 }
 .offer-card {
-  flex: 0 0 205px;
-  padding: 12px;
+  flex: 0 0 176px;
+  padding: 8px;
 }
-.offer-card .product-img {
+.offer-card .product-img,
+.rec-card .product-img {
   border-radius: 9px;
   overflow: hidden;
   margin-bottom: 8px;
-  height: 75px;
 }
 .discount-badge {
   position: absolute;
@@ -109,8 +114,8 @@
   color: var(--nido-brown);
 }
 .rec-card {
-  flex: 0 0 245px;
-  padding: 14px;
+  flex: 0 0 212px;
+  padding: 10px;
   background: linear-gradient(135deg, var(--nido-brown), var(--nido-terracotta));
   --nido-price-main: white;
   --nido-price-sub: var(--nido-cream);
@@ -190,7 +195,7 @@
   border-color: var(--nido-border-subtle);
 }
 .product-img {
-  height: 105px;
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   position: relative;
@@ -202,6 +207,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   position: absolute;
   inset: 0;
 }
@@ -217,7 +223,7 @@
   border-radius: 6px;
 }
 .product-body {
-  padding: 10px;
+  padding: 0 10px 10px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -265,4 +271,75 @@
 .note {
   color: var(--nido-brown);
   font-size: 0.85rem;
+}
+
+.banner-loading {
+  display: block;
+}
+.nido-highlights h2 {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: 14px;
+}
+.nido-highlight-rail {
+  margin-inline: 0;
+  padding-inline: 0;
+  scroll-padding-inline: 0;
+  scroll-snap-type: x mandatory;
+}
+.nido-highlight-card {
+  scroll-snap-align: start;
+}
+.nido-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.nido-card-link:focus-visible {
+  outline-offset: -3px;
+}
+.product-card .product-name {
+  padding: 10px 10px 0;
+}
+.nido-catalog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nido-catalog-heading h2 {
+  margin-block: 0;
+}
+.nido-filter-button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--nido-wine);
+  background: var(--nido-surface);
+  border: 1px solid var(--nido-border-strong);
+  font-size: 1.25rem;
+}
+.nido-filter-button.active {
+  background: var(--nido-wine);
+  color: white;
+}
+.nido-filter-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 220ms var(--nido-motion-ease), visibility 220ms;
+}
+.nido-filter-panel.open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.nido-filter-content {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nido-filter-panel {
+    transition: none;
+  }
 }

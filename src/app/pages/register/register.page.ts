@@ -14,6 +14,8 @@ import {
 
 import type { RegisterData } from '../../core/auth.service';
 import { AuthService, authErrorMessage } from '../../core/auth.service';
+import { normalizeVenezuelanPhone, PHONE_ERROR } from '../../core/phone';
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
@@ -29,6 +31,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonText,
     FormsModule,
     RouterLink,
+    PasswordToggleComponent,
     ToolbarComponent,
   ],
   template: `
@@ -95,6 +98,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               label="Correo"
               labelPlacement="stacked"
               type="email"
+              autocomplete="email"
               name="email"
               [(ngModel)]="data.email"
               required
@@ -107,10 +111,19 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               label="N° de teléfono"
               labelPlacement="stacked"
               type="tel"
+              autocomplete="tel"
+              (ionBlur)="phoneTouched.set(true)"
+              [attr.aria-invalid]="phoneInvalid() ? true : null"
+              aria-describedby="register-phone-error"
               name="phone"
               [(ngModel)]="data.phone"
               required
             />
+            @if (phoneInvalid()) {
+              <ion-text color="danger"
+                ><p id="register-phone-error" role="alert">{{ phoneError }}</p></ion-text
+              >
+            }
           </div>
           <div class="form-group">
             <ion-input
@@ -129,12 +142,15 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               fill="outline"
               label="Contraseña"
               labelPlacement="stacked"
-              type="password"
+              [type]="passwordVisible() ? 'text' : 'password'"
+              autocomplete="new-password"
               name="password"
               [(ngModel)]="data.password"
               minlength="8"
               required
-            />
+            >
+              <app-password-toggle slot="end" [(visible)]="passwordVisible" />
+            </ion-input>
           </div>
 
           @if (error()) {
@@ -142,7 +158,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               ><p>{{ error() }}</p></ion-text
             >
           }
-          <ion-button expand="block" type="submit" [disabled]="loading()">Crear cuenta</ion-button>
+          <ion-button expand="block" type="submit" [disabled]="loading() || phoneInvalid()">Crear cuenta</ion-button>
           <ion-button expand="block" fill="clear" routerLink="/login">Ya tengo cuenta</ion-button>
         </form>
       }
@@ -162,17 +178,28 @@ export class RegisterPage {
   private readonly router = inject(Router);
 
   data: RegisterData = { role: 'regular', email: '', password: '', phone: '', address: '' };
+  readonly passwordVisible = signal(false);
   readonly loading = signal(false);
   readonly error = signal('');
   /** Correo al que se mandó la confirmación. */
   readonly sentTo = signal('');
 
+  readonly phoneTouched = signal(false);
+  readonly phoneError = PHONE_ERROR;
+
+  phoneInvalid(): boolean {
+    return this.phoneTouched() && !normalizeVenezuelanPhone(this.data.phone);
+  }
+
   async submit(): Promise<void> {
+    this.phoneTouched.set(true);
+    const phone = normalizeVenezuelanPhone(this.data.phone);
+    if (!phone || this.loading()) return;
     this.loading.set(true);
     this.error.set('');
     try {
       // Tras registrarse, el siguiente paso es pagar la membresía (también desde el enlace del mail).
-      const loggedIn = await this.auth.register(this.data, 'membresia');
+      const loggedIn = await this.auth.register({ ...this.data, phone }, 'membresia');
       if (loggedIn) this.router.navigateByUrl('/membresia');
       else this.sentTo.set(this.data.email);
     } catch (e) {

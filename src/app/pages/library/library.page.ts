@@ -79,7 +79,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 [attr.loading]="$first ? null : 'lazy'"
                 decoding="async"
                 width="72"
-                height="60"
+                height="41"
               />
               <span>
                 <strong>{{ a.title }}</strong>
@@ -133,8 +133,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     .article-preview img {
       flex: 0 0 72px;
       width: 72px;
-      height: 60px;
+      aspect-ratio: 16 / 9;
       object-fit: cover;
+      object-position: center;
       border-radius: 8px;
     }
     .article-preview img.placeholder {

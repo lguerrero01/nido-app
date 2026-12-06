@@ -21,6 +21,7 @@ import {
   PaymentMethodsService,
 } from '../../core/payment-methods.service';
 import type { PaymentKind, PaymentMethod, PaymentMethodInput } from '../../core/payment-methods.service';
+import { normalizeVenezuelanPhone, PHONE_ERROR } from '../../core/phone';
 import { ToastService } from '../../core/toast.service';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
@@ -87,10 +88,16 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 [label]="fields[field]"
                 labelPlacement="stacked"
                 [name]="field"
+                [type]="field === 'phone' ? 'tel' : 'text'"
+                [attr.aria-invalid]="field === 'phone' && phoneInvalid() ? true : null"
+                [attr.aria-describedby]="field === 'phone' ? 'payment-phone-error' : null"
                 [(ngModel)]="form.details[field]"
                 [disabled]="saving()"
               />
             </ion-item>
+            @if (field === 'phone' && phoneInvalid()) {
+              <p id="payment-phone-error" class="danger" role="alert">{{ phoneError }}</p>
+            }
           }
           <ion-item>
             <ion-textarea
@@ -189,9 +196,18 @@ export class AdminPaymentMethodsPage {
     this.form.kind = kind;
   }
 
+  protected readonly phoneError = PHONE_ERROR;
+
+  protected phoneInvalid(): boolean {
+    const { kind, details, active } = this.form;
+    const phone = details.phone?.trim() ?? '';
+    return kind === 'pago_movil' && (active || !!phone) && !normalizeVenezuelanPhone(phone);
+  }
+
   protected valid(): boolean {
     const { kind, label, details, sort, active } = this.form;
     if (!label?.trim() || !Number.isInteger(sort) || sort < -2147483648 || sort > 2147483647) return false;
+    if (this.phoneInvalid()) return false;
     if (!active) return true;
     if (kind === 'binance') {
       const address = details.address?.trim();
@@ -211,7 +227,8 @@ export class AdminPaymentMethodsPage {
     try {
       const details: PaymentMethodInput['details'] = {};
       for (const field of this.fieldsByKind[this.form.kind]) {
-        const value = this.form.details[field]?.trim();
+        const raw = this.form.details[field]?.trim() ?? '';
+        const value = field === 'phone' ? normalizeVenezuelanPhone(raw) : raw;
         if (value) details[field] = value;
       }
       await this.service.save(

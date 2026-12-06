@@ -1,22 +1,25 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonIcon, IonSearchbar } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { filterOutline } from 'ionicons/icons';
 
-import { AuthService } from '../../core/auth.service';
 import type { CartItem } from '../../core/cart.service';
-import { CartService } from '../../core/cart.service';
+import { CatalogCart, catalogCartItem, catalogDiscount } from '../../core/catalog-cart';
 import { CatalogService } from '../../core/catalog.service';
 import type { Currency } from '../../core/currency.service';
 import { CurrencyService } from '../../core/currency.service';
-import { loginUrl } from '../../core/guards';
 import type { Banner, BirdForSale, Product, ProductCategory } from '../../core/models';
 import { matchesProduct, PRODUCT_CATEGORIES } from '../../core/models';
 import { REDUCED_MOTION } from '../../core/reduced-motion';
-import { ToastService } from '../../core/toast.service';
 import { PriceComponent } from '../../shared/price.component';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
+
+import { HighlightRailDirective } from './highlight-rail.directive';
+
+addIcons({ filterOutline });
 
 type StoreCard = {
   item: Omit<CartItem, 'qty'>;
@@ -53,7 +56,9 @@ const EDITORIAL_CARDS = [
   selector: 'app-store',
   templateUrl: 'store.page.html',
   styleUrls: ['store.page.scss'],
+  providers: [CatalogCart],
   imports: [
+    HighlightRailDirective,
     IonHeader,
     IonIcon,
     IonContent,
@@ -68,10 +73,7 @@ const EDITORIAL_CARDS = [
 })
 export class StorePage {
   private readonly catalog = inject(CatalogService);
-  private readonly auth = inject(AuthService);
-  private readonly cart = inject(CartService);
-  private readonly router = inject(Router);
-  private readonly toast = inject(ToastService);
+  readonly catalogCart = inject(CatalogCart);
 
   readonly categories = PRODUCT_CATEGORIES;
   readonly editorialCards = EDITORIAL_CARDS;
@@ -84,13 +86,13 @@ export class StorePage {
   readonly birds = signal<BirdForSale[]>([]);
   readonly banners = signal<Banner[]>([]);
   readonly exchange = inject(CurrencyService);
-  readonly cartFeedback = signal(0);
+  readonly filtersOpen = signal(false);
   private readonly loaded = signal(false);
   readonly slide = signal(0);
   readonly rotating = signal(true);
   readonly hovering = signal(false);
   readonly reducedMotion = inject(REDUCED_MOTION);
-  private readonly visible = signal(false);
+  readonly visible = signal(false);
   readonly categoryIcons: Record<ProductCategory, string> = {
     aves: '🐣',
     alimentos: '🌾',
@@ -116,13 +118,8 @@ export class StorePage {
     this.products().map((product) => ({
       product,
       card: {
-        item: {
-          kind: 'product',
-          id: product.id,
-          name: product.name,
-          price_usd: product.price_usd,
-          image: product.images[0],
-        },
+        item: catalogCartItem(product),
+        ...(product.is_offer ? catalogDiscount(product) : undefined),
         badge: product.category,
         description: product.description,
         subtitle: product.brand,
@@ -136,17 +133,7 @@ export class StorePage {
       {
         title: 'Ofertas del Día',
         kind: 'offer-card',
-        items: cards
-          .filter(({ product }) => product.is_offer)
-          .map(({ product, card }): StoreCard => {
-            const previousPrice = product.compare_at_usd;
-            if (previousPrice == null || previousPrice <= product.price_usd) return card;
-            return {
-              ...card,
-              previousPrice,
-              discount: Math.round((1 - product.price_usd / previousPrice) * 100),
-            };
-          }),
+        items: cards.filter(({ product }) => product.is_offer).map(({ card }) => card),
       },
       {
         title: 'Recomendaciones Nido',
@@ -176,13 +163,7 @@ export class StorePage {
       .map((bird): StoreCard => {
         const vaccines = bird.vaccines.length ? ` · Vacunas: ${bird.vaccines.join(', ')}` : '';
         return {
-          item: {
-            kind: 'bird',
-            id: bird.id,
-            name: bird.breed,
-            price_usd: bird.price_usd,
-            image: bird.images[0],
-          },
+          item: catalogCartItem(bird),
           badge: 'Aves',
           description: bird.description,
           subtitle: `${bird.age_weeks} semanas${vaccines}`,
@@ -247,18 +228,12 @@ export class StorePage {
     this.hovering.set(false);
     this.search.set('');
     this.category.set(category);
+    this.filtersOpen.set(true);
     heading.focus({ preventScroll: true });
     requestAnimationFrame(() => heading.scrollIntoView({ block: 'start' }));
   }
 
-  /** Ver la tienda es libre; comprar requiere registro. */
-  async add(item: Omit<CartItem, 'qty'>): Promise<void> {
-    if (!this.auth.isLoggedIn()) {
-      this.router.navigateByUrl(loginUrl(this.router, this.router.url));
-      return;
-    }
-    this.cart.add(item);
-    this.cartFeedback.update((count) => count + 1);
-    await this.toast.show(`${item.name} agregado al carrito`);
+  detailLink(item: Omit<CartItem, 'qty'>): string[] {
+    return ['/tienda', item.kind === 'bird' ? 'ave' : 'producto', item.id];
   }
 }

@@ -47,6 +47,28 @@ export class CatalogService {
     return data;
   }
 
+  async product(id: string): Promise<Product | null> {
+    const { data } = await this.db
+      .from('products')
+      .select('*')
+      .eq('active', true)
+      .eq('id', id)
+      .maybeSingle()
+      .throwOnError();
+    return data;
+  }
+
+  async bird(id: string): Promise<BirdForSale | null> {
+    const { data } = await this.db
+      .from('birds_for_sale')
+      .select('*')
+      .eq('active', true)
+      .eq('id', id)
+      .maybeSingle()
+      .throwOnError();
+    return data;
+  }
+
   async banners(): Promise<Banner[]> {
     const { data } = await this.db.from('banners').select('*').eq('active', true).order('sort_order').throwOnError();
     return data;

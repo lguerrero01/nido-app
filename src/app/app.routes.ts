@@ -53,8 +53,7 @@ export const routes: Routes = [
       { path: '', loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage) },
       {
         path: 'pagos',
-        loadComponent: () =>
-          import('./pages/admin/admin-payment-methods.page').then((m) => m.AdminPaymentMethodsPage),
+        loadComponent: () => import('./pages/admin/admin-payment-methods.page').then((m) => m.AdminPaymentMethodsPage),
       },
       {
         path: 'pedidos',
@@ -98,6 +97,15 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/admin-article-form.page').then((m) => m.AdminArticleFormPage),
       },
     ],
+  },
+  {
+    path: 'tienda/producto/:id',
+    loadComponent: () => import('./pages/store/catalog-detail.page').then((m) => m.CatalogDetailPage),
+  },
+  {
+    path: 'tienda/ave/:id',
+    data: { bird: true },
+    loadComponent: () => import('./pages/store/catalog-detail.page').then((m) => m.CatalogDetailPage),
   },
   { path: '**', redirectTo: 'tienda' },
 ];

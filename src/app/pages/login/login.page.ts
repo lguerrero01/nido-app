@@ -1,14 +1,28 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonInput, IonText } from '@ionic/angular';
+import { IonButton, IonCheckbox, IonContent, IonHeader, IonInput, IonText } from '@ionic/angular';
 
 import { AuthService, authErrorMessage } from '../../core/auth.service';
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
+
+const REMEMBERED_EMAIL = 'nido.login.email';
 
 @Component({
   selector: 'app-login',
-  imports: [IonHeader, IonContent, IonInput, IonButton, IonText, FormsModule, RouterLink, ToolbarComponent],
+  imports: [
+    IonHeader,
+    IonContent,
+    IonInput,
+    IonButton,
+    IonCheckbox,
+    IonText,
+    FormsModule,
+    RouterLink,
+    PasswordToggleComponent,
+    ToolbarComponent,
+  ],
   template: `
     <ion-header><app-toolbar title="Ingresar" /></ion-header>
     <ion-content class="ion-padding">
@@ -21,6 +35,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
             label="Correo"
             labelPlacement="stacked"
             type="email"
+            autocomplete="email"
             name="email"
             [(ngModel)]="email"
             required
@@ -32,12 +47,18 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
             fill="outline"
             label="Contraseña"
             labelPlacement="stacked"
-            type="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            autocomplete="current-password"
             name="password"
             [(ngModel)]="password"
             required
-          />
+          >
+            <app-password-toggle slot="end" [(visible)]="passwordVisible" />
+          </ion-input>
         </div>
+        <ion-checkbox name="rememberEmail" [ngModel]="rememberEmail" (ngModelChange)="setRememberEmail($event)">
+          Recordar mi correo
+        </ion-checkbox>
         @if (error()) {
           <ion-text color="danger"
             ><p>{{ error() }}</p></ion-text
@@ -55,16 +76,26 @@ export class LoginPage {
 
   /** Ruta a la que volver tras ingresar (query param ?next=). */
   readonly next = input<string>();
-  email = '';
+  email = localStorage.getItem(REMEMBERED_EMAIL) ?? '';
+  rememberEmail = true;
+
   password = '';
+  readonly passwordVisible = signal(false);
   readonly loading = signal(false);
   readonly error = signal('');
 
+  setRememberEmail(remember: boolean): void {
+    this.rememberEmail = remember;
+    if (!remember) localStorage.removeItem(REMEMBERED_EMAIL);
+  }
+
   async submit(): Promise<void> {
+    if (this.loading()) return;
     this.loading.set(true);
     this.error.set('');
     try {
       await this.auth.signIn(this.email, this.password);
+      if (this.rememberEmail) localStorage.setItem(REMEMBERED_EMAIL, this.email.trim());
       this.router.navigateByUrl(this.next() || '/tienda');
     } catch (e) {
       this.error.set(authErrorMessage(e, 'Correo o contraseña incorrectos.'));

@@ -1,0 +1,78 @@
+.nido-detail-loading {
+  --nido-skeleton-aspect-ratio: 1;
+}
+.nido-gallery {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  border-radius: var(--nido-radius);
+}
+.nido-gallery img,
+.nido-photo-placeholder {
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center;
+  scroll-snap-align: start;
+}
+.nido-photo-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--nido-cream-deep);
+  color: var(--nido-brown);
+  font-size: 3rem;
+}
+.nido-photo-dots,
+.nido-detail-prices,
+.nido-vaccines {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nido-photo-dots {
+  justify-content: center;
+  gap: 0;
+}
+.nido-photo-dots button {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  color: var(--nido-brown);
+}
+.nido-photo-dots button::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.nido-photo-dots button[aria-pressed='true']::before {
+  background: currentColor;
+}
+.nido-detail-prices del {
+  --nido-price-decoration: line-through;
+  color: var(--nido-brown);
+}
+.nido-discount {
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: var(--nido-wine);
+  color: white;
+  font-weight: 700;
+}
+dt {
+  font-weight: 700;
+}
+dd {
+  margin: 0 0 8px;
+}
+.nido-detail-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

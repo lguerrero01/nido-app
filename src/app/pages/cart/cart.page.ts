@@ -115,6 +115,11 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     .cart-details app-price {
       vertical-align: top;
     }
+    ion-thumbnail img {
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: center;
+    }
     ion-thumbnail {
       flex-shrink: 0;
       --border-radius: 8px;

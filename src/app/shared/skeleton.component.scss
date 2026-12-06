@@ -50,7 +50,7 @@
 .media {
   width: var(--nido-skeleton-media-width, 100%);
   height: var(--nido-skeleton-media-height, auto);
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--nido-skeleton-aspect-ratio, 16 / 9);
 }
 .copy,
 .body,

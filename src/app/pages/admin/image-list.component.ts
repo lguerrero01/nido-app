@@ -1,4 +1,4 @@
-import { Component, inject, input, model, output, signal } from '@angular/core';
+import { Component, computed, inject, input, model, output, signal } from '@angular/core';
 import { IonButton, IonIcon, IonText } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { imageOutline, trashOutline } from 'ionicons/icons';
@@ -12,10 +12,13 @@ addIcons({ imageOutline, trashOutline });
   imports: [IonButton, IonIcon, IonText],
   template: `
     <h3 class="nido-section-title">{{ label() }}</h3>
+    <p class="nido-image-hint">
+      {{ wide() ? 'Recomendado: 1600 × 900 px (16:9)' : 'Recomendado: 1080 × 1080 px (cuadrada)' }}
+    </p>
     @if (!images().length) {
       <p class="nido-empty">{{ emptyMessage() }}</p>
     }
-    <div class="photos">
+    <div class="photos" [class.nido-wide-photos]="wide()">
       @for (url of images(); track $index; let i = $index) {
         <div class="photo">
           <img [src]="url" [alt]="'Foto ' + (i + 1) + ' de ' + subject()" loading="lazy" decoding="async" />
@@ -61,10 +64,18 @@ addIcons({ imageOutline, trashOutline });
     .photo img {
       display: block;
       width: 112px;
-      height: 112px;
+      aspect-ratio: 1;
       object-fit: cover;
+      object-position: center;
       border-radius: var(--nido-radius);
       box-shadow: var(--nido-shadow-md);
+    }
+    .nido-wide-photos img {
+      aspect-ratio: 16 / 9;
+    }
+    .nido-image-hint {
+      color: var(--nido-brown);
+      font-size: 0.85rem;
     }
     .photo ion-button {
       position: absolute;
@@ -79,6 +90,7 @@ addIcons({ imageOutline, trashOutline });
 export class ImageListComponent {
   private readonly admin = inject(AdminService);
   readonly folder = input.required<string>();
+  readonly wide = computed(() => ['library', 'banners'].includes(this.folder()));
   readonly multiple = input(true);
   readonly disabled = input(false);
   readonly label = input('Fotos');

@@ -1,0 +1,83 @@
+<ion-header>
+  <app-toolbar [title]="title" back="/tienda" [cartFeedback]="catalogCart.feedback()" />
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main class="max-w narrow">
+    @if (detail.isLoading()) {
+    <app-skeleton class="nido-detail-loading" variant="image" label="Cargando fotos" />
+    <app-skeleton [count]="3" label="Cargando información" />
+    } @else if (detail.error()) {
+    <p role="alert">No se pudo cargar el detalle. Intenta de nuevo.</p>
+    <ion-button fill="outline" (click)="detail.reload()">Reintentar</ion-button>
+    } @else if (detail.value(); as entry) { @let item = cartItem(entry); @let discount = 'compare_at_usd' in entry ?
+    discountFor(entry) : undefined;
+    <article class="nido-card">
+      <div
+        #gallery
+        class="nido-gallery"
+        role="region"
+        aria-label="Fotos"
+        [attr.tabindex]="entry.images.length > 1 ? 0 : null"
+        (scroll)="updatePhoto(gallery)"
+      >
+        @for (image of entry.images; track $index) {
+        <img
+          [src]="image"
+          [alt]="item.name + ', foto ' + ($index + 1)"
+          [attr.loading]="$first ? null : 'lazy'"
+          decoding="async"
+        />
+        } @empty {
+        <div class="nido-photo-placeholder"><ion-icon name="cube-outline" aria-hidden="true" /></div>
+        }
+      </div>
+      @if (entry.images.length > 1) {
+      <div class="nido-photo-dots" role="group" aria-label="Elegir foto">
+        @for (image of entry.images; track $index) {
+        <button
+          type="button"
+          [attr.aria-label]="'Ver foto ' + ($index + 1)"
+          [attr.aria-pressed]="photoIndex() === $index"
+          (click)="showPhoto(gallery, $index)"
+        ></button>
+        }
+      </div>
+      }
+
+      <h1 class="nido-section-title">{{ item.name }}</h1>
+      <div class="nido-detail-prices">
+        @if (discount) {
+        <del aria-label="Precio anterior"><app-price [usd]="discount.previousPrice" /></del>
+        }
+        <app-price [usd]="item.price_usd" />
+        @if (discount) {
+        <span class="nido-discount">-{{ discount.discount }}%</span>
+        }
+      </div>
+
+      @if ('breed' in entry) {
+      <dl>
+        <dt>Raza</dt>
+        <dd>{{ entry.breed }}</dd>
+        <dt>Edad</dt>
+        <dd>{{ entry.age_weeks }} semanas</dd>
+        <dt>Vacunas</dt>
+        <dd class="nido-vaccines">
+          @for (vaccine of entry.vaccines; track $index) {
+          <span class="chip">{{ vaccine }}</span>
+          } @empty { Sin vacunas registradas. }
+        </dd>
+      </dl>
+      } @if (entry.description) {
+      <p class="nido-detail-description">{{ entry.description }}</p>
+      }
+      <ion-button size="large" expand="block" (click)="catalogCart.add(item)">Agregar al carrito</ion-button>
+    </article>
+    } @else {
+    <p class="nido-card nido-empty" role="status">
+      {{ bird ? 'Esta ave no está disponible.' : 'Este producto no está disponible.' }}
+    </p>
+    }
+  </main>
+</ion-content>

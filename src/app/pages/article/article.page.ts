@@ -44,8 +44,8 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     .cover {
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 360px;
       object-fit: cover;
+      object-position: center;
       border-radius: 12px;
     }
     .article-shell {
@@ -63,8 +63,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     }
     .gallery img {
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
       object-fit: cover;
+      object-position: center;
       border-radius: 8px;
     }
   `,

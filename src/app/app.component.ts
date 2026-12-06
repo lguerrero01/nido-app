@@ -37,6 +37,7 @@ import {
 import { filter } from 'rxjs';
 
 import { AuthService } from './core/auth.service';
+import { ExitConfirmationService } from './core/exit-confirmation.service';
 import { COMMON_PAGES, SERVICE_LINKS } from './core/nav';
 import { PwaInstallService } from './core/pwa-install.service';
 import { PwaUpdateService } from './core/pwa-update.service';
@@ -98,6 +99,7 @@ interface MenuPage {
   ],
 })
 export class AppComponent {
+  readonly exitConfirmation = inject(ExitConfirmationService);
   readonly auth = inject(AuthService);
   readonly reducedMotion = inject(REDUCED_MOTION);
   readonly pwaInstall = inject(PwaInstallService);

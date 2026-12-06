@@ -171,7 +171,7 @@ function bannerRow(banner: AdminBanner): BannerRow {
             variant="card"
             thumbnail
             [count]="2"
-            style="--nido-skeleton-height: 280px; --nido-skeleton-media-height: 64px; --nido-skeleton-media-width: 112px"
+            style="--nido-skeleton-height: 280px; --nido-skeleton-media-aspect-ratio: 16 / 9; --nido-skeleton-media-width: 112px"
           />
         }
         @if (error()) {
@@ -197,6 +197,7 @@ function bannerRow(banner: AdminBanner): BannerRow {
       width: 112px;
       height: 64px;
       object-fit: cover;
+      object-position: center;
       border-radius: var(--nido-radius);
     }
   `,

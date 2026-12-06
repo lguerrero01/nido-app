@@ -19,11 +19,11 @@ import { SkeletonComponent } from './skeleton.component';
             <ion-back-button [defaultHref]="back()" text="" aria-label="Volver" />
             <span class="page-title" [title]="title()">{{ title() }}</span>
           } @else {
-            <a class="logo-box" routerLink="/tienda" aria-label="Nido Avicultura, ir a la tienda">
+            <a class="logo-box" routerLink="/tienda" aria-label="Nido, ir a la tienda">
               <span class="logo-icon">
                 <img src="assets/brand/isotipo-vino-128.png" alt="" width="30" height="30" />
               </span>
-              <span><strong>Nido</strong><small>AVICULTURA</small></span>
+              <span><strong>Nido</strong><small>El ecosistema del avicultor</small></span>
             </a>
           }
         </div>
@@ -89,7 +89,9 @@ import { SkeletonComponent } from './skeleton.component';
       min-height: 68px;
     }
     .identity {
+      flex: 1;
       min-width: 0;
+      container-type: inline-size;
     }
     .logo-box {
       min-height: 44px;
@@ -118,8 +120,15 @@ import { SkeletonComponent } from './skeleton.component';
     }
     .logo-box small {
       font-size: 0.62rem;
-      letter-spacing: 0.06em;
+      white-space: nowrap;
       margin-top: 3px;
+    }
+    @media (width < 380px) {
+      @container (width < 170px) {
+        .logo-box small {
+          display: none;
+        }
+      }
     }
     .page-title {
       display: block;
