@@ -19,6 +19,11 @@ export const routes: Routes = [
   { path: 'biblioteca/:slug', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
   // Con sesión
   {
+    path: 'perfil',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
     path: 'membresia',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/membership/membership.page').then((m) => m.MembershipPage),

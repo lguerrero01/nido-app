@@ -23,6 +23,7 @@ import {
   medkitOutline,
   megaphoneOutline,
   peopleOutline,
+  personCircleOutline,
   receiptOutline,
   ribbonOutline,
   settingsOutline,
@@ -66,6 +67,7 @@ addIcons({
   medkitOutline,
   megaphoneOutline,
   peopleOutline,
+  personCircleOutline,
   receiptOutline,
   ribbonOutline,
   settingsOutline,
@@ -104,7 +106,6 @@ interface MenuPage {
   ],
 })
 export class AppComponent {
-  readonly exitConfirmation = inject(ExitConfirmationService);
   readonly auth = inject(AuthService);
   readonly reducedMotion = inject(REDUCED_MOTION);
   readonly pwaInstall = inject(PwaInstallService);
@@ -112,6 +113,7 @@ export class AppComponent {
   readonly announcementsUrl = COMMON_PAGES.announcements.url;
 
   constructor() {
+    inject(ExitConfirmationService);
     inject(PwaUpdateService);
     effect(() => {
       if (this.url() !== this.announcementsUrl) void this.announcements.refreshUnread();
@@ -155,17 +157,10 @@ export class AppComponent {
       pages: [{ title: 'Nosotros', url: '/nosotros', icon: 'information-circle-outline' }, COMMON_PAGES.contact],
     },
     {
-      title: 'Cuenta',
-      pages: [
-        { title: 'Membresía', url: '/membresia', icon: 'ribbon-outline' },
-        ...(this.auth.isLoggedIn() ? [COMMON_PAGES.orders] : []),
-        ...(this.auth.isAdmin()
-          ? [{ title: 'Administración', url: '/admin', icon: 'settings-outline', exact: false }]
-          : []),
-        ...(this.auth.isLoggedIn()
-          ? []
-          : [{ title: 'Ingresar / Registrarse', url: '/login', icon: 'log-in-outline', exact: false }]),
-      ],
+      title: 'Perfil',
+      pages: this.auth.isLoggedIn()
+        ? [{ title: 'Mi perfil', url: '/perfil', icon: 'person-circle-outline' }]
+        : [{ title: 'Ingresar / Registrarse', url: '/login', icon: 'log-in-outline', exact: false }],
     },
   ]);
 }

@@ -37,13 +37,6 @@
             </ion-menu-toggle>
           }
         }
-        @if (auth.isLoggedIn()) {
-          <ion-menu-toggle [autoHide]="false">
-            <button class="nav-item" (click)="exitConfirmation.signOut()">
-              <span class="nav-icon"><ion-icon name="log-out-outline" /></span>Cerrar sesión
-            </button>
-          </ion-menu-toggle>
-        }
         @if (pwaInstall.installAvailable()) {
           <ion-menu-toggle [autoHide]="false">
             <button type="button" class="nav-item" (click)="pwaInstall.requestInstall()">

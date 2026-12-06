@@ -92,10 +92,10 @@ export class BottomNavComponent {
       { ...COMMON_PAGES.tools, match: [COMMON_PAGES.tools.url] },
       { title: 'Carrito', url: '/carrito', icon: 'cart-outline', match: ['/carrito'] },
       {
-        title: 'Cuenta',
-        url: loggedIn ? '/membresia' : '/login',
-        icon: 'ribbon-outline',
-        match: loggedIn ? ['/membresia'] : ['/login', '/registro'],
+        title: 'Perfil',
+        url: loggedIn ? '/perfil' : '/login',
+        icon: 'person-circle-outline',
+        match: loggedIn ? ['/perfil', '/membresia', '/pedidos'] : ['/login', '/registro'],
       },
     ];
     return items.map((item) => ({

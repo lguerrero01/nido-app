@@ -33,24 +33,32 @@ type StoreCard = {
   discount?: number;
 };
 
-const EDITORIAL_CARDS = [
+type EditorialCard = {
+  tag: string;
+  title: string;
+  link: string[];
+  image?: string | null;
+  text?: string;
+};
+
+const EDITORIAL_CARDS: EditorialCard[] = [
   {
     tag: 'Tip de Manejo',
     title: 'Control de Amoníaco en Cama',
     text: 'Mantén ventilación cruzada los primeros 14 días para evitar problemas respiratorios y ascitis.',
-    section: 'temperatura-y-humedad',
+    link: ['/biblioteca', 'temperatura-y-humedad'],
   },
   {
     tag: 'Bioseguridad',
     title: 'Pediluvio en Entrada de Galpón',
     text: 'Renueva el desinfectante cada 48 horas para cortar el ingreso de Coccidiosis y Coriza.',
-    section: 'tips-bioseguridad',
+    link: ['/biblioteca', 'tips-bioseguridad'],
   },
   {
     tag: 'Postura',
     title: 'Calcio Grueso en la Tarde',
     text: 'Suministra carbonato de calcio grueso al final de la tarde para mejorar la cáscara del huevo.',
-    section: 'ponedoras',
+    link: ['/biblioteca', 'ponedoras'],
   },
 ];
 
@@ -87,7 +95,29 @@ export class StorePage {
   });
 
   readonly categories = PRODUCT_CATEGORIES;
-  readonly editorialCards = EDITORIAL_CARDS;
+  readonly editorialArticles = resource({
+    loader: async (): Promise<EditorialCard[]> => {
+      const section = (await this.catalog.sections()).find(({ slug }) => slug === 'tips-bioseguridad');
+      if (!section) return [];
+
+      const articles = [...(await this.catalog.articlePreviews(section.id))];
+      for (let index = articles.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [articles[index], articles[randomIndex]] = [articles[randomIndex], articles[index]];
+      }
+
+      return articles.slice(0, 3).map(({ title, slug, cover_image }) => ({
+        tag: 'Bioseguridad',
+        title,
+        link: ['/articulo', slug],
+        image: cover_image,
+      }));
+    },
+  });
+  readonly editorialCards = computed(() => {
+    const cards = this.editorialArticles.hasValue() ? this.editorialArticles.value() : [];
+    return cards.length ? cards : EDITORIAL_CARDS;
+  });
   private readonly bannerLabels: Partial<Record<ProductCategory, string>> = {
     aves: 'Ver aves disponibles',
     vacunas: 'Explorar vacunas',
