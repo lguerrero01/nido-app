@@ -207,6 +207,9 @@
         }
         <app-price [usd]="item.price_usd" />
       </div>
+      @if (item.kind === 'bird' && !item.stock) {
+      <strong>Agotado</strong>
+      } @else {
       <button
         type="button"
         class="add-btn nido-interactive"
@@ -215,6 +218,7 @@
       >
         +
       </button>
+      }
     </div>
   </ng-template>
   <ng-template

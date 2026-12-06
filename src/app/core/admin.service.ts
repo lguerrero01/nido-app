@@ -21,7 +21,7 @@ export type AdminProduct = Product & { active: boolean };
 export type ProductInput = Omit<AdminProduct, 'id'>;
 
 const PRODUCT_COLUMNS = 'id, category, name, brand, price_usd, description, images, is_offer, is_recommended, active';
-const BIRD_COLUMNS = 'id, breed, age_weeks, vaccines, price_usd, description, images, active';
+const BIRD_COLUMNS = 'id, breed, age_weeks, vaccines, stock, price_usd, description, images, active';
 const ARTICLE_COLUMNS = 'id, section_id, slug, title, cover_image, images, body, sort_order, published';
 
 /** Lecturas y escrituras del panel de administración. RLS (admin_all) da el acceso. */
@@ -73,7 +73,7 @@ export class AdminService {
   async rates(): Promise<ExchangeRate[]> {
     const { data } = await this.db
       .from('exchange_rates')
-      .select('id, rate_date, usd_to_ves, source')
+      .select('id, rate_date, usd_to_ves, usdt_rate, source')
       .order('rate_date', { ascending: false })
       .limit(30)
       .throwOnError();
@@ -124,9 +124,27 @@ export class AdminService {
     return data;
   }
 
-  async saveBird(id: string | null, input: BirdInput): Promise<void> {
+  async saveBird(id: string | null, input: BirdInput, previousStock: number): Promise<void> {
     const birds = this.db.from('birds_for_sale');
-    await (id ? birds.update(input).eq('id', id) : birds.insert(input)).throwOnError();
+    if (!id) {
+      await birds.insert(input).throwOnError();
+      return;
+    }
+
+    const { stock, ...details } = input;
+    if (stock === previousStock) {
+      await birds.update(details).eq('id', id).throwOnError();
+      return;
+    }
+
+    const { data } = await birds
+      .update(input)
+      .eq('id', id)
+      .eq('stock', previousStock)
+      .select('id')
+      .maybeSingle()
+      .throwOnError();
+    if (!data) throw new Error('La existencia cambió. Vuelve a abrir el formulario e intenta de nuevo.');
   }
 
   async banners(): Promise<AdminBanner[]> {

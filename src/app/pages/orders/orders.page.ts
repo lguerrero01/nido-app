@@ -1,10 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, resource } from '@angular/core';
-import { IonChip, IonContent, IonHeader } from '@ionic/angular';
+import { Component, inject, resource, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AlertController, IonButton, IonChip, IonContent, IonHeader } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
-import { ORDER_STATUS, OrdersService } from '../../core/orders.service';
+import { ORDER_STATUS, OrdersService, type Order } from '../../core/orders.service';
 import { paymentLabel } from '../../core/payment-methods.service';
+import { ToastService } from '../../core/toast.service';
+import { OrderDeliveryComponent } from '../../shared/order-delivery.component';
 import { OrderItemsComponent } from '../../shared/order-items.component';
 import { PriceComponent } from '../../shared/price.component';
 import { SkeletonComponent } from '../../shared/skeleton.component';
@@ -16,6 +19,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonHeader,
     IonContent,
     IonChip,
+    IonButton,
+    RouterLink,
+    OrderDeliveryComponent,
     DatePipe,
     SkeletonComponent,
     OrderItemsComponent,
@@ -35,14 +41,24 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               <header class="summary">
                 <div>
                   <time [attr.datetime]="order.created_at">{{ order.created_at | date: 'short' }}</time>
-                  <ion-chip>{{ labels[order.status] }}</ion-chip>
+                  <ion-chip [color]="order.status === 'recibido' ? 'success' : undefined">{{
+                    labels[order.status]
+                  }}</ion-chip>
                 </div>
                 <app-price [usd]="order.total_usd" [bs]="order.total_bs" />
               </header>
               @if (order.payment_method) {
                 <p>Método de pago: {{ paymentLabel(order.payment_method) }}</p>
               }
+              <app-order-delivery [order]="order" />
               <app-order-items [items]="order.items" />
+              @if (order.status === 'entregado') {
+                <div class="nido-receipt">
+                  <p>Confirma que recibiste tu pedido</p>
+                  <ion-button [disabled]="confirming()" (click)="confirmReceived(order)">Lo recibí</ion-button>
+                  <p>¿No lo recibiste? <a routerLink="/contacto">Comunícate con soporte</a></p>
+                </div>
+              }
             </article>
           } @empty {
             <p class="nido-card nido-empty">Todavía no tienes pedidos.</p>
@@ -66,6 +82,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 export class OrdersPage {
   private readonly auth = inject(AuthService);
   private readonly service = inject(OrdersService);
+  private readonly alert = inject(AlertController);
+  private readonly toast = inject(ToastService);
+  protected readonly confirming = signal(false);
 
   readonly labels = ORDER_STATUS;
   protected readonly paymentLabel = paymentLabel;
@@ -73,6 +92,31 @@ export class OrdersPage {
     params: () => this.auth.session()?.user.id,
     loader: ({ params }) => this.service.mine(params),
   });
+
+  protected async confirmReceived(order: Order): Promise<void> {
+    if (this.confirming()) return;
+    this.confirming.set(true);
+    try {
+      const alert = await this.alert.create({
+        header: 'Confirmar recepción',
+        message: '¿Recibiste tu pedido?',
+        buttons: [
+          { text: 'Volver', role: 'cancel' },
+          { text: 'Lo recibí', role: 'confirm' },
+        ],
+      });
+      await alert.present();
+      if ((await alert.onDidDismiss()).role !== 'confirm') return;
+      await this.service.confirmReceived(order.id);
+      this.orders.reload();
+      await this.toast.show('Recepción confirmada.');
+    } catch {
+      this.orders.reload();
+      await this.toast.show('No se pudo confirmar la recepción. Revisa el estado del pedido e intenta de nuevo.');
+    } finally {
+      this.confirming.set(false);
+    }
+  }
 
   ionViewWillEnter(): void {
     this.orders.reload();

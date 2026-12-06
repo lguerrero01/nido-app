@@ -49,12 +49,23 @@ const today = () => new Date().toLocaleDateString('en-CA');
         </ion-item>
         <ion-item>
           <ion-input
-            label="Bs. por 1 USD"
+            label="Tasa BCV (Bs. por USD)"
             labelPlacement="stacked"
             type="number"
             inputmode="decimal"
             min="0"
             [(ngModel)]="form.usd_to_ves"
+          />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Tasa USDT (Bs. por USDT)"
+            labelPlacement="stacked"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            [(ngModel)]="form.usdt_rate"
           />
         </ion-item>
         <ion-item>
@@ -65,13 +76,9 @@ const today = () => new Date().toLocaleDateString('en-CA');
             ><p>{{ m.text }}</p></ion-text
           >
         }
-        <ion-button
-          expand="block"
-          class="ion-margin-top"
-          [disabled]="!form.rate_date || !(form.usd_to_ves > 0) || !form.source.trim() || saving()"
-          (click)="save()"
-          >{{ saving() ? 'Guardando…' : 'Guardar tasa' }}</ion-button
-        >
+        <ion-button expand="block" class="ion-margin-top" [disabled]="!valid() || saving()" (click)="save()">{{
+          saving() ? 'Guardando…' : 'Guardar tasa'
+        }}</ion-button>
 
         <ion-list>
           <ion-list-header>Últimas tasas</ion-list-header>
@@ -83,7 +90,12 @@ const today = () => new Date().toLocaleDateString('en-CA');
             @for (r of rates(); track r.id) {
               <ion-item animate.enter="nido-enter">
                 <ion-label>{{ r.rate_date | date: 'mediumDate' : 'UTC' }}</ion-label>
-                <ion-label slot="end">Bs. {{ r.usd_to_ves | number: '1.2-2' }} · {{ r.source }}</ion-label>
+                <ion-label slot="end"
+                  >Bs. {{ r.usd_to_ves | number: '1.2-2' }} · {{ r.source }}
+                  @if (r.usdt_rate !== null) {
+                    <p>USDT Bs. {{ r.usdt_rate | number: '1.2-2' }}</p>
+                  }
+                </ion-label>
               </ion-item>
             } @empty {
               <p class="nido-empty">
@@ -105,7 +117,7 @@ export class AdminRatePage {
   readonly loadError = signal(false);
   readonly saving = signal(false);
   readonly message = signal<{ ok: boolean; text: string } | null>(null);
-  form = { rate_date: today(), usd_to_ves: 0, source: 'BCV' };
+  form = { rate_date: today(), usd_to_ves: 0, usdt_rate: null as number | null, source: 'BCV' };
 
   constructor() {
     void this.load().catch(() => undefined);
@@ -126,7 +138,19 @@ export class AdminRatePage {
     }
   }
 
+  valid(): boolean {
+    const { rate_date, usd_to_ves, usdt_rate, source } = this.form;
+    return (
+      !!rate_date &&
+      Number.isFinite(usd_to_ves) &&
+      usd_to_ves > 0 &&
+      !!source.trim() &&
+      (usdt_rate === null || (Number.isFinite(usdt_rate) && usdt_rate > 0))
+    );
+  }
+
   async save(): Promise<void> {
+    if (!this.valid() || this.saving()) return;
     this.saving.set(true);
     this.message.set(null);
     try {

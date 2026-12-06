@@ -3,6 +3,7 @@ import { Component, inject, resource, signal } from '@angular/core';
 import {
   AlertController,
   IonButton,
+  IonChip,
   IonContent,
   IonHeader,
   IonItem,
@@ -17,11 +18,14 @@ import { ORDER_STATUS, OrdersService } from '../../core/orders.service';
 import type { AdminOrder, OrderStatus } from '../../core/orders.service';
 import { paymentLabel } from '../../core/payment-methods.service';
 import { ToastService } from '../../core/toast.service';
+import { OrderDeliveryComponent } from '../../shared/order-delivery.component';
 import { OrderItemsComponent } from '../../shared/order-items.component';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
-const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
+type AdminStatus = Exclude<OrderStatus, 'recibido'>;
+
+const NEXT: Partial<Record<OrderStatus, { status: AdminStatus; label: string }>> = {
   pendiente: { status: 'pagado', label: 'Confirmar pago' },
   pagado: { status: 'enviado', label: 'Marcar como enviado' },
   enviado: { status: 'entregado', label: 'Marcar como entregado' },
@@ -38,8 +42,10 @@ const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>>
     IonItem,
     IonLabel,
     IonButton,
+    IonChip,
     SkeletonComponent,
     OrderItemsComponent,
+    OrderDeliveryComponent,
     CurrencyPipe,
     DatePipe,
     ToolbarComponent,
@@ -73,6 +79,10 @@ const NEXT: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>>
                   @if (order.notes) {
                     <p>Notas: {{ order.notes }}</p>
                   }
+                  @if (order.status === 'recibido') {
+                    <ion-chip color="success">{{ labels.recibido }}</ion-chip>
+                  }
+                  <app-order-delivery [order]="order" />
                   <app-order-items [items]="order.items" />
                   @if (next[order.status]; as action) {
                     <div class="nido-actions">
@@ -117,7 +127,7 @@ export class AdminOrdersPage {
     this.orders.reload();
   }
 
-  async advance(order: AdminOrder, status: OrderStatus): Promise<void> {
+  async advance(order: AdminOrder, status: AdminStatus): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
     let message = 'Estado del pedido actualizado.';

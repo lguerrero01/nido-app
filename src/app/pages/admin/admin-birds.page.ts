@@ -60,7 +60,7 @@ addIcons({ addOutline });
               <ion-item animate.enter="nido-enter" [routerLink]="p.id" detail>
                 <ion-label>
                   <h2>{{ p.breed }}</h2>
-                  <p>{{ p.age_weeks }} sem. · {{ p.price_usd | currency: 'USD' }}</p>
+                  <p>{{ p.age_weeks }} sem. · {{ p.price_usd | currency: 'USD' }} · Disponibles: {{ p.stock }}</p>
                 </ion-label>
                 @if (!p.active) {
                   <ion-badge slot="end" color="light">Oculto</ion-badge>

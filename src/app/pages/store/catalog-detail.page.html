@@ -71,8 +71,21 @@
       </dl>
       } @if (entry.description) {
       <p class="nido-detail-description">{{ entry.description }}</p>
+      } @if ('breed' in entry) {
+      <app-bird-quantity
+        [name]="entry.breed"
+        [stock]="entry.stock"
+        [quantity]="quantity()"
+        (quantityChange)="quantity.set($event)"
+      />
       }
-      <ion-button size="large" expand="block" (click)="catalogCart.add(item)">Agregar al carrito</ion-button>
+      <ion-button
+        size="large"
+        expand="block"
+        [disabled]="item.kind === 'bird' && !item.stock"
+        (click)="catalogCart.add(item, item.kind === 'bird' ? quantity() : 1)"
+        >Agregar al carrito</ion-button
+      >
     </article>
     } @else {
     <p class="nido-card nido-empty" role="status">

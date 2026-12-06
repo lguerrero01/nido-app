@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import type {
   Banner,
   BirdForSale,
+  ExchangeRate,
   LibraryArticle,
   LibraryArticlePreview,
   LibrarySection,
@@ -47,6 +48,16 @@ export class CatalogService {
     return data;
   }
 
+  async birdStocks(ids: string[]): Promise<Map<string, number>> {
+    const { data } = await this.db
+      .from('birds_for_sale')
+      .select('id, stock')
+      .eq('active', true)
+      .in('id', ids)
+      .throwOnError();
+    return new Map(data.map(({ id, stock }) => [id, stock]));
+  }
+
   async product(id: string): Promise<Product | null> {
     const { data } = await this.db
       .from('products')
@@ -74,20 +85,20 @@ export class CatalogService {
     return data;
   }
 
-  async todayRate(): Promise<number | null> {
+  async todayRate(): Promise<Pick<ExchangeRate, 'usd_to_ves' | 'usdt_rate'> | null> {
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Caracas', dateStyle: 'short' }).format(
       new Date(),
     );
     const { data } = await this.db
       .from('exchange_rates')
-      .select('usd_to_ves')
+      .select('usd_to_ves, usdt_rate')
       .eq('active', true)
       .lte('rate_date', today)
       .order('rate_date', { ascending: false })
       .limit(1)
       .maybeSingle()
       .throwOnError();
-    return data?.usd_to_ves ?? null;
+    return data;
   }
 
   // Datos casi estáticos: se piden una vez por sesión de la app.

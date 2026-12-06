@@ -13,6 +13,7 @@ import { SkeletonComponent } from './skeleton.component';
   template: `
     <ion-toolbar>
       @let rateLabel = exchange.rateLabel();
+      @let rateName = exchange.showingUsdt() ? 'USDT' : 'BCV';
       <div class="header-row on-dark">
         <div class="identity" [class.with-back]="back()">
           @if (back()) {
@@ -34,18 +35,18 @@ import { SkeletonComponent } from './skeleton.component';
             <button
               type="button"
               class="rate-pill"
-              (click)="exchange.toggle()"
-              [disabled]="!rateLabel"
+              (click)="exchange.toggleRate()"
+              [disabled]="exchange.usdtRate() === null"
               [attr.aria-label]="
                 !rateLabel
                   ? 'Tasa BCV no disponible'
-                  : 'BCV ' +
+                  : rateName +
+                    ' ' +
                     rateLabel +
-                    '. Cambiar precios a ' +
-                    (exchange.currency() === 'USD' ? 'bolívares' : 'dólares')
+                    (exchange.usdtRate() === null ? '' : '. Mostrar tasa ' + (exchange.showingUsdt() ? 'BCV' : 'USDT'))
               "
             >
-              <small>BCV</small>
+              <small>{{ rateName }}</small>
               <strong>{{ rateLabel ?? '—' }}</strong>
             </button>
           }

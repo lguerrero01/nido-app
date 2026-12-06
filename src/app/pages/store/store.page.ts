@@ -198,6 +198,14 @@ export class StorePage {
     });
   }
 
+  ionViewWillEnter(): void {
+    if (this.loaded())
+      void this.catalog
+        .birds()
+        .then((birds) => this.birds.set(birds))
+        .catch(() => undefined);
+  }
+
   ionViewDidEnter(): void {
     this.visible.set(true);
   }

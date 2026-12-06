@@ -4,6 +4,7 @@ import { CatalogService } from './catalog.service';
 
 export type Currency = 'USD' | 'BS';
 
+const RATE_STORAGE_KEY = 'nido-toolbar-rate';
 const STORAGE_KEY = 'nido-currency';
 const bolivars = new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dollars = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -12,13 +13,17 @@ const dollars = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maxim
 export class CurrencyService {
   private readonly catalog = inject(CatalogService);
   private readonly exchangeRate = signal<number | null>(null);
+  private readonly exchangeUsdt = signal<number | null>(null);
+  private readonly ratePreference = signal(this.readStorage(RATE_STORAGE_KEY) === 'USDT');
   private readonly ratePending = signal(true);
   private readonly preference = signal<Currency>(this.readPreference());
 
   readonly rateLoading = this.ratePending.asReadonly();
   readonly rate = this.exchangeRate.asReadonly();
+  readonly usdtRate = this.exchangeUsdt.asReadonly();
+  readonly showingUsdt = computed(() => this.usdtRate() !== null && this.ratePreference());
   readonly rateLabel = computed(() => {
-    const rate = this.rate();
+    const rate = this.showingUsdt() ? this.usdtRate() : this.rate();
     return rate === null ? null : this.formatBs(rate);
   });
   readonly currency = this.preference.asReadonly();
@@ -28,12 +33,24 @@ export class CurrencyService {
     void this.catalog
       .todayRate()
       .then((rate) => {
-        if (rate !== null && Number.isFinite(rate) && rate > 0) this.exchangeRate.set(rate);
+        if (rate && Number.isFinite(rate.usd_to_ves) && rate.usd_to_ves > 0) this.exchangeRate.set(rate.usd_to_ves);
+        const usdt = rate?.usdt_rate;
+        if (usdt != null && Number.isFinite(usdt) && usdt > 0) this.exchangeUsdt.set(usdt);
       })
       .catch(() => {
         // La tasa queda sin calcular si falla la consulta.
       })
       .finally(() => this.ratePending.set(false));
+  }
+
+  toggleRate(): void {
+    if (this.usdtRate() === null) return;
+    this.ratePreference.update((enabled) => !enabled);
+    try {
+      localStorage.setItem(RATE_STORAGE_KEY, this.ratePreference() ? 'USDT' : 'BCV');
+    } catch {
+      // La preferencia sigue disponible durante esta sesión.
+    }
   }
 
   set(currency: Currency): void {
@@ -45,10 +62,6 @@ export class CurrencyService {
     }
   }
 
-  toggle(): void {
-    this.set(this.currency() === 'USD' ? 'BS' : 'USD');
-  }
-
   formatBs(amount: number): string {
     return 'Bs. ' + bolivars.format(amount);
   }
@@ -58,10 +71,14 @@ export class CurrencyService {
   }
 
   private readPreference(): Currency {
+    return this.readStorage(STORAGE_KEY) === 'BS' ? 'BS' : 'USD';
+  }
+
+  private readStorage(key: string): string | null {
     try {
-      return localStorage.getItem(STORAGE_KEY) === 'BS' ? 'BS' : 'USD';
+      return localStorage.getItem(key);
     } catch {
-      return 'USD';
+      return null;
     }
   }
 }

@@ -7,6 +7,7 @@ export interface CartItem {
   price_usd: number;
   qty: number;
   image?: string;
+  stock?: number;
 }
 
 const KEY = 'nido.cart';
@@ -18,10 +19,31 @@ export class CartService {
   readonly count = computed(() => this.items().reduce((n, i) => n + i.qty, 0));
   readonly total = computed(() => this.items().reduce((n, i) => n + i.qty * i.price_usd, 0));
 
-  add(item: Omit<CartItem, 'qty'>): void {
+  add(item: Omit<CartItem, 'qty'>, quantity = 1): boolean {
     const items = this.items();
     const found = items.find((i) => i.kind === item.kind && i.id === item.id);
-    this.save(found ? items.map((i) => (i === found ? { ...i, qty: i.qty + 1 } : i)) : [...items, { ...item, qty: 1 }]);
+    const qty = (found?.qty ?? 0) + quantity;
+    if (item.kind === 'bird' && (!Number.isInteger(quantity) || quantity < 1 || qty > (item.stock ?? 0))) {
+      return false;
+    }
+    this.save(
+      found ? items.map((i) => (i === found ? { ...i, stock: item.stock, qty } : i)) : [...items, { ...item, qty }],
+    );
+    return true;
+  }
+
+  setBirdQuantity(item: CartItem, qty: number): void {
+    if (item.kind !== 'bird' || !Number.isInteger(qty) || qty < 1 || qty > (item.stock ?? 0)) return;
+    this.save(this.items().map((i) => (i === item ? { ...i, qty } : i)));
+  }
+
+  updateBirdStocks(ids: string[], stocks: ReadonlyMap<string, number>): void {
+    const requested = new Set(ids);
+    this.save(
+      this.items().map((item) =>
+        item.kind === 'bird' && requested.has(item.id) ? { ...item, stock: stocks.get(item.id) ?? 0 } : item,
+      ),
+    );
   }
 
   remove(item: CartItem): void {
@@ -39,6 +61,10 @@ export class CartService {
 
   private save(items: CartItem[]) {
     this.items.set(items);
-    localStorage.setItem(KEY, JSON.stringify(items));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(items));
+    } catch {
+      // Los cambios siguen disponibles en esta sesión.
+    }
   }
 }

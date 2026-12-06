@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
   IonButton,
+  IonCheckbox,
   IonContent,
   IonHeader,
   IonInput,
@@ -15,7 +16,7 @@ import {
 } from '@ionic/angular';
 
 import { AdminService } from '../../core/admin.service';
-import type { BirdInput } from '../../core/models';
+import { BIRD_VACCINES, type BirdInput } from '../../core/models';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -31,6 +32,7 @@ import { ImageListComponent } from './image-list.component';
     IonInput,
     IonTextarea,
     IonToggle,
+    IonCheckbox,
     IonButton,
     IonText,
     FormsModule,
@@ -38,6 +40,20 @@ import { ImageListComponent } from './image-list.component';
     SkeletonComponent,
     ImageListComponent,
   ],
+  styles: `
+    .nido-vaccine-checklist {
+      min-width: 0;
+      margin-block: 12px;
+    }
+    .nido-vaccine-chip {
+      background: var(--ion-color-light);
+      color: var(--ion-text-color);
+      border-radius: 20px;
+      min-height: 44px;
+      margin: 4px;
+      padding: 4px 12px;
+    }
+  `,
   template: `
     <ion-header><app-toolbar [title]="isNew() ? 'Nueva ave' : 'Editar ave'" back="/admin/aves" /></ion-header>
     <ion-content class="ion-padding">
@@ -60,8 +76,48 @@ import { ImageListComponent } from './image-list.component';
               />
             </ion-item>
             <ion-item>
-              <ion-textarea label="Vacunas (una por línea)" labelPlacement="stacked" rows="3" [(ngModel)]="vaccines" />
+              <ion-input
+                label="Existencia (cantidad disponible)"
+                labelPlacement="stacked"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                [(ngModel)]="form.stock"
+                required
+              />
             </ion-item>
+            <fieldset class="nido-vaccine-checklist">
+              <legend>Vacunas</legend>
+              @for (vaccine of vaccineOptions; track vaccine) {
+                <ion-item>
+                  <ion-checkbox
+                    [checked]="vaccines().includes(vaccine)"
+                    (ionChange)="setVaccine(vaccine, $event.detail.checked)"
+                    >{{ vaccine }}</ion-checkbox
+                  >
+                </ion-item>
+              }
+              <ion-item>
+                <ion-input
+                  label="Otra vacuna"
+                  labelPlacement="stacked"
+                  [(ngModel)]="otherVaccine"
+                  (keydown.enter)="addVaccine()"
+                />
+                <ion-button slot="end" [disabled]="!otherVaccine.trim()" (click)="addVaccine()">Agregar</ion-button>
+              </ion-item>
+              @for (vaccine of otherVaccines(); track vaccine) {
+                <button
+                  type="button"
+                  class="nido-vaccine-chip"
+                  [attr.aria-label]="'Quitar vacuna ' + vaccine"
+                  (click)="setVaccine(vaccine, false)"
+                >
+                  {{ vaccine }} ×
+                </button>
+              }
+            </fieldset>
             <ion-item>
               <ion-input
                 label="Precio USD, con envío *"
@@ -120,10 +176,12 @@ export class AdminBirdFormPage implements OnInit {
   readonly saving = signal(false);
   readonly uploading = signal(false);
   readonly error = signal('');
-  form: Omit<BirdInput, 'vaccines' | 'age_weeks' | 'price_usd'> & {
+  form: Omit<BirdInput, 'vaccines' | 'age_weeks' | 'price_usd' | 'stock'> & {
+    stock: number | null;
     age_weeks: number | null;
     price_usd: number | null;
   } = {
+    stock: 0,
     breed: '',
     age_weeks: null,
     price_usd: null,
@@ -131,7 +189,23 @@ export class AdminBirdFormPage implements OnInit {
     images: [],
     active: true,
   };
-  vaccines = '';
+  private previousStock = 0;
+  readonly vaccineOptions = BIRD_VACCINES;
+  readonly vaccines = signal<string[]>([]);
+  readonly otherVaccines = computed(() => this.vaccines().filter((vaccine) => !BIRD_VACCINES.includes(vaccine)));
+  otherVaccine = '';
+
+  setVaccine(vaccine: string, checked: boolean): void {
+    this.vaccines.update((current) =>
+      checked ? [...new Set([...current, vaccine])] : current.filter((name) => name !== vaccine),
+    );
+  }
+
+  addVaccine(): void {
+    const vaccine = this.otherVaccine.trim();
+    if (vaccine) this.setVaccine(vaccine, true);
+    this.otherVaccine = '';
+  }
 
   async ngOnInit(): Promise<void> {
     try {
@@ -143,7 +217,8 @@ export class AdminBirdFormPage implements OnInit {
         }
         const { id: _id, vaccines, ...form } = bird;
         this.form = form;
-        this.vaccines = vaccines.join('\n');
+        this.previousStock = bird.stock;
+        this.vaccines.set([...new Set(vaccines)]);
       }
       this.ready.set(true);
     } catch {
@@ -154,9 +229,13 @@ export class AdminBirdFormPage implements OnInit {
   }
 
   valid(): boolean {
-    const { breed, age_weeks, price_usd } = this.form;
+    const { breed, age_weeks, price_usd, stock } = this.form;
     return (
       !!breed.trim() &&
+      stock !== null &&
+      Number.isInteger(stock) &&
+      stock >= 0 &&
+      stock <= 2147483647 &&
       age_weeks !== null &&
       Number.isInteger(age_weeks) &&
       age_weeks >= 0 &&
@@ -173,20 +252,22 @@ export class AdminBirdFormPage implements OnInit {
     this.saving.set(true);
     this.error.set('');
     try {
-      await this.admin.saveBird(this.isNew() ? null : this.id(), {
-        ...this.form,
-        breed: this.form.breed.trim(),
-        age_weeks: Number(this.form.age_weeks),
-        price_usd: Number(this.form.price_usd),
-        description: this.form.description?.trim() || null,
-        vaccines: this.vaccines
-          .split('\n')
-          .map((vaccine) => vaccine.trim())
-          .filter(Boolean),
-      });
+      await this.admin.saveBird(
+        this.isNew() ? null : this.id(),
+        {
+          ...this.form,
+          breed: this.form.breed.trim(),
+          age_weeks: Number(this.form.age_weeks),
+          price_usd: Number(this.form.price_usd),
+          description: this.form.description?.trim() || null,
+          stock: Number(this.form.stock),
+          vaccines: this.vaccines(),
+        },
+        this.previousStock,
+      );
       await this.router.navigateByUrl('/admin/aves');
-    } catch {
-      this.error.set('No se pudo guardar el ave. Intenta de nuevo.');
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No se pudo guardar el ave. Intenta de nuevo.');
     } finally {
       this.saving.set(false);
     }

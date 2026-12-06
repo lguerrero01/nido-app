@@ -109,7 +109,7 @@ export class PaymentSelectorComponent {
   protected readonly fieldsByKind = PAYMENT_FIELDS_BY_KIND;
   protected readonly rate = computed(() => {
     if (this.exchangeRate.isLoading() || !this.exchangeRate.hasValue()) return null;
-    return this.exchangeRate.value();
+    return this.exchangeRate.value()?.usd_to_ves ?? null;
   });
 
   protected readonly selected = computed(() => {

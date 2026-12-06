@@ -36,11 +36,25 @@ export interface Product {
   is_recommended: boolean;
 }
 
+export const BIRD_VACCINES: readonly string[] = [
+  'Marek',
+  'Newcastle',
+  'Gumboro',
+  'Bronquitis infecciosa',
+  'Viruela aviar',
+  'Coriza infecciosa',
+  'Laringotraqueítis',
+  'Encefalomielitis aviar',
+  'Salmonella',
+  'Micoplasma',
+];
+
 export interface BirdForSale {
   id: string;
   breed: string;
   age_weeks: number;
   vaccines: string[];
+  stock: number;
   price_usd: number;
   description: string | null;
   images: string[];
@@ -147,6 +161,7 @@ export interface ExchangeRate {
   id: string;
   rate_date: string;
   usd_to_ves: number;
+  usdt_rate: number | null;
   source: string;
 }
 

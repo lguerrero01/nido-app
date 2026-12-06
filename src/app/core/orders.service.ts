@@ -10,15 +10,25 @@ export const ORDER_STATUS = {
   pagado: 'Pagado',
   enviado: 'Enviado',
   entregado: 'Entregado',
+  recibido: 'Recibido',
   cancelado: 'Cancelado',
 } as const;
 
 export type OrderStatus = keyof typeof ORDER_STATUS;
 
+export interface DeliveryCoordinates {
+  latitude: number;
+  longitude: number;
+}
+
 export interface Order {
   id: string;
   status: OrderStatus;
   created_at: string;
+  received_at: string | null;
+  shipping_address: string | null;
+  shipping_lat: number | null;
+  shipping_lng: number | null;
   total_usd: number;
   total_bs: number | null;
   payment_method: string | null;
@@ -32,21 +42,35 @@ export interface AdminOrder extends Order {
 }
 
 const COLUMNS =
-  'id, status, created_at, total_usd, total_bs, payment_method, items:order_items(id, name, qty, subtotal_usd)';
+  'id, status, created_at, received_at, shipping_address, shipping_lat, shipping_lng, total_usd, total_bs, payment_method, items:order_items(id, name, qty, subtotal_usd)';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
   private readonly db = inject(SupabaseService).client;
 
-  async create(items: CartItem[], reference: string, method: string, notes: string): Promise<void> {
+  async create(
+    items: CartItem[],
+    reference: string,
+    method: string,
+    notes: string,
+    address: string,
+    coordinates: DeliveryCoordinates | null,
+  ): Promise<void> {
     await this.db
       .rpc('create_order', {
         items: items.map(({ id, kind, qty }) => ({ id, kind, qty })),
         payment_reference: reference.trim(),
         payment_method: method,
         notes: notes.trim(),
+        shipping_address: address.trim(),
+        shipping_lat: coordinates?.latitude ?? null,
+        shipping_lng: coordinates?.longitude ?? null,
       })
       .throwOnError();
+  }
+
+  async confirmReceived(orderId: string): Promise<void> {
+    await this.db.rpc('confirm_order_received', { p_order_id: orderId }).throwOnError();
   }
 
   async mine(userId: string): Promise<Order[]> {
@@ -69,7 +93,7 @@ export class OrdersService {
     return data as unknown as AdminOrder[];
   }
 
-  async changeStatus(order: Order, status: OrderStatus): Promise<void> {
+  async changeStatus(order: Order, status: Exclude<OrderStatus, 'recibido'>): Promise<void> {
     await this.db
       .from('orders')
       .update({ status })

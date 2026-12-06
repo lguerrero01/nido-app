@@ -16,6 +16,7 @@ export function catalogCartItem(entry: Product | BirdForSale): Omit<CartItem, 'q
     name: bird ? entry.breed : entry.name,
     price_usd: entry.price_usd,
     image: entry.images[0],
+    ...(bird ? { stock: entry.stock } : {}),
   };
 }
 
@@ -33,12 +34,15 @@ export class CatalogCart {
   private readonly toast = inject(ToastService);
   readonly feedback = signal(0);
 
-  async add(item: Omit<CartItem, 'qty'>): Promise<void> {
+  async add(item: Omit<CartItem, 'qty'>, quantity = 1): Promise<void> {
     if (!this.auth.isLoggedIn()) {
       await this.router.navigateByUrl(loginUrl(this.router, this.router.url));
       return;
     }
-    this.cart.add(item);
+    if (!this.cart.add(item, quantity)) {
+      await this.toast.show('La cantidad supera la existencia disponible. Revisa tu carrito.');
+      return;
+    }
     this.feedback.update((count) => count + 1);
     await this.toast.show(`${item.name} agregado al carrito`);
   }
