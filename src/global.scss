@@ -343,9 +343,9 @@ ion-searchbar.search-box .searchbar-clear-button:focus-visible {
   outline-offset: -4px;
 }
 
-.store {
+app-store {
   --nido-skeleton-grid: repeat(2, minmax(0, 1fr));
-  --nido-skeleton-gap: 12px;
+  --nido-skeleton-gap: 16px;
 
   @media (min-width: 640px) {
     --nido-skeleton-grid: repeat(3, minmax(0, 1fr));
