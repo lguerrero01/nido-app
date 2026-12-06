@@ -21,6 +21,7 @@ import { arrowDownOutline, arrowUpOutline, trashOutline } from 'ionicons/icons';
 import { AdminService } from '../../core/admin.service';
 import type { AdminBanner, BannerInput, ProductCategory } from '../../core/models';
 import { PRODUCT_CATEGORIES } from '../../core/models';
+import { textError, urlError } from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -98,6 +99,14 @@ function bannerRow(banner: AdminBanner): BannerRow {
                     labelPlacement="stacked"
                     [(ngModel)]="banner.draftLink"
                     [disabled]="busy()"
+                    #linkModel="ngModel"
+                    type="url"
+                    inputmode="url"
+                    autocomplete="url"
+                    maxlength="2048"
+                    [errorText]="urlError(banner.draftLink) ?? ''"
+                    [class.ion-invalid]="!!urlError(banner.draftLink)"
+                    [class.ion-touched]="linkModel.touched"
                   />
                   <ion-select
                     label="Categoría del botón"
@@ -116,19 +125,30 @@ function bannerRow(banner: AdminBanner): BannerRow {
                       labelPlacement="stacked"
                       [(ngModel)]="banner.draftButtonText"
                       [disabled]="busy()"
+                      #buttonModel="ngModel"
+                      maxlength="120"
+                      [errorText]="textError(banner.draftButtonText, 120) ?? ''"
+                      [class.ion-invalid]="!!textError(banner.draftButtonText, 120)"
+                      [class.ion-touched]="buttonModel.touched"
                     />
                   }
                   <div class="banner-controls">
                     <ion-button
                       fill="outline"
-                      [disabled]="busy() || (banner.draftLink.trim() || null) === banner.link"
+                      [disabled]="
+                        busy() || urlError(banner.draftLink) || (banner.draftLink.trim() || null) === banner.link
+                      "
                       (click)="update(banner, { link: banner.draftLink.trim() || null })"
                     >
                       Guardar enlace
                     </ion-button>
                     <ion-button
                       fill="outline"
-                      [disabled]="busy() || !categoryChanged(banner)"
+                      [disabled]="
+                        busy() ||
+                        !categoryChanged(banner) ||
+                        (banner.draftCategory && textError(banner.draftButtonText, 120))
+                      "
                       (click)="saveCategory(banner)"
                     >
                       Guardar botón
@@ -203,6 +223,9 @@ function bannerRow(banner: AdminBanner): BannerRow {
   `,
 })
 export class AdminBannersPage implements ViewWillEnter {
+  protected readonly textError = textError;
+  protected readonly urlError = urlError;
+
   private readonly admin = inject(AdminService);
   private readonly alert = inject(AlertController);
 
@@ -258,6 +281,7 @@ export class AdminBannersPage implements ViewWillEnter {
   }
 
   async update(banner: BannerRow, patch: Partial<BannerInput>): Promise<void> {
+    if ((patch.link && urlError(patch.link)) || textError(patch.button_text, 120)) return;
     await this.run('No se pudo guardar el cambio.', async () => {
       await this.admin.updateBanner(banner.id, patch);
       this.patchBanner(banner.id, patch);

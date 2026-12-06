@@ -20,6 +20,7 @@ import { AdminService } from '../../core/admin.service';
 import { CatalogService } from '../../core/catalog.service';
 import type { ArticleInput } from '../../core/models';
 import { librarySectionOptions, slugify } from '../../core/models';
+import { textError, numberError, slugError, MAX_INTEGER } from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -68,6 +69,12 @@ import { ImageListComponent } from './image-list.component';
                 [ngModel]="form.title"
                 (ngModelChange)="setTitle($event)"
                 required
+                #titleModel="ngModel"
+                maxlength="120"
+                required
+                [errorText]="textError(form.title, 120, 1) ?? ''"
+                [class.ion-invalid]="!!textError(form.title, 120, 1)"
+                [class.ion-touched]="titleModel.touched"
               />
             </ion-item>
             <ion-item>
@@ -77,6 +84,12 @@ import { ImageListComponent } from './image-list.component';
                 [ngModel]="form.slug"
                 (ngModelChange)="setSlug($event)"
                 required
+                #slugModel="ngModel"
+                maxlength="120"
+                required
+                [errorText]="slugError(form.slug) ?? ''"
+                [class.ion-invalid]="!!slugError(form.slug)"
+                [class.ion-touched]="slugModel.touched"
               />
             </ion-item>
             <ion-item>
@@ -86,10 +99,28 @@ import { ImageListComponent } from './image-list.component';
                 [autoGrow]="true"
                 rows="10"
                 [(ngModel)]="form.body"
+                #bodyModel="ngModel"
+                maxlength="50000"
+                [errorText]="textError(form.body, 50000) ?? ''"
+                [class.ion-invalid]="!!textError(form.body, 50000)"
+                [class.ion-touched]="bodyModel.touched"
               />
             </ion-item>
             <ion-item>
-              <ion-input label="Orden" labelPlacement="stacked" type="number" step="1" [(ngModel)]="form.sort_order" />
+              <ion-input
+                label="Orden"
+                labelPlacement="stacked"
+                type="number"
+                step="1"
+                [(ngModel)]="form.sort_order"
+                #sortModel="ngModel"
+                inputmode="numeric"
+                min="0"
+                [max]="maxInteger"
+                [errorText]="numberError(form.sort_order ?? 0, 0, maxInteger, 0) ?? ''"
+                [class.ion-invalid]="!!numberError(form.sort_order ?? 0, 0, maxInteger, 0)"
+                [class.ion-touched]="sortModel.touched"
+              />
             </ion-item>
             <ion-item><ion-toggle [(ngModel)]="form.published">Publicado</ion-toggle></ion-item>
           </ion-list>
@@ -126,6 +157,11 @@ import { ImageListComponent } from './image-list.component';
   `,
 })
 export class AdminArticleFormPage implements OnInit {
+  protected readonly textError = textError;
+  protected readonly slugError = slugError;
+  protected readonly numberError = numberError;
+  protected readonly maxInteger = MAX_INTEGER;
+
   private readonly admin = inject(AdminService);
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
@@ -194,15 +230,12 @@ export class AdminArticleFormPage implements OnInit {
   }
 
   valid(): boolean {
-    const { title, slug, section_id, sort_order } = this.form;
-    const order = sort_order ?? 0;
     return (
-      !!title.trim() &&
-      !!slug.trim() &&
-      this.options().some((section) => section.id === section_id) &&
-      Number.isInteger(order) &&
-      order >= -2147483648 &&
-      order <= 2147483647
+      !!this.form.section_id &&
+      !textError(this.form.title, 120, 1) &&
+      !slugError(this.form.slug) &&
+      !textError(this.form.body, 50000) &&
+      !numberError(this.form.sort_order ?? 0, 0, MAX_INTEGER, 0)
     );
   }
 
@@ -215,6 +248,7 @@ export class AdminArticleFormPage implements OnInit {
         ...this.form,
         title: this.form.title.trim(),
         slug: this.form.slug.trim(),
+        body: this.form.body.trim(),
         cover_image: this.cover[0] ?? null,
         sort_order: this.form.sort_order ?? 0,
       });

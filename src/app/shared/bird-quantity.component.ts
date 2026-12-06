@@ -1,4 +1,6 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
+
+import { numberError } from '../core/validation';
 
 @Component({
   selector: 'app-bird-quantity',
@@ -24,6 +26,7 @@ import { Component, input, output } from '@angular/core';
           [value]="quantity()"
           [disabled]="disabled()"
           [attr.aria-label]="'Cantidad de aves de ' + name()"
+          [attr.aria-invalid]="error() ? true : null"
           (change)="field.value = setQuantity(field.valueAsNumber)"
         />
         <button
@@ -35,6 +38,9 @@ import { Component, input, output } from '@angular/core';
           +
         </button>
       </div>
+      @if (error(); as message) {
+        <p role="alert" class="nido-field-error">{{ message }}</p>
+      }
     } @else {
       <strong>Agotado</strong>
     }
@@ -76,10 +82,13 @@ export class BirdQuantityComponent {
   readonly quantity = input.required<number>();
   readonly disabled = input(false);
   readonly quantityChange = output<number>();
+  protected readonly error = signal<string | null>(null);
 
   protected setQuantity(value: number): string {
-    const quantity = Math.min(this.stock(), Math.max(1, Number.isFinite(value) ? Math.trunc(value) : 1));
-    this.quantityChange.emit(quantity);
-    return String(quantity);
+    const error = numberError(value, 1, this.stock(), 0);
+    this.error.set(error);
+    if (error) return String(this.quantity());
+    this.quantityChange.emit(value);
+    return String(value);
   }
 }

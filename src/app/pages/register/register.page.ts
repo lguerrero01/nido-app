@@ -14,7 +14,16 @@ import {
 
 import type { RegisterData } from '../../core/auth.service';
 import { AuthService, authErrorMessage } from '../../core/auth.service';
-import { normalizeVenezuelanPhone, PHONE_ERROR } from '../../core/phone';
+import { normalizeVenezuelanPhone } from '../../core/phone';
+import {
+  textError,
+  emailError,
+  normalizeEmail,
+  documentError,
+  normalizeDocument,
+  passwordError,
+  phoneError,
+} from '../../core/validation';
 import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -65,6 +74,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 name="username"
                 [(ngModel)]="data.username"
                 required
+                #usernameModel="ngModel"
+                maxlength="120"
+                autocomplete="username"
+                [errorText]="textError(data.username, 120, 1) ?? ''"
+                [class.ion-invalid]="!!textError(data.username, 120, 1)"
+                [class.ion-touched]="usernameModel.touched"
               />
             </div>
           } @else {
@@ -77,6 +92,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 name="company"
                 [(ngModel)]="data.company_name"
                 required
+                #company_nameModel="ngModel"
+                maxlength="120"
+                autocomplete="organization"
+                [errorText]="textError(data.company_name, 120, 1) ?? ''"
+                [class.ion-invalid]="!!textError(data.company_name, 120, 1)"
+                [class.ion-touched]="company_nameModel.touched"
               />
             </div>
             <div class="form-group">
@@ -88,6 +109,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 name="rif"
                 [(ngModel)]="data.rif"
                 required
+                #rifModel="ngModel"
+                maxlength="20"
+                autocapitalize="characters"
+                [errorText]="documentError(data.rif ?? '') ?? ''"
+                [class.ion-invalid]="!!documentError(data.rif ?? '')"
+                [class.ion-touched]="rifModel.touched"
               />
             </div>
           }
@@ -102,6 +129,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               name="email"
               [(ngModel)]="data.email"
               required
+              #emailModel="ngModel"
+              maxlength="254"
+              inputmode="email"
+              [errorText]="emailError(data.email) ?? ''"
+              [class.ion-invalid]="!!emailError(data.email)"
+              [class.ion-touched]="emailModel.touched"
             />
           </div>
           <div class="form-group">
@@ -112,18 +145,16 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               labelPlacement="stacked"
               type="tel"
               autocomplete="tel"
-              (ionBlur)="phoneTouched.set(true)"
-              [attr.aria-invalid]="phoneInvalid() ? true : null"
-              aria-describedby="register-phone-error"
               name="phone"
               [(ngModel)]="data.phone"
               required
+              #phoneModel="ngModel"
+              maxlength="24"
+              inputmode="tel"
+              [errorText]="phoneError(data.phone) ?? ''"
+              [class.ion-invalid]="!!phoneError(data.phone)"
+              [class.ion-touched]="phoneModel.touched"
             />
-            @if (phoneInvalid()) {
-              <ion-text color="danger"
-                ><p id="register-phone-error" role="alert">{{ phoneError }}</p></ion-text
-              >
-            }
           </div>
           <div class="form-group">
             <ion-input
@@ -134,6 +165,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               name="address"
               [(ngModel)]="data.address"
               required
+              #addressModel="ngModel"
+              maxlength="1000"
+              autocomplete="street-address"
+              [errorText]="textError(data.address, 1000, 1) ?? ''"
+              [class.ion-invalid]="!!textError(data.address, 1000, 1)"
+              [class.ion-touched]="addressModel.touched"
             />
           </div>
           <div class="form-group">
@@ -144,10 +181,15 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               labelPlacement="stacked"
               [type]="passwordVisible() ? 'text' : 'password'"
               autocomplete="new-password"
+              maxlength="1024"
               name="password"
               [(ngModel)]="data.password"
               minlength="8"
               required
+              #passwordModel="ngModel"
+              [errorText]="passwordError(data.password) ?? ''"
+              [class.ion-invalid]="!!passwordError(data.password)"
+              [class.ion-touched]="passwordModel.touched"
             >
               <app-password-toggle slot="end" [(visible)]="passwordVisible" />
             </ion-input>
@@ -158,7 +200,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               ><p>{{ error() }}</p></ion-text
             >
           }
-          <ion-button expand="block" type="submit" [disabled]="loading() || phoneInvalid()">Crear cuenta</ion-button>
+          <ion-button expand="block" type="submit" [disabled]="loading() || !valid()">Crear cuenta</ion-button>
           <ion-button expand="block" fill="clear" routerLink="/login">Ya tengo cuenta</ion-button>
         </form>
       }
@@ -174,6 +216,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
   `,
 })
 export class RegisterPage {
+  readonly textError = textError;
+  readonly emailError = emailError;
+  readonly documentError = documentError;
+  readonly passwordError = passwordError;
+  readonly phoneError = phoneError;
+
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -184,24 +232,40 @@ export class RegisterPage {
   /** Correo al que se mandó la confirmación. */
   readonly sentTo = signal('');
 
-  readonly phoneTouched = signal(false);
-  readonly phoneError = PHONE_ERROR;
-
-  phoneInvalid(): boolean {
-    return this.phoneTouched() && !normalizeVenezuelanPhone(this.data.phone);
+  valid(): boolean {
+    const { role, username, company_name, rif, email, phone, address, password } = this.data;
+    return (
+      !(role === 'regular'
+        ? textError(username, 120, 1)
+        : textError(company_name, 120, 1) || documentError(rif ?? '')) &&
+      !emailError(email) &&
+      !phoneError(phone) &&
+      !textError(address, 1000, 1) &&
+      !passwordError(password)
+    );
   }
 
   async submit(): Promise<void> {
-    this.phoneTouched.set(true);
     const phone = normalizeVenezuelanPhone(this.data.phone);
-    if (!phone || this.loading()) return;
+    if (!phone || !this.valid() || this.loading()) return;
     this.loading.set(true);
     this.error.set('');
     try {
       // Tras registrarse, el siguiente paso es pagar la membresía (también desde el enlace del mail).
-      const loggedIn = await this.auth.register({ ...this.data, phone }, 'membresia');
+      const loggedIn = await this.auth.register(
+        {
+          ...this.data,
+          phone,
+          email: normalizeEmail(this.data.email),
+          address: this.data.address.trim(),
+          username: this.data.role === 'regular' ? this.data.username?.trim() : undefined,
+          company_name: this.data.role === 'socio' ? this.data.company_name?.trim() : undefined,
+          rif: this.data.role === 'socio' ? normalizeDocument(this.data.rif ?? '') : undefined,
+        },
+        'membresia',
+      );
       if (loggedIn) this.router.navigateByUrl('/membresia');
-      else this.sentTo.set(this.data.email);
+      else this.sentTo.set(normalizeEmail(this.data.email));
     } catch (e) {
       this.error.set(authErrorMessage(e, 'No se pudo crear la cuenta.'));
     } finally {

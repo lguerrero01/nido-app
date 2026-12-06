@@ -17,6 +17,7 @@ import {
 
 import { AdminService } from '../../core/admin.service';
 import { BIRD_VACCINES, type BirdInput } from '../../core/models';
+import { textError, numberError, MAX_INTEGER, MAX_PRICE } from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -62,7 +63,18 @@ import { ImageListComponent } from './image-list.component';
           <app-skeleton variant="form" [count]="6" style="--nido-skeleton-height: 62px" />
         } @else if (ready()) {
           <ion-list animate.enter="nido-enter">
-            <ion-item><ion-input label="Raza *" labelPlacement="stacked" [(ngModel)]="form.breed" required /></ion-item>
+            <ion-item
+              ><ion-input
+                label="Raza *"
+                labelPlacement="stacked"
+                [(ngModel)]="form.breed"
+                required
+                #breedModel="ngModel"
+                maxlength="120"
+                [errorText]="textError(form.breed, 120, 1) ?? ''"
+                [class.ion-invalid]="!!textError(form.breed, 120, 1)"
+                [class.ion-touched]="breedModel.touched"
+            /></ion-item>
             <ion-item>
               <ion-input
                 label="Edad en semanas *"
@@ -73,6 +85,11 @@ import { ImageListComponent } from './image-list.component';
                 step="1"
                 [(ngModel)]="form.age_weeks"
                 required
+                #ageModel="ngModel"
+                [max]="maxInteger"
+                [errorText]="numberError(form.age_weeks, 0, maxInteger, 0) ?? ''"
+                [class.ion-invalid]="!!numberError(form.age_weeks, 0, maxInteger, 0)"
+                [class.ion-touched]="ageModel.touched"
               />
             </ion-item>
             <ion-item>
@@ -85,6 +102,11 @@ import { ImageListComponent } from './image-list.component';
                 step="1"
                 [(ngModel)]="form.stock"
                 required
+                #stockModel="ngModel"
+                [max]="maxInteger"
+                [errorText]="numberError(form.stock, 0, maxInteger, 0) ?? ''"
+                [class.ion-invalid]="!!numberError(form.stock, 0, maxInteger, 0)"
+                [class.ion-touched]="stockModel.touched"
               />
             </ion-item>
             <fieldset class="nido-vaccine-checklist">
@@ -104,8 +126,15 @@ import { ImageListComponent } from './image-list.component';
                   labelPlacement="stacked"
                   [(ngModel)]="otherVaccine"
                   (keydown.enter)="addVaccine()"
+                  #vaccineModel="ngModel"
+                  maxlength="120"
+                  [errorText]="textError(otherVaccine, 120, 1) ?? ''"
+                  [class.ion-invalid]="!!textError(otherVaccine, 120, 1)"
+                  [class.ion-touched]="vaccineModel.touched"
                 />
-                <ion-button slot="end" [disabled]="!otherVaccine.trim()" (click)="addVaccine()">Agregar</ion-button>
+                <ion-button slot="end" [disabled]="textError(otherVaccine, 120, 1)" (click)="addVaccine()"
+                  >Agregar</ion-button
+                >
               </ion-item>
               @for (vaccine of otherVaccines(); track vaccine) {
                 <button
@@ -124,10 +153,15 @@ import { ImageListComponent } from './image-list.component';
                 labelPlacement="stacked"
                 type="number"
                 inputmode="decimal"
-                min="0"
+                min="0.01"
                 step="0.01"
                 [(ngModel)]="form.price_usd"
                 required
+                #priceModel="ngModel"
+                [max]="maxPrice"
+                [errorText]="numberError(form.price_usd, 0.01, maxPrice, 2) ?? ''"
+                [class.ion-invalid]="!!numberError(form.price_usd, 0.01, maxPrice, 2)"
+                [class.ion-touched]="priceModel.touched"
               />
             </ion-item>
             <ion-item>
@@ -137,6 +171,11 @@ import { ImageListComponent } from './image-list.component';
                 [autoGrow]="true"
                 rows="3"
                 [(ngModel)]="form.description"
+                #descriptionModel="ngModel"
+                maxlength="2000"
+                [errorText]="textError(form.description, 2000) ?? ''"
+                [class.ion-invalid]="!!textError(form.description, 2000)"
+                [class.ion-touched]="descriptionModel.touched"
               />
             </ion-item>
             <ion-item><ion-toggle [(ngModel)]="form.active">Visible en la tienda</ion-toggle></ion-item>
@@ -166,6 +205,11 @@ import { ImageListComponent } from './image-list.component';
   `,
 })
 export class AdminBirdFormPage implements OnInit {
+  protected readonly textError = textError;
+  protected readonly numberError = numberError;
+  protected readonly maxInteger = MAX_INTEGER;
+  protected readonly maxPrice = MAX_PRICE;
+
   private readonly admin = inject(AdminService);
   private readonly router = inject(Router);
 
@@ -203,6 +247,7 @@ export class AdminBirdFormPage implements OnInit {
 
   addVaccine(): void {
     const vaccine = this.otherVaccine.trim();
+    if (textError(vaccine, 120, 1)) return;
     if (vaccine) this.setVaccine(vaccine, true);
     this.otherVaccine = '';
   }
@@ -229,21 +274,13 @@ export class AdminBirdFormPage implements OnInit {
   }
 
   valid(): boolean {
-    const { breed, age_weeks, price_usd, stock } = this.form;
+    const { breed, age_weeks, price_usd, stock, description } = this.form;
     return (
-      !!breed.trim() &&
-      stock !== null &&
-      Number.isInteger(stock) &&
-      stock >= 0 &&
-      stock <= 2147483647 &&
-      age_weeks !== null &&
-      Number.isInteger(age_weeks) &&
-      age_weeks >= 0 &&
-      age_weeks <= 2147483647 &&
-      price_usd !== null &&
-      Number.isFinite(price_usd) &&
-      price_usd >= 0 &&
-      price_usd <= 9999999999.99
+      !textError(breed, 120, 1) &&
+      !textError(description, 2000) &&
+      !numberError(age_weeks, 0, MAX_INTEGER, 0) &&
+      !numberError(stock, 0, MAX_INTEGER, 0) &&
+      !numberError(price_usd, 0.01, MAX_PRICE, 2)
     );
   }
 

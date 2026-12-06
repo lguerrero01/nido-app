@@ -19,6 +19,7 @@ import {
 import type { ProductInput } from '../../core/admin.service';
 import { AdminService } from '../../core/admin.service';
 import { PRODUCT_CATEGORIES } from '../../core/models';
+import { textError, numberError, MAX_PRICE } from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -67,7 +68,17 @@ const EMPTY: ProductInput = {
         } @else if (ready()) {
           <ion-list animate.enter="nido-enter">
             <ion-item>
-              <ion-input label="Nombre *" labelPlacement="stacked" [(ngModel)]="form.name" required />
+              <ion-input
+                label="Nombre *"
+                labelPlacement="stacked"
+                [(ngModel)]="form.name"
+                required
+                #nameModel="ngModel"
+                maxlength="120"
+                [errorText]="textError(form.name, 120, 1) ?? ''"
+                [class.ion-invalid]="!!textError(form.name, 120, 1)"
+                [class.ion-touched]="nameModel.touched"
+              />
             </ion-item>
             <ion-item>
               <ion-select label="Categoría" labelPlacement="stacked" [(ngModel)]="form.category">
@@ -77,7 +88,16 @@ const EMPTY: ProductInput = {
               </ion-select>
             </ion-item>
             <ion-item>
-              <ion-input label="Marca" labelPlacement="stacked" [(ngModel)]="form.brand" />
+              <ion-input
+                label="Marca"
+                labelPlacement="stacked"
+                [(ngModel)]="form.brand"
+                #brandModel="ngModel"
+                maxlength="120"
+                [errorText]="textError(form.brand, 120) ?? ''"
+                [class.ion-invalid]="!!textError(form.brand, 120)"
+                [class.ion-touched]="brandModel.touched"
+              />
             </ion-item>
             <ion-item>
               <ion-input
@@ -85,8 +105,15 @@ const EMPTY: ProductInput = {
                 labelPlacement="stacked"
                 type="number"
                 inputmode="decimal"
-                min="0"
+                min="0.01"
                 [(ngModel)]="form.price_usd"
+                #priceModel="ngModel"
+                [max]="maxPrice"
+                step="0.01"
+                required
+                [errorText]="numberError(form.price_usd, 0.01, maxPrice, 2) ?? ''"
+                [class.ion-invalid]="!!numberError(form.price_usd, 0.01, maxPrice, 2)"
+                [class.ion-touched]="priceModel.touched"
               />
             </ion-item>
             <ion-item>
@@ -97,6 +124,12 @@ const EMPTY: ProductInput = {
                 inputmode="decimal"
                 step="0.01"
                 [(ngModel)]="form.compare_at_usd"
+                #previousModel="ngModel"
+                min="0.01"
+                [max]="maxPrice"
+                [errorText]="previousPriceError() ?? ''"
+                [class.ion-invalid]="!!previousPriceError()"
+                [class.ion-touched]="previousModel.touched"
               />
             </ion-item>
             <ion-item>
@@ -106,6 +139,11 @@ const EMPTY: ProductInput = {
                 [autoGrow]="true"
                 rows="3"
                 [(ngModel)]="form.description"
+                #descriptionModel="ngModel"
+                maxlength="2000"
+                [errorText]="textError(form.description, 2000) ?? ''"
+                [class.ion-invalid]="!!textError(form.description, 2000)"
+                [class.ion-touched]="descriptionModel.touched"
               />
             </ion-item>
             <ion-item><ion-toggle [(ngModel)]="form.is_offer">Oferta</ion-toggle></ion-item>
@@ -124,7 +162,7 @@ const EMPTY: ProductInput = {
           <ion-button
             expand="block"
             class="ion-margin-top"
-            [disabled]="!form.name.trim() || !(form.price_usd >= 0) || saving() || uploading()"
+            [disabled]="!valid() || saving() || uploading()"
             (click)="save()"
             >{{ saving() ? 'Guardando…' : 'Guardar' }}</ion-button
           >
@@ -139,6 +177,9 @@ const EMPTY: ProductInput = {
   `,
 })
 export class AdminProductFormPage implements OnInit {
+  protected readonly textError = textError;
+  protected readonly numberError = numberError;
+
   private readonly admin = inject(AdminService);
   private readonly router = inject(Router);
 
@@ -173,15 +214,34 @@ export class AdminProductFormPage implements OnInit {
     }
   }
 
+  readonly maxPrice = MAX_PRICE;
+
+  previousPriceError(): string | null {
+    const previous = this.form.compare_at_usd;
+    if (previous == null) return null;
+    return (
+      numberError(previous, 0.01, MAX_PRICE, 2) ??
+      (Number(previous) <= Number(this.form.price_usd) ? 'El precio anterior debe ser mayor que el actual.' : null)
+    );
+  }
+
+  valid(): boolean {
+    const { name, brand, description, price_usd } = this.form;
+    return (
+      !textError(name, 120, 1) &&
+      !textError(brand, 120) &&
+      !textError(description, 2000) &&
+      !numberError(price_usd, 0.01, MAX_PRICE, 2) &&
+      !this.previousPriceError()
+    );
+  }
+
   async save(): Promise<void> {
+    if (!this.valid() || this.saving() || this.uploading()) return;
     this.error.set('');
     const f = this.form;
     const price = Number(f.price_usd);
     const previous = f.compare_at_usd == null ? null : Number(f.compare_at_usd);
-    if (previous !== null && (!Number.isFinite(previous) || previous <= price)) {
-      this.error.set('El precio anterior debe ser mayor que el precio actual.');
-      return;
-    }
     this.saving.set(true);
     try {
       await this.admin.saveProduct(this.isNew() ? null : this.id(), {

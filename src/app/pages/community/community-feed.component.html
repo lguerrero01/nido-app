@@ -10,12 +10,14 @@
           [ngModel]="draft()"
           (ngModelChange)="draft.set($event)"
           [disabled]="busy()"
+          #checkedField="ngModel"
+          [attr.aria-invalid]="checkedField.touched && draftError() ? true : null"
         ></textarea>
+        @if (checkedField.touched && draftError(); as message) {
+          <span role="alert" class="nido-field-error">{{ message }}</span>
+        }
       </label>
-      <ion-button
-        type="submit"
-        [disabled]="busy() || initial.isLoading() || draft().trim().length < (postId() ? 1 : 3)"
-      >
+      <ion-button type="submit" [disabled]="busy() || initial.isLoading() || draftError()">
         {{ postId() ? 'Comentar' : 'Publicar' }}
       </ion-button>
     </form>

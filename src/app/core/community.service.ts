@@ -3,6 +3,7 @@ import { AlertController } from '@ionic/angular';
 
 import { SupabaseService } from './supabase.service';
 import { ToastService } from './toast.service';
+import { textError } from './validation';
 
 export const CONTENT_LABELS = { review: 'Reseña', post: 'Publicación', comment: 'Comentario' } as const;
 export type ContentType = keyof typeof CONTENT_LABELS;
@@ -202,12 +203,21 @@ export class CommunityService {
       ],
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
-        { text: 'Enviar reporte', role: 'confirm' },
+        {
+          text: 'Enviar reporte',
+          role: 'confirm',
+          handler: (values: { reason?: string }) => {
+            const error = textError(values.reason, 300);
+            if (!error) return true;
+            dialog.message = error;
+            return false;
+          },
+        },
       ],
     });
     await dialog.present();
     const { role, data } = await dialog.onDidDismiss<{ values?: { reason?: string } }>();
-    if (role !== 'confirm') return;
+    if (role !== 'confirm' || textError(data?.values?.reason, 300)) return;
     const { error } = await this.db.from('content_reports').insert({
       target_type: type,
       target_id: id,

@@ -6,6 +6,7 @@ import type { ViewWillEnter } from '@ionic/angular';
 import { AnnouncementsService, type Announcement } from '../../core/announcements.service';
 import { CommunityService, feedPage } from '../../core/community.service';
 import { ToastService } from '../../core/toast.service';
+import { textError } from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -18,6 +19,14 @@ import { ImageListComponent } from './image-list.component';
   styleUrl: '../../shared/community.scss',
 })
 export class AdminAnnouncementsPage implements ViewWillEnter {
+  protected titleError(): string | null {
+    return textError(this.title(), 120, 3);
+  }
+
+  protected bodyError(): string | null {
+    return textError(this.body(), 4000);
+  }
+
   private readonly announcements = inject(AnnouncementsService);
   private readonly community = inject(CommunityService);
   private readonly toast = inject(ToastService);
@@ -59,7 +68,7 @@ export class AdminAnnouncementsPage implements ViewWillEnter {
 
   protected async save(): Promise<void> {
     const title = this.title().trim();
-    if (this.initial.isLoading() || title.length < 3) return;
+    if (this.initial.isLoading() || this.titleError() || this.bodyError()) return;
     await this.run('No se pudo guardar el comunicado.', async () => {
       await this.announcements.save(
         {

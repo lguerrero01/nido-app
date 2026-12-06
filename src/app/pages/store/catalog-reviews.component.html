@@ -65,6 +65,9 @@
           </label>
         }
       </fieldset>
+      @if (ratingError(); as message) {
+        <p role="alert" class="nido-field-error">{{ message }}</p>
+      }
       <label
         >Comentario (opcional)
         <textarea
@@ -74,10 +77,15 @@
           [ngModel]="comment()"
           (ngModelChange)="comment.set($event)"
           [disabled]="busy()"
+          #checkedField="ngModel"
+          [attr.aria-invalid]="checkedField.touched && commentError() ? true : null"
         ></textarea>
+        @if (checkedField.touched && commentError(); as message) {
+          <span role="alert" class="nido-field-error">{{ message }}</span>
+        }
       </label>
       <div class="nido-community-actions">
-        <ion-button type="submit" [disabled]="busy() || !rating()">Guardar reseña</ion-button>
+        <ion-button type="submit" [disabled]="busy() || ratingError() || commentError()">Guardar reseña</ion-button>
         @if (own) {
           <ion-button fill="clear" color="danger" [disabled]="busy()" (click)="remove(own.id)"
             >Borrar mi reseña</ion-button

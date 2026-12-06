@@ -13,7 +13,11 @@
           [ngModel]="title()"
           (ngModelChange)="title.set($event)"
           [disabled]="busy()"
+          #checkedField="ngModel"
+          [attr.aria-invalid]="checkedField.touched && titleError() ? true : null"
         />
+        @if (checkedField.touched && titleError(); as message) {
+        <span role="alert" class="nido-field-error">{{ message }}</span> }
       </label>
       <label
         >Texto
@@ -24,7 +28,11 @@
           [ngModel]="body()"
           (ngModelChange)="body.set($event)"
           [disabled]="busy()"
+          #bodyModel="ngModel"
+          [attr.aria-invalid]="bodyModel.touched && bodyError() ? true : null"
         ></textarea>
+        @if (bodyModel.touched && bodyError(); as message) {
+        <span role="alert" class="nido-field-error">{{ message }}</span> }
       </label>
       <app-image-list
         folder="announcements"
@@ -59,7 +67,7 @@
         >
       </div>
       <div class="nido-community-actions">
-        <ion-button type="submit" [disabled]="disabled() || initial.isLoading() || title().trim().length < 3">
+        <ion-button type="submit" [disabled]="disabled() || initial.isLoading() || titleError() || bodyError()">
           {{ draft() ? 'Guardar cambios' : 'Crear comunicado' }}
         </ion-button>
         @if (draft()) {

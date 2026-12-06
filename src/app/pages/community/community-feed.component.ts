@@ -7,6 +7,7 @@ import { AuthService } from '../../core/auth.service';
 import { communityError, CommunityService, feedPage, type Message } from '../../core/community.service';
 import { loginUrl } from '../../core/guards';
 import { ToastService } from '../../core/toast.service';
+import { textError } from '../../core/validation';
 import { RelativeDatePipe } from '../../shared/community-ui';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 
@@ -17,6 +18,10 @@ import { SkeletonComponent } from '../../shared/skeleton.component';
   styleUrl: '../../shared/community.scss',
 })
 export class CommunityFeedComponent {
+  protected draftError(): string | null {
+    return textError(this.draft(), this.postId() ? 1000 : 2000, this.postId() ? 1 : 3);
+  }
+
   private readonly community = inject(CommunityService);
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
@@ -58,7 +63,7 @@ export class CommunityFeedComponent {
 
   protected async publish(): Promise<void> {
     const body = this.draft().trim();
-    if (this.initial.isLoading() || body.length < (this.postId() ? 1 : 3) || !this.auth.isLoggedIn()) return;
+    if (this.initial.isLoading() || this.draftError() || !this.auth.isLoggedIn()) return;
     await this.run('No se pudo publicar. Intenta de nuevo.', async () => {
       await this.community.publish(body, this.postId());
       this.draft.set('');

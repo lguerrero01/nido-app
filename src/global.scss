@@ -369,3 +369,6 @@ app-store {
 }
 
 @include nido-motion.utilities;
+.nido-field-error {
+  color: var(--ion-color-danger);
+}

@@ -8,6 +8,7 @@ import { CartService } from '../../core/cart.service';
 import { CatalogService } from '../../core/catalog.service';
 import { OrdersService, type DeliveryCoordinates } from '../../core/orders.service';
 import { ToastService } from '../../core/toast.service';
+import { referenceError, normalizeReference, textError, numberError, MAX_INTEGER } from '../../core/validation';
 import { BirdQuantityComponent } from '../../shared/bird-quantity.component';
 import { PaymentSelectorComponent } from '../../shared/payment-selector.component';
 import { PriceComponent } from '../../shared/price.component';
@@ -46,6 +47,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               <div class="cart-details">
                 <h2>{{ i.name }}</h2>
                 <span>{{ i.qty }} × </span><app-price [usd]="i.price_usd" />
+                @if (quantityError(i.qty); as message) {
+                  <p role="alert" class="nido-field-error">{{ message }}</p>
+                }
                 @if (i.kind === 'bird' && stockReady()) {
                   <app-bird-quantity
                     [name]="i.name"
@@ -91,6 +95,14 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 helperText="Escribe al menos 10 caracteres."
                 required
                 [disabled]="busy()"
+                #addressModel="ngModel"
+                maxlength="1000"
+                minlength="10"
+                autocomplete="street-address"
+                required
+                [errorText]="textError(address(), 1000, 10) ?? ''"
+                [class.ion-invalid]="!!textError(address(), 1000, 10)"
+                [class.ion-touched]="addressModel.touched"
               />
             </div>
             @if (coordinates()) {
@@ -109,6 +121,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
             <h2 class="nido-section-title">Datos de pago</h2>
             <p>Registra la referencia de tu pago. Revisaremos el pedido antes de confirmar el pago.</p>
             <app-payment-selector #payment [usd]="cart.total()" [disabled]="busy()" [requireRate]="true" />
+            @let paymentError = referenceError(reference, payment.referenceKind());
             <div class="form-group">
               <ion-input
                 mode="md"
@@ -116,8 +129,18 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 [label]="payment.referenceLabel()"
                 labelPlacement="stacked"
                 name="reference"
-                [(ngModel)]="reference"
+                [value]="reference"
+                (ionInput)="updateReference($event, payment.referenceKind())"
+                (ionBlur)="referenceTouched = true"
                 [disabled]="busy()"
+                [maxlength]="payment.referenceKind() === 'binance' ? 66 : 20"
+                [inputmode]="payment.referenceKind() === 'binance' ? 'text' : 'numeric'"
+                [pattern]="payment.referenceKind() === 'binance' ? '' : '[0-9]{4,20}'"
+                autocomplete="off"
+                required
+                [errorText]="paymentError ?? ''"
+                [class.ion-invalid]="!!paymentError"
+                [class.ion-touched]="referenceTouched"
               />
             </div>
             <div class="form-group">
@@ -129,13 +152,25 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 name="notes"
                 [(ngModel)]="notes"
                 [disabled]="busy()"
+                #notesModel="ngModel"
+                maxlength="2000"
+                [errorText]="textError(notes, 2000) ?? ''"
+                [class.ion-invalid]="!!textError(notes, 2000)"
+                [class.ion-touched]="notesModel.touched"
               />
             </div>
             <ion-button
               type="submit"
               expand="block"
               [disabled]="
-                busy() || locating() || !payment.payableKind() || !reference.trim() || !validAddress() || !validStock()
+                busy() ||
+                locating() ||
+                !payment.payableKind() ||
+                paymentError ||
+                !validAddress() ||
+                !validStock() ||
+                textError(notes, 2000) ||
+                !validQuantities()
               "
             >
               {{ busy() ? 'Registrando pedido…' : 'Confirmar pedido' }}
@@ -187,6 +222,10 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
   `,
 })
 export class CartPage {
+  readonly textError = textError;
+
+  readonly referenceError = referenceError;
+
   readonly cart = inject(CartService);
   private readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
@@ -198,7 +237,7 @@ export class CartPage {
   readonly busy = signal(false);
   readonly addressDraft = signal<string | null>(null);
   readonly address = computed(() => this.addressDraft() ?? this.auth.profile()?.address ?? '');
-  readonly validAddress = computed(() => Array.from(this.address().trim()).length >= 10);
+  readonly validAddress = computed(() => !textError(this.address(), 1000, 10));
   readonly coordinates = signal<DeliveryCoordinates | null>(null);
   readonly locating = signal(false);
   readonly locationError = signal('');
@@ -209,6 +248,16 @@ export class CartPage {
     () => !this.birds().length || (this.stockReady() && this.birds().every((item) => item.qty <= (item.stock ?? 0))),
   );
   reference = '';
+
+  referenceTouched = false;
+
+  updateReference(event: Event, kind: Parameters<typeof referenceError>[1]): void {
+    const input = event.target as HTMLIonInputElement;
+    const value = String(input.value ?? '');
+    this.reference = normalizeReference(value, kind);
+    if (this.reference !== value) input.value = this.reference;
+  }
+
   notes = '';
 
   ionViewWillEnter(): void {
@@ -254,6 +303,14 @@ export class CartPage {
     );
   }
 
+  validQuantities(): boolean {
+    return this.cart.items().every((item) => !this.quantityError(item.qty));
+  }
+
+  quantityError(quantity: number): string | null {
+    return numberError(quantity, 1, MAX_INTEGER, 0);
+  }
+
   async confirm(payment: PaymentSelectorComponent): Promise<void> {
     const items = this.cart.items();
     const kind = payment.payableKind();
@@ -261,16 +318,25 @@ export class CartPage {
       this.busy() ||
       !items.length ||
       !kind ||
-      !this.reference.trim() ||
+      referenceError(this.reference, kind) ||
       this.locating() ||
       !this.validAddress() ||
-      !this.validStock()
+      !this.validStock() ||
+      textError(this.notes, 2000) ||
+      !this.validQuantities()
     )
       return;
 
     this.busy.set(true);
     try {
-      await this.orders.create(items, this.reference, kind, this.notes, this.address(), this.coordinates());
+      await this.orders.create(
+        items,
+        this.reference.trim(),
+        kind,
+        this.notes.trim(),
+        this.address().trim(),
+        this.coordinates(),
+      );
     } catch (error) {
       const code = (error as { code?: string })?.code;
       let message = 'No se pudo registrar el pedido. Intenta de nuevo.';
@@ -288,6 +354,7 @@ export class CartPage {
 
     this.cart.clear();
     this.reference = '';
+    this.referenceTouched = false;
     this.notes = '';
     this.addressDraft.set(null);
     this.coordinates.set(null);

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonCheckbox, IonContent, IonHeader, IonInput, IonText } from '@ionic/angular';
 
 import { AuthService, authErrorMessage } from '../../core/auth.service';
+import { emailError, normalizeEmail, passwordError } from '../../core/validation';
 import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -39,6 +40,12 @@ const REMEMBERED_EMAIL = 'nido.login.email';
             name="email"
             [(ngModel)]="email"
             required
+            #emailModel="ngModel"
+            maxlength="254"
+            inputmode="email"
+            [errorText]="emailError(email) ?? ''"
+            [class.ion-invalid]="!!emailError(email)"
+            [class.ion-touched]="emailModel.touched"
           />
         </div>
         <div class="form-group">
@@ -49,9 +56,15 @@ const REMEMBERED_EMAIL = 'nido.login.email';
             labelPlacement="stacked"
             [type]="passwordVisible() ? 'text' : 'password'"
             autocomplete="current-password"
+            maxlength="1024"
             name="password"
             [(ngModel)]="password"
             required
+            #passwordModel="ngModel"
+            minlength="8"
+            [errorText]="passwordError(password) ?? ''"
+            [class.ion-invalid]="!!passwordError(password)"
+            [class.ion-touched]="passwordModel.touched"
           >
             <app-password-toggle slot="end" [(visible)]="passwordVisible" />
           </ion-input>
@@ -64,13 +77,18 @@ const REMEMBERED_EMAIL = 'nido.login.email';
             ><p>{{ error() }}</p></ion-text
           >
         }
-        <ion-button expand="block" type="submit" [disabled]="loading()">Ingresar</ion-button>
+        <ion-button expand="block" type="submit" [disabled]="loading() || emailError(email) || passwordError(password)"
+          >Ingresar</ion-button
+        >
         <ion-button expand="block" fill="clear" routerLink="/registro">¿No tienes cuenta? Regístrate</ion-button>
       </form>
     </ion-content>
   `,
 })
 export class LoginPage {
+  readonly emailError = emailError;
+  readonly passwordError = passwordError;
+
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -90,12 +108,12 @@ export class LoginPage {
   }
 
   async submit(): Promise<void> {
-    if (this.loading()) return;
+    if (this.loading() || emailError(this.email) || passwordError(this.password)) return;
     this.loading.set(true);
     this.error.set('');
     try {
-      await this.auth.signIn(this.email, this.password);
-      if (this.rememberEmail) localStorage.setItem(REMEMBERED_EMAIL, this.email.trim());
+      await this.auth.signIn(normalizeEmail(this.email), this.password);
+      if (this.rememberEmail) localStorage.setItem(REMEMBERED_EMAIL, normalizeEmail(this.email));
       this.router.navigateByUrl(this.next() || '/tienda');
     } catch (e) {
       this.error.set(authErrorMessage(e, 'Correo o contraseña incorrectos.'));

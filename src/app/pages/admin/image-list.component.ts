@@ -104,11 +104,15 @@ export class ImageListComponent {
     const files = Array.from(input.files ?? []);
     input.value = '';
     if (!files.length || this.disabled() || this.uploading()) return;
+    const selected = this.multiple() ? files : files.slice(0, 1);
+    if (selected.some((file) => !file.type.startsWith('image/') || file.size === 0)) {
+      this.error.set('Selecciona archivos de imagen válidos.');
+      return;
+    }
     this.uploading.set(true);
     this.uploadingChange.emit(true);
     this.error.set('');
     try {
-      const selected = this.multiple() ? files : files.slice(0, 1);
       const results = await Promise.allSettled(selected.map((file) => this.admin.uploadImage(this.folder(), file)));
       const urls = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
       if (urls.length) this.images.update((current) => (this.multiple() ? [...current, ...urls] : urls));

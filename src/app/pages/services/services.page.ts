@@ -5,6 +5,7 @@ import { IonButton, IonContent, IonHeader, IonText, IonTextarea } from '@ionic/a
 import { CatalogService } from '../../core/catalog.service';
 import type { ServiceType } from '../../core/models';
 import { SERVICES } from '../../core/models';
+import { textError } from '../../core/validation';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 /** Solicitud de servicio (asesoría, visitas, despachos, veterinaria) guardada en service_requests. */
@@ -20,6 +21,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         @if (sent()) {
           <ion-text color="tertiary"><p>Recibimos tu solicitud. Te contactaremos pronto.</p></ion-text>
         } @else {
+          @let fieldError = messageError();
           <div class="form-group">
             <ion-textarea
               mode="md"
@@ -30,6 +32,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               rows="5"
               [(ngModel)]="message"
               placeholder="Ubicación, tipo y cantidad de aves, qué necesitas…"
+              #messageModel="ngModel"
+              maxlength="2000"
+              required
+              [errorText]="fieldError ?? ''"
+              [class.ion-invalid]="!!fieldError"
+              [class.ion-touched]="messageModel.touched"
             />
           </div>
           @if (error()) {
@@ -37,7 +45,11 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               ><p>{{ error() }}</p></ion-text
             >
           }
-          <ion-button expand="block" class="ion-margin-top" [disabled]="!message.trim() || sending()" (click)="send()"
+          <ion-button
+            expand="block"
+            class="ion-margin-top"
+            [disabled]="fieldError || sending()"
+            (click)="send()"
             >Enviar solicitud</ion-button
           >
         }
@@ -55,7 +67,12 @@ export class ServicesPage {
   readonly error = signal('');
   message = '';
 
+  protected messageError(): string | null {
+    return textError(this.message, 2000, 1);
+  }
+
   async send(): Promise<void> {
+    if (this.sending() || this.messageError()) return;
     this.sending.set(true);
     this.error.set('');
     try {

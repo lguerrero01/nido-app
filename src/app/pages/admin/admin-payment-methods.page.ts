@@ -21,8 +21,16 @@ import {
   PaymentMethodsService,
 } from '../../core/payment-methods.service';
 import type { PaymentKind, PaymentMethod, PaymentMethodInput } from '../../core/payment-methods.service';
-import { normalizeVenezuelanPhone, PHONE_ERROR } from '../../core/phone';
+import { normalizeVenezuelanPhone } from '../../core/phone';
 import { ToastService } from '../../core/toast.service';
+import {
+  textError,
+  numberError,
+  paymentFieldError,
+  normalizeDocument,
+  normalizeEmail,
+  MAX_INTEGER,
+} from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
@@ -72,6 +80,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               [(ngModel)]="form.label"
               [disabled]="saving()"
               required
+              #labelModel="ngModel"
+              maxlength="120"
+              required
+              [errorText]="textError(form.label, 120, 1) ?? ''"
+              [class.ion-invalid]="!!textError(form.label, 120, 1)"
+              [class.ion-touched]="labelModel.touched"
             />
           </ion-item>
           @if (form.kind === 'binance') {
@@ -88,16 +102,30 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 [label]="fields[field]"
                 labelPlacement="stacked"
                 [name]="field"
-                [type]="field === 'phone' ? 'tel' : 'text'"
-                [attr.aria-invalid]="field === 'phone' && phoneInvalid() ? true : null"
-                [attr.aria-describedby]="field === 'phone' ? 'payment-phone-error' : null"
+                [type]="field === 'phone' ? 'tel' : field === 'email' ? 'email' : 'text'"
                 [(ngModel)]="form.details[field]"
                 [disabled]="saving()"
+                #detailModel="ngModel"
+                [maxlength]="
+                  field === 'account'
+                    ? 20
+                    : field === 'phone'
+                      ? 24
+                      : field === 'email' || field === 'address'
+                        ? 254
+                        : 120
+                "
+                [inputmode]="
+                  field === 'account' ? 'numeric' : field === 'phone' ? 'tel' : field === 'email' ? 'email' : 'text'
+                "
+                [autocomplete]="field === 'phone' ? 'tel' : field === 'email' ? 'email' : 'off'"
+                [pattern]="field === 'account' ? '[0-9]{20}' : ''"
+                [required]="fieldRequired(field)"
+                [errorText]="detailError(field) ?? ''"
+                [class.ion-invalid]="!!detailError(field)"
+                [class.ion-touched]="detailModel.touched"
               />
             </ion-item>
-            @if (field === 'phone' && phoneInvalid()) {
-              <p id="payment-phone-error" class="danger" role="alert">{{ phoneError }}</p>
-            }
           }
           <ion-item>
             <ion-textarea
@@ -106,6 +134,11 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               name="instructions"
               [(ngModel)]="form.instructions"
               [disabled]="saving()"
+              #instructionsModel="ngModel"
+              maxlength="2000"
+              [errorText]="textError(form.instructions, 2000) ?? ''"
+              [class.ion-invalid]="!!textError(form.instructions, 2000)"
+              [class.ion-touched]="instructionsModel.touched"
             />
           </ion-item>
           <ion-item>
@@ -117,6 +150,14 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               step="1"
               [(ngModel)]="form.sort"
               [disabled]="saving()"
+              #sortModel="ngModel"
+              inputmode="numeric"
+              min="0"
+              [max]="maxInteger"
+              required
+              [errorText]="numberError(form.sort, 0, maxInteger, 0) ?? ''"
+              [class.ion-invalid]="!!numberError(form.sort, 0, maxInteger, 0)"
+              [class.ion-touched]="sortModel.touched"
             />
           </ion-item>
           <ion-item>
@@ -166,6 +207,10 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
   `,
 })
 export class AdminPaymentMethodsPage {
+  readonly maxInteger = MAX_INTEGER;
+  readonly textError = textError;
+  readonly numberError = numberError;
+
   private readonly service = inject(PaymentMethodsService);
   private readonly toast = inject(ToastService);
 
@@ -196,18 +241,20 @@ export class AdminPaymentMethodsPage {
     this.form.kind = kind;
   }
 
-  protected readonly phoneError = PHONE_ERROR;
+  protected fieldRequired(field: keyof typeof PAYMENT_FIELDS): boolean {
+    if (!this.form.active || this.form.kind === 'binance') return false;
+    return field === 'bank' || field === 'document' || field === 'phone' || field === 'account';
+  }
 
-  protected phoneInvalid(): boolean {
-    const { kind, details, active } = this.form;
-    const phone = details.phone?.trim() ?? '';
-    return kind === 'pago_movil' && (active || !!phone) && !normalizeVenezuelanPhone(phone);
+  protected detailError(field: keyof typeof PAYMENT_FIELDS): string | null {
+    return paymentFieldError(field, this.form.details[field], this.fieldRequired(field));
   }
 
   protected valid(): boolean {
     const { kind, label, details, sort, active } = this.form;
-    if (!label?.trim() || !Number.isInteger(sort) || sort < -2147483648 || sort > 2147483647) return false;
-    if (this.phoneInvalid()) return false;
+    if (textError(label, 120, 1) || textError(this.form.instructions, 2000) || numberError(sort, 0, MAX_INTEGER, 0))
+      return false;
+    if (this.fieldsByKind[kind].some((field) => this.detailError(field))) return false;
     if (!active) return true;
     if (kind === 'binance') {
       const address = details.address?.trim();
@@ -228,7 +275,14 @@ export class AdminPaymentMethodsPage {
       const details: PaymentMethodInput['details'] = {};
       for (const field of this.fieldsByKind[this.form.kind]) {
         const raw = this.form.details[field]?.trim() ?? '';
-        const value = field === 'phone' ? normalizeVenezuelanPhone(raw) : raw;
+        const value =
+          field === 'phone'
+            ? normalizeVenezuelanPhone(raw)
+            : field === 'document'
+              ? normalizeDocument(raw)
+              : field === 'email'
+                ? normalizeEmail(raw)
+                : raw;
         if (value) details[field] = value;
       }
       await this.service.save(

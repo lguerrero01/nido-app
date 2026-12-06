@@ -16,12 +16,15 @@ import {
 } from '@ionic/angular';
 
 import { CurrencyService } from '../../core/currency.service';
+import { numberError } from '../../core/validation';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 type Mode = 'conversion' | 'galpon' | 'rentabilidad';
 interface Field {
   label: string;
   value: WritableSignal<number>;
+  max?: number;
+  decimals?: number;
 }
 
 /** Densidades orientativas (aves/m²). Ajustar según clima y manejo. */
@@ -52,6 +55,17 @@ const DENSITIES = {
   ],
   templateUrl: 'tools.page.html',
   styles: `
+    .tool-title {
+      --nido-enter-delay: 0ms;
+      margin: 0 0 12px;
+      color: var(--nido-wine);
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
     .big {
       font-size: 2rem;
       font-weight: 700;
@@ -60,8 +74,36 @@ const DENSITIES = {
   `,
 })
 export class ToolsPage {
+  readonly maxValue = 1_000_000_000;
+
+  fieldError(field: Field): string | null {
+    return numberError(field.value(), 0, field.max ?? this.maxValue, field.decimals);
+  }
+
+  validFields(fields: Field[]): boolean {
+    return fields.every((field) => !this.fieldError(field));
+  }
+
+  setValue(field: Field, value: number | string | null): void {
+    field.value.set(value === null || value === '' ? NaN : Number(value));
+  }
+
+  fieldValue(field: Field): number | null {
+    const value = field.value();
+    return Number.isFinite(value) ? value : null;
+  }
+
   readonly exchange = inject(CurrencyService);
+  readonly modes: readonly { value: Mode; title: string }[] = [
+    { value: 'conversion', title: 'Conversión alimenticia' },
+    { value: 'galpon', title: 'Capacidad de galpón' },
+    { value: 'rentabilidad', title: 'Rentabilidad' },
+  ];
   readonly mode = signal<Mode>('conversion');
+  readonly activeTitle = computed(() => {
+    const mode = this.mode();
+    return this.modes.find((option) => option.value === mode)?.title ?? '';
+  });
   readonly densities = Object.entries(DENSITIES).map(([key, d]) => ({ key, ...d }));
 
   // Conversión alimenticia (FCR)
@@ -70,7 +112,7 @@ export class ToolsPage {
   readonly fcrAvgWeightKg = signal(0);
   readonly fcrFields: Field[] = [
     { label: 'Alimento consumido (kg)', value: this.fcrFeedKg },
-    { label: 'Aves vivas', value: this.fcrBirds },
+    { label: 'Aves vivas', value: this.fcrBirds, decimals: 0 },
     { label: 'Peso promedio por ave (kg)', value: this.fcrAvgWeightKg },
   ];
   readonly fcr = computed(() => {
@@ -99,14 +141,14 @@ export class ToolsPage {
   readonly rWeightKg = signal(0);
   readonly rSalePriceKg = signal(0);
   readonly rFields: Field[] = [
-    { label: 'Aves iniciales', value: this.rBirds },
-    { label: 'Costo por pollito (USD)', value: this.rChickCost },
+    { label: 'Aves iniciales', value: this.rBirds, decimals: 0 },
+    { label: 'Costo por pollito (USD)', value: this.rChickCost, decimals: 2 },
     { label: 'Alimento total (kg)', value: this.rFeedKg },
-    { label: 'Precio del alimento (USD/kg)', value: this.rFeedPrice },
-    { label: 'Otros costos (USD)', value: this.rOtherCosts },
-    { label: 'Mortalidad (%)', value: this.rMortality },
+    { label: 'Precio del alimento (USD/kg)', value: this.rFeedPrice, decimals: 2 },
+    { label: 'Otros costos (USD)', value: this.rOtherCosts, decimals: 2 },
+    { label: 'Mortalidad (%)', value: this.rMortality, max: 100, decimals: 2 },
     { label: 'Peso de venta por ave (kg)', value: this.rWeightKg },
-    { label: 'Precio de venta (USD/kg)', value: this.rSalePriceKg },
+    { label: 'Precio de venta (USD/kg)', value: this.rSalePriceKg, decimals: 2 },
   ];
   readonly rCost = computed(
     () => this.rBirds() * this.rChickCost() + this.rFeedKg() * this.rFeedPrice() + this.rOtherCosts(),

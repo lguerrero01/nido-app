@@ -1,5 +1,4 @@
 import { Component, inject, resource, signal, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
   IonButton,
   IonCard,
@@ -15,6 +14,7 @@ import {
 import { AuthService } from '../../core/auth.service';
 import { CatalogService } from '../../core/catalog.service';
 import type { MembershipPlan } from '../../core/models';
+import { referenceError, normalizeReference } from '../../core/validation';
 import { PaymentSelectorComponent } from '../../shared/payment-selector.component';
 import { PriceComponent } from '../../shared/price.component';
 import { SkeletonComponent } from '../../shared/skeleton.component';
@@ -34,7 +34,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     IonInput,
     IonText,
     PriceComponent,
-    FormsModule,
     ToolbarComponent,
     PaymentSelectorComponent,
   ],
@@ -74,19 +73,30 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 
           @if (selected(); as plan) {
             <app-payment-selector #payment [usd]="plan.price_usd" [disabled]="busy() || sent()" />
+            @let paymentError = referenceError(reference, payment.referenceKind());
             <div class="form-group">
               <ion-input
                 mode="md"
                 fill="outline"
                 [label]="payment.referenceLabel()"
                 labelPlacement="stacked"
-                [(ngModel)]="reference"
+                [value]="reference"
+                (ionInput)="updateReference($event, payment.referenceKind())"
+                (ionBlur)="referenceTouched = true"
                 [disabled]="busy() || sent()"
+                [maxlength]="payment.referenceKind() === 'binance' ? 66 : 20"
+                [inputmode]="payment.referenceKind() === 'binance' ? 'text' : 'numeric'"
+                [pattern]="payment.referenceKind() === 'binance' ? '' : '[0-9]{4,20}'"
+                autocomplete="off"
+                required
+                [errorText]="paymentError ?? ''"
+                [class.ion-invalid]="!!paymentError"
+                [class.ion-touched]="referenceTouched"
               />
             </div>
             <ion-button
               expand="block"
-              [disabled]="busy() || sent() || !payment.payableKind() || !reference.trim()"
+              [disabled]="busy() || sent() || !payment.payableKind() || paymentError"
               (click)="request(plan, payment)"
               >{{ busy() ? 'Enviando…' : 'Enviar pago del plan ' + plan.name }}</ion-button
             >
@@ -121,6 +131,8 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
   `,
 })
 export class MembershipPage {
+  readonly referenceError = referenceError;
+
   readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
   private readonly payment = viewChild(PaymentSelectorComponent);
@@ -132,6 +144,15 @@ export class MembershipPage {
   readonly error = signal('');
   reference = '';
 
+  referenceTouched = false;
+
+  updateReference(event: Event, kind: Parameters<typeof referenceError>[1]): void {
+    const input = event.target as HTMLIonInputElement;
+    const value = String(input.value ?? '');
+    this.reference = normalizeReference(value, kind);
+    if (this.reference !== value) input.value = this.reference;
+  }
+
   ionViewWillEnter(): void {
     this.payment()?.reload();
   }
@@ -142,12 +163,12 @@ export class MembershipPage {
 
   async request(plan: MembershipPlan, payment: PaymentSelectorComponent): Promise<void> {
     const kind = payment.payableKind();
-    if (this.busy() || this.sent() || !kind || !this.reference.trim()) return;
+    if (this.busy() || this.sent() || !kind || referenceError(this.reference, kind)) return;
 
     this.error.set('');
     this.busy.set(true);
     try {
-      await this.catalog.requestSubscription(plan.id, this.reference, kind);
+      await this.catalog.requestSubscription(plan.id, this.reference.trim(), kind);
       this.sent.set(true);
     } catch {
       this.error.set('No se pudo registrar el pago. Intenta de nuevo.');

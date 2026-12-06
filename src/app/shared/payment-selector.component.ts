@@ -120,6 +120,7 @@ export class PaymentSelectorComponent {
   readonly referenceLabel = computed(() =>
     this.selected()?.kind === 'binance' ? 'ID de orden o transacción' : 'Referencia de pago',
   );
+  readonly referenceKind = computed(() => this.selected()?.kind);
 
   readonly payableKind = computed(() => {
     const method = this.selected();

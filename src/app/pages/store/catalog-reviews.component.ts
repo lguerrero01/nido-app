@@ -6,6 +6,7 @@ import { IonButton } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
 import { communityError, CommunityService, type CatalogTarget, feedPage } from '../../core/community.service';
 import { ToastService } from '../../core/toast.service';
+import { textError, numberError } from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 
 @Component({
@@ -15,6 +16,14 @@ import { SkeletonComponent } from '../../shared/skeleton.component';
   templateUrl: './catalog-reviews.component.html',
 })
 export class CatalogReviewsComponent {
+  protected ratingError(): string | null {
+    return numberError(this.rating(), 1, 5, 0);
+  }
+
+  protected commentError(): string | null {
+    return textError(this.comment(), 1000);
+  }
+
   private readonly community = inject(CommunityService);
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
@@ -55,7 +64,7 @@ export class CatalogReviewsComponent {
 
   protected async save(): Promise<void> {
     const rating = this.rating();
-    if (!rating || !this.access.hasValue() || !this.access.value().eligible) return;
+    if (this.ratingError() || this.commentError() || !this.access.hasValue() || !this.access.value().eligible) return;
     await this.run('No se pudo guardar la reseña.', async () => {
       await this.community.saveReview(this.target(), rating, this.comment());
       this.reload();

@@ -15,11 +15,13 @@ import {
 
 import { AdminService } from '../../core/admin.service';
 import type { ExchangeRate } from '../../core/models';
+import { textError, numberError, dateError, MAX_RATE } from '../../core/validation';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 /** Fecha local en formato YYYY-MM-DD (toISOString daría la fecha UTC). */
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Caracas', dateStyle: 'short' }).format(new Date());
 
 /** Tasa USD → Bs. del día que muestra la tienda. */
 @Component({
@@ -45,7 +47,17 @@ const today = () => new Date().toLocaleDateString('en-CA');
     <ion-content class="ion-padding">
       <div class="max-w narrow">
         <ion-item>
-          <ion-input label="Fecha" labelPlacement="stacked" type="date" [(ngModel)]="form.rate_date" />
+          <ion-input
+            label="Fecha"
+            labelPlacement="stacked"
+            type="date"
+            [(ngModel)]="form.rate_date"
+            #dateModel="ngModel"
+            required
+            [errorText]="dateError(form.rate_date) ?? ''"
+            [class.ion-invalid]="!!dateError(form.rate_date)"
+            [class.ion-touched]="dateModel.touched"
+          />
         </ion-item>
         <ion-item>
           <ion-input
@@ -55,6 +67,13 @@ const today = () => new Date().toLocaleDateString('en-CA');
             inputmode="decimal"
             min="0"
             [(ngModel)]="form.usd_to_ves"
+            #rateModel="ngModel"
+            [max]="maxRate"
+            step="any"
+            required
+            [errorText]="rateError(form.usd_to_ves) ?? ''"
+            [class.ion-invalid]="!!rateError(form.usd_to_ves)"
+            [class.ion-touched]="rateModel.touched"
           />
         </ion-item>
         <ion-item>
@@ -66,10 +85,26 @@ const today = () => new Date().toLocaleDateString('en-CA');
             min="0"
             step="any"
             [(ngModel)]="form.usdt_rate"
+            #usdtModel="ngModel"
+            [max]="maxRate"
+            [errorText]="usdtError() ?? ''"
+            [class.ion-invalid]="!!usdtError()"
+            [class.ion-touched]="usdtModel.touched"
           />
         </ion-item>
         <ion-item>
-          <ion-input label="Fuente" labelPlacement="stacked" [(ngModel)]="form.source" placeholder="BCV" />
+          <ion-input
+            label="Fuente"
+            labelPlacement="stacked"
+            [(ngModel)]="form.source"
+            placeholder="BCV"
+            #sourceModel="ngModel"
+            maxlength="120"
+            required
+            [errorText]="textError(form.source, 120, 1) ?? ''"
+            [class.ion-invalid]="!!textError(form.source, 120, 1)"
+            [class.ion-touched]="sourceModel.touched"
+          />
         </ion-item>
         @if (message(); as m) {
           <ion-text [color]="m.ok ? 'success' : 'danger'" role="status"
@@ -109,6 +144,10 @@ const today = () => new Date().toLocaleDateString('en-CA');
   `,
 })
 export class AdminRatePage {
+  readonly maxRate = MAX_RATE;
+  readonly textError = textError;
+  readonly dateError = dateError;
+
   private readonly admin = inject(AdminService);
 
   private loadRequest = 0;
@@ -139,14 +178,20 @@ export class AdminRatePage {
   }
 
   valid(): boolean {
-    const { rate_date, usd_to_ves, usdt_rate, source } = this.form;
     return (
-      !!rate_date &&
-      Number.isFinite(usd_to_ves) &&
-      usd_to_ves > 0 &&
-      !!source.trim() &&
-      (usdt_rate === null || (Number.isFinite(usdt_rate) && usdt_rate > 0))
+      !dateError(this.form.rate_date) &&
+      !this.rateError(this.form.usd_to_ves) &&
+      !textError(this.form.source, 120, 1) &&
+      !this.usdtError()
     );
+  }
+
+  usdtError(): string | null {
+    return this.form.usdt_rate == null ? null : this.rateError(this.form.usdt_rate);
+  }
+
+  rateError(value: number | null): string | null {
+    return Number(value) === 0 ? 'La tasa debe ser mayor que cero.' : numberError(value, 0, MAX_RATE);
   }
 
   async save(): Promise<void> {
