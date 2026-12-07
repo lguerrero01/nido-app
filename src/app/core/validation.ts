@@ -100,7 +100,9 @@ export function paymentFieldError(field: string, value: string | undefined, requ
     case 'phone':
       return phoneError(text);
     case 'document':
-      return documentError(text);
+      return /^([VEJPG]-?)?[0-9]{6,9}(-?[0-9])?$/.test(normalizeDocument(text))
+        ? null
+        : 'Ingresa una cédula o un RIF válido.';
     case 'account':
       return /^\d{20}$/.test(text) ? null : 'Ingresa los 20 dígitos de la cuenta.';
     case 'email':

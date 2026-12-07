@@ -13,11 +13,31 @@ returns text language sql immutable set search_path = '' as $$
   end
 $$;
 
-alter table public.subscriptions
-  add constraint subscriptions_payment_reference_format check (
-    (payment_reference is null and payment_method is null)
-    or public.payment_reference_error(payment_reference, payment_method) is null
-  ) not valid;
+create function public.validate_subscription_payment_reference()
+returns trigger language plpgsql set search_path = '' as $$
+declare
+  reference_error text;
+begin
+  if tg_op = 'UPDATE' then
+    if not (new.payment_reference is distinct from old.payment_reference
+      or new.payment_method is distinct from old.payment_method) then
+      return new;
+    end if;
+  end if;
+
+  if new.payment_reference is not null or new.payment_method is not null then
+    reference_error := public.payment_reference_error(new.payment_reference, new.payment_method);
+    if reference_error is not null then
+      raise exception using message = reference_error, errcode = '23514';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger validate_subscription_payment_reference
+before insert or update of payment_reference, payment_method on public.subscriptions
+for each row execute function public.validate_subscription_payment_reference();
 
 alter policy subscription_insert_pending on public.subscriptions
   with check (
@@ -26,18 +46,59 @@ alter policy subscription_insert_pending on public.subscriptions
     and public.payment_reference_error(payment_reference, payment_method) is null
   );
 
+create function public.validate_order_payment_reference()
+returns trigger language plpgsql set search_path = '' as $$
+declare
+  reference_error text;
+begin
+  if tg_op = 'UPDATE' then
+    if not (new.payment_reference is distinct from old.payment_reference
+      or new.payment_method is distinct from old.payment_method) then
+      return new;
+    end if;
+  end if;
+
+  if new.payment_reference is not null or new.payment_method is not null then
+    reference_error := public.payment_reference_error(new.payment_reference, new.payment_method);
+    if reference_error is not null then
+      raise exception using message = reference_error, errcode = '23514';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger validate_order_payment_reference
+before insert or update of payment_reference, payment_method on public.orders
+for each row execute function public.validate_order_payment_reference();
+
 alter table public.orders
-  add constraint orders_payment_reference_format check (
-    (payment_reference is null and payment_method is null)
-    or public.payment_reference_error(payment_reference, payment_method) is null
-  ) not valid,
   add constraint orders_text_length check (
     char_length(notes) <= 2000
     and char_length(shipping_address) between 10 and 1000
   ) not valid;
 
+create function public.validate_profile_phone()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' then
+    if not (new.phone is distinct from old.phone) then
+      return new;
+    end if;
+  end if;
+
+  if new.phone !~ '^\+58(4(12|14|16|22|24|26)[0-9]{7}|2[0-9]{9})$' then
+    raise exception 'Ingresa un teléfono válido, ej. 0414-1234567' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger validate_profile_phone
+before insert or update of phone on public.profiles
+for each row execute function public.validate_profile_phone();
+
 alter table public.profiles
-  add constraint profiles_phone_format check (phone ~ '^\+58(4(12|14|16|22|24|26)[0-9]{7}|2[0-9]{9})$') not valid,
   add constraint profiles_rif_format check (rif ~ '^[VEJPG]-?[0-9]{6,9}(-?[0-9])?$') not valid,
   add constraint profiles_text_length check (
     char_length(username) between 1 and 120 and username ~ '[^[:space:]]'
@@ -96,22 +157,44 @@ alter table public.exchange_rates
     and usdt_rate between 0 and 1000000000 and usdt_rate > 0
   ) not valid;
 
+create function public.validate_payment_method_input()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' then
+    if not (new.label is distinct from old.label
+      or new.instructions is distinct from old.instructions
+      or new.sort is distinct from old.sort
+      or new.details is distinct from old.details) then
+      return new;
+    end if;
+  end if;
+
+  if (
+    char_length(new.label) between 1 and 120 and new.label ~ '[^[:space:]]'
+    and char_length(new.instructions) <= 2000 and new.sort >= 0
+    and char_length(new.details ->> 'bank') <= 120
+    and char_length(new.details ->> 'holder') <= 120
+    and char_length(new.details ->> 'pay_id') <= 120
+    and char_length(new.details ->> 'network') <= 120
+    and (new.details ->> 'phone') ~ '^\+58(4(12|14|16|22|24|26)[0-9]{7}|2[0-9]{9})$'
+    and (new.details ->> 'document') ~ '^([VEJPG]-?)?[0-9]{6,9}(-?[0-9])?$'
+    and (new.details ->> 'account') ~ '^[0-9]{20}$'
+    and char_length(new.details ->> 'email') <= 254
+    and (new.details ->> 'email') ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+    and char_length(new.details ->> 'address') <= 254
+    and (new.details ->> 'address') ~ '^[^[:space:]]+$'
+  ) is false then
+    raise exception 'Revisa los datos del método de pago.' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger validate_payment_method_input
+before insert or update of label, instructions, sort, details on public.payment_methods
+for each row execute function public.validate_payment_method_input();
+
 alter table public.payment_methods
-  add constraint payment_methods_input_format check (
-    char_length(label) between 1 and 120 and label ~ '[^[:space:]]'
-    and char_length(instructions) <= 2000 and sort >= 0
-    and char_length(details ->> 'bank') <= 120
-    and char_length(details ->> 'holder') <= 120
-    and char_length(details ->> 'pay_id') <= 120
-    and char_length(details ->> 'network') <= 120
-    and (details ->> 'phone') ~ '^\+58(4(12|14|16|22|24|26)[0-9]{7}|2[0-9]{9})$'
-    and (details ->> 'document') ~ '^[VEJPG]-?[0-9]{6,9}(-?[0-9])?$'
-    and (details ->> 'account') ~ '^[0-9]{20}$'
-    and char_length(details ->> 'email') <= 254
-    and (details ->> 'email') ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
-    and char_length(details ->> 'address') <= 254
-    and (details ->> 'address') ~ '^[^[:space:]]+$'
-  ) not valid,
   add constraint payment_methods_active_details check (
     not active or case kind
       when 'pago_movil' then coalesce(details ->> 'bank', '') ~ '[^[:space:]]'
