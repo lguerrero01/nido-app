@@ -13,6 +13,16 @@ export const routes: Routes = [
   },
   { path: 'login', loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage) },
   { path: 'registro', loadComponent: () => import('./pages/register/register.page').then((m) => m.RegisterPage) },
+  {
+    path: 'recuperar',
+    data: { bottomNav: false },
+    loadComponent: () => import('./pages/password/forgot-password.page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    path: 'nueva-clave',
+    data: { bottomNav: false },
+    loadComponent: () => import('./pages/password/reset-password.page').then((m) => m.ResetPasswordPage),
+  },
   { path: 'nosotros', loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage) },
   { path: 'contacto', loadComponent: () => import('./pages/contact/contact.page').then((m) => m.ContactPage) },
   { path: 'biblioteca', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },

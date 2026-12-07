@@ -69,6 +69,9 @@ const REMEMBERED_EMAIL = 'nido.login.email';
             <app-password-toggle slot="end" [(visible)]="passwordVisible" />
           </ion-input>
         </div>
+        <ion-button fill="clear" routerLink="/recuperar" [queryParams]="{ email: email || null }">
+          ¿Olvidaste tu contraseña?
+        </ion-button>
         <ion-checkbox name="rememberEmail" [ngModel]="rememberEmail" (ngModelChange)="setRememberEmail($event)">
           Recordar mi correo
         </ion-checkbox>

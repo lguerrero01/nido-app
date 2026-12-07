@@ -23,8 +23,10 @@ const AUTH_ERRORS: Record<string, string> = {
   email_not_confirmed: 'Todavía no confirmaste tu correo. Revisa tu bandeja de entrada (o spam) y toca el enlace.',
   invalid_credentials: 'Correo o contraseña incorrectos.',
   user_already_exists: 'Ya existe una cuenta con ese correo. Ingresa con tu contraseña.',
+  same_password: 'La nueva contraseña debe ser distinta de la anterior.',
   weak_password: 'La contraseña es muy débil. Usa al menos 8 caracteres.',
-  over_email_send_rate_limit: 'Se enviaron demasiados correos. Espera unos minutos e intenta de nuevo.',
+  over_email_send_rate_limit: 'Pediste demasiados correos. Espera unos minutos e intenta de nuevo.',
+  otp_expired: 'El enlace venció o ya se usó. Pide uno nuevo.',
 };
 
 /** Mensaje en español para un error de Supabase Auth. */
@@ -71,6 +73,16 @@ export class AuthService {
 
   async signIn(email: string, password: string): Promise<void> {
     await this.db.auth.signInWithPassword({ email, password }).then(throwIfError);
+  }
+
+  async requestPasswordReset(email: string): Promise<void> {
+    await this.db.auth
+      .resetPasswordForEmail(email, { redirectTo: new URL('nueva-clave', document.baseURI).href })
+      .then(throwIfError);
+  }
+
+  async updatePassword(password: string): Promise<void> {
+    await this.db.auth.updateUser({ password }).then(throwIfError);
   }
 
   /**
