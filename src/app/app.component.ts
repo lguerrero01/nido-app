@@ -42,6 +42,7 @@ import { AnnouncementsService } from './core/announcements.service';
 import { AuthService } from './core/auth.service';
 import { ExitConfirmationService } from './core/exit-confirmation.service';
 import { COMMON_PAGES, SERVICE_LINKS } from './core/nav';
+import { OrderNotificationsService } from './core/order-notifications.service';
 import { PwaInstallService } from './core/pwa-install.service';
 import { PwaUpdateService } from './core/pwa-update.service';
 import { REDUCED_MOTION } from './core/reduced-motion';
@@ -114,6 +115,7 @@ export class AppComponent {
 
   constructor() {
     inject(ExitConfirmationService);
+    inject(OrderNotificationsService);
     inject(PwaUpdateService);
     effect(() => {
       if (this.url() !== this.announcementsUrl) void this.announcements.refreshUnread();

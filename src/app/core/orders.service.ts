@@ -16,6 +16,8 @@ export const ORDER_STATUS = {
 
 export type OrderStatus = keyof typeof ORDER_STATUS;
 
+export const orderNumber = (id: string): string => '#' + id.slice(0, 8).toUpperCase();
+
 export interface DeliveryCoordinates {
   latitude: number;
   longitude: number;

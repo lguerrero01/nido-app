@@ -1,10 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, resource, signal } from '@angular/core';
+import { Component, effect, inject, resource, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AlertController, IonButton, IonChip, IonContent, IonHeader } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
-import { ORDER_STATUS, OrdersService, type Order } from '../../core/orders.service';
+import { OrderNotificationsService } from '../../core/order-notifications.service';
+import type { Order } from '../../core/orders.service';
+import { ORDER_STATUS, orderNumber, OrdersService } from '../../core/orders.service';
 import { paymentLabel } from '../../core/payment-methods.service';
 import { ToastService } from '../../core/toast.service';
 import { OrderDeliveryComponent } from '../../shared/order-delivery.component';
@@ -40,6 +42,10 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
             <article animate.enter="nido-enter" class="nido-card">
               <header class="summary">
                 <div>
+                  <strong>Pedido {{ orderNumber(order.id) }}</strong>
+                  @if (updatedOrders().has(order.id)) {
+                    <span class="order-notification-badge">Actualizado</span>
+                  }
                   <time [attr.datetime]="order.created_at">{{ order.created_at | date: 'short' }}</time>
                   <ion-chip [color]="order.status === 'recibido' ? 'success' : undefined">{{
                     labels[order.status]
@@ -77,21 +83,51 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
       gap: 12px;
       margin-bottom: 8px;
     }
+    .summary time {
+      display: block;
+    }
+    .summary .order-notification-badge {
+      margin-inline-start: 6px;
+    }
   `,
 })
 export class OrdersPage {
   private readonly auth = inject(AuthService);
   private readonly service = inject(OrdersService);
+  private readonly notifications = inject(OrderNotificationsService);
   private readonly alert = inject(AlertController);
   private readonly toast = inject(ToastService);
+  private readonly visible = signal(false);
+  private readonly notificationRefresh = signal(0);
   protected readonly confirming = signal(false);
+  protected readonly updatedOrders = signal(new Set<string>());
+  protected readonly orderNumber = orderNumber;
 
   readonly labels = ORDER_STATUS;
   protected readonly paymentLabel = paymentLabel;
   readonly orders = resource({
-    params: () => this.auth.session()?.user.id,
-    loader: ({ params }) => this.service.mine(params),
+    params: () => {
+      const userId = this.auth.session()?.user.id;
+      return userId ? { userId, refresh: this.notificationRefresh() } : undefined;
+    },
+    loader: ({ params }) => this.service.mine(params.userId),
   });
+
+  constructor() {
+    effect(() => {
+      if (!this.visible()) return;
+      const unread = this.notifications.unread();
+      if (!unread.length) return;
+
+      untracked(() => {
+        this.updatedOrders.update((ids) => new Set([...ids, ...unread.map(({ order_id }) => order_id)]));
+        this.notificationRefresh.update((refresh) => refresh + 1);
+        void this.notifications.markAllRead().catch(() => {
+          void this.toast.show('No se pudieron marcar los avisos como leídos.');
+        });
+      });
+    });
+  }
 
   protected async confirmReceived(order: Order): Promise<void> {
     if (this.confirming()) return;
@@ -119,6 +155,12 @@ export class OrdersPage {
   }
 
   ionViewWillEnter(): void {
+    this.updatedOrders.set(new Set<string>());
+    this.visible.set(true);
     this.orders.reload();
+  }
+
+  ionViewWillLeave(): void {
+    this.visible.set(false);
   }
 }

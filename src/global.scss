@@ -292,7 +292,8 @@ ion-back-button {
   cursor: pointer;
 }
 
-.cart-badge {
+.cart-badge,
+.order-notification-badge {
   border-radius: 10px;
   padding: 1px 5px;
   background: var(--nido-red);
@@ -300,6 +301,11 @@ ion-back-button {
   font-size: 0.65rem;
   line-height: 1.25;
   font-weight: 800;
+}
+.order-notification-badge {
+  background: var(--nido-wine);
+  color: var(--nido-cream);
+  border: 1px solid var(--nido-cream);
 }
 ion-toast {
   --background: var(--nido-dark);

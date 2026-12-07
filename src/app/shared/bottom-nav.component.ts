@@ -5,6 +5,7 @@ import { IonIcon } from '@ionic/angular';
 import { AuthService } from '../core/auth.service';
 import { CartService } from '../core/cart.service';
 import { COMMON_PAGES } from '../core/nav';
+import { OrderNotificationsService, unreadOrderLabel } from '../core/order-notifications.service';
 
 @Component({
   selector: 'app-bottom-nav',
@@ -17,11 +18,15 @@ import { COMMON_PAGES } from '../core/nav';
           [routerLink]="item.url"
           [class.active]="item.active"
           [attr.aria-current]="item.active ? 'page' : null"
+          [attr.aria-label]="item.url === '/perfil' ? profileLabel() : null"
         >
           <span class="b-nav-icon">
             <ion-icon [name]="item.icon" aria-hidden="true" />
             @if (item.url === '/carrito' && cart.count()) {
               <span class="cart-badge" [attr.aria-label]="'Artículos: ' + cart.count()">{{ cart.count() }}</span>
+            }
+            @if (item.url === '/perfil' && unreadCount(); as count) {
+              <span class="order-notification-badge" aria-hidden="true">{{ count }}</span>
             }
           </span>
           {{ item.title }}
@@ -71,7 +76,8 @@ import { COMMON_PAGES } from '../core/nav';
     ion-icon {
       display: block;
     }
-    .cart-badge {
+    .cart-badge,
+    .order-notification-badge {
       position: absolute;
       top: -5px;
       left: 75%;
@@ -81,6 +87,8 @@ import { COMMON_PAGES } from '../core/nav';
 export class BottomNavComponent {
   private readonly auth = inject(AuthService);
   protected readonly cart = inject(CartService);
+  protected readonly unreadCount = inject(OrderNotificationsService).unreadCount;
+  protected readonly profileLabel = computed(() => unreadOrderLabel('Perfil', this.unreadCount()));
   readonly url = input.required<string>();
 
   protected readonly items = computed(() => {

@@ -5,6 +5,7 @@ import { IonButton, IonContent, IonHeader, IonIcon } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
 import { ExitConfirmationService } from '../../core/exit-confirmation.service';
 import { COMMON_PAGES } from '../../core/nav';
+import { OrderNotificationsService, unreadOrderLabel } from '../../core/order-notifications.service';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
@@ -20,9 +21,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           <ion-icon slot="start" name="ribbon-outline" aria-hidden="true" />
           {{ auth.hasFullAccess() ? 'Ver membresía' : 'Activar membresía' }}
         </ion-button>
-        <ion-button expand="block" fill="outline" [routerLink]="orders.url">
+        <ion-button expand="block" fill="outline" [routerLink]="orders.url" [attr.aria-label]="ordersLabel()">
           <ion-icon slot="start" [name]="orders.icon" aria-hidden="true" />
           {{ orders.title }}
+          @if (unreadCount(); as count) {
+            <span slot="end" class="order-notification-badge" aria-hidden="true">{{ count }}</span>
+          }
         </ion-button>
         @if (auth.isAdmin()) {
           <ion-button expand="block" fill="outline" routerLink="/admin">
@@ -48,6 +52,8 @@ export class ProfilePage {
   private readonly exitConfirmation = inject(ExitConfirmationService);
   private readonly router = inject(Router);
   protected readonly orders = COMMON_PAGES.orders;
+  protected readonly unreadCount = inject(OrderNotificationsService).unreadCount;
+  protected readonly ordersLabel = computed(() => unreadOrderLabel(this.orders.title, this.unreadCount()));
   protected readonly name = computed(() => {
     const profile = this.auth.profile();
     return profile?.full_name || profile?.username || 'Mi perfil';
