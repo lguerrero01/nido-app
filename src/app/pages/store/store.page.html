@@ -85,7 +85,7 @@
           }
           <span class="rec-tag">{{ tip.tag }}</span>
           <h3 class="product-name">{{ tip.title }}</h3>
-          @if (tip.text) {
+          @if (!tip.image && tip.text) {
           <p class="product-desc">{{ tip.text }}</p>
           }
         </a>

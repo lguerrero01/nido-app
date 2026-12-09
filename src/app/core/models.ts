@@ -91,6 +91,7 @@ export interface LibraryArticlePreview {
   title: string;
   cover_image: string | null;
   search_metadata?: string | null;
+  excerpt?: string | null;
 }
 
 export interface LibraryArticle extends LibraryArticlePreview {

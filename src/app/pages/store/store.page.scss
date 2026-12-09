@@ -131,7 +131,7 @@
   outline-offset: -4px;
 }
 .editorial-card .product-desc {
-  display: block;
+  -webkit-line-clamp: 5;
 }
 .rec-tag {
   align-self: flex-start;

@@ -106,11 +106,12 @@ export class StorePage {
         [articles[index], articles[randomIndex]] = [articles[randomIndex], articles[index]];
       }
 
-      return articles.slice(0, 3).map(({ title, slug, cover_image }) => ({
+      return articles.slice(0, 3).map(({ title, slug, cover_image, excerpt }) => ({
         tag: 'Bioseguridad',
         title,
         link: ['/articulo', slug],
         image: cover_image,
+        text: excerpt && [...excerpt].length === 180 ? excerpt + '…' : excerpt ?? undefined,
       }));
     },
   });
