@@ -60,8 +60,8 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         <form class="max-w narrow nido-card" (ngSubmit)="submit()">
           <h1 class="nido-section-title">Crear cuenta</h1>
           <ion-segment class="lib-tabs" mode="ios" [(ngModel)]="data.role" name="role">
-            <ion-segment-button value="regular"><ion-label>Usuario</ion-label></ion-segment-button>
-            <ion-segment-button value="socio"><ion-label>Socio / Empresa</ion-label></ion-segment-button>
+            <ion-segment-button value="regular"><ion-label>Persona</ion-label></ion-segment-button>
+            <ion-segment-button value="socio"><ion-label>Empresa</ion-label></ion-segment-button>
           </ion-segment>
 
           @if (data.role === 'regular') {

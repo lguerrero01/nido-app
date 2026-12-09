@@ -24,7 +24,7 @@ const NEXT: Partial<Record<RequestStatus, { status: RequestStatus; label: string
 };
 
 const EMPTY_TEXT: Record<RequestStatus, string> = {
-  pending: 'No hay solicitudes nuevas. Las que envíen los socios aparecerán acá.',
+  pending: 'No hay solicitudes nuevas. Las que envíen los miembros aparecerán acá.',
   in_progress: 'No hay solicitudes en curso.',
   done: 'Todavía no se terminó ninguna solicitud.',
 };

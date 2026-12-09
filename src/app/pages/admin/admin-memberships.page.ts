@@ -21,7 +21,7 @@ import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
-  pending: 'No hay pagos para revisar. Cuando un socio envíe su referencia, aparecerá acá.',
+  pending: 'No hay pagos para revisar. Cuando un miembro envíe su referencia, aparecerá acá.',
   active: 'Todavía no hay membresías activas.',
   expired: 'No hay membresías vencidas.',
   cancelled: 'No hay pagos rechazados.',
