@@ -39,8 +39,15 @@ export class AuthService {
 
   readonly session = signal<Session | null>(null);
   readonly profile = signal<Profile | null>(null);
-  /** Membresía activa o admin (función SQL has_full_access, la misma que usa RLS). */
+  /** Prueba, membresía activa o admin (función SQL has_full_access). */
   readonly hasFullAccess = signal(false);
+  private readonly trialDays = signal(0);
+  readonly trialLabel = computed(() => {
+    const days = this.trialDays();
+    if (!days) return '';
+    return days === 1 ? 'Prueba gratis: te queda 1 día' : `Prueba gratis: te quedan ${days} días`;
+  });
+  private trialTimer?: ReturnType<typeof setTimeout>;
 
   readonly isLoggedIn = computed(() => !!this.session());
   readonly isAdmin = computed(() => this.profile()?.role === 'admin');
@@ -53,22 +60,37 @@ export class AuthService {
     const userChanged = session?.user.id !== this.session()?.user.id;
     this.session.set(session);
     if (!userChanged) return this.resolveReady(); // p. ej. TOKEN_REFRESHED
+    clearTimeout(this.trialTimer);
+    this.trialDays.set(0);
+    this.profile.set(null);
+    this.hasFullAccess.set(false);
     // Fuera del callback para no bloquear el lock interno de supabase-js.
     setTimeout(() => this.loadUserData(session?.user.id).finally(() => this.resolveReady()));
   });
 
   private async loadUserData(uid: string | undefined): Promise<void> {
-    if (!uid) {
-      this.profile.set(null);
-      this.hasFullAccess.set(false);
-      return;
-    }
+    if (!uid) return;
     const [{ data: profile }, { data: access }] = await Promise.all([
       this.db.from('profiles').select('*').eq('id', uid).single(),
       this.db.rpc('has_full_access'),
     ]);
+    if (this.session()?.user.id !== uid) return;
     this.profile.set(profile);
     this.hasFullAccess.set(!!access);
+    const trialEndsAt = Date.parse(profile?.trial_ends_at ?? '');
+    if (trialEndsAt > Date.now()) this.updateTrialDays(uid, trialEndsAt);
+  }
+
+  private updateTrialDays(uid: string, endsAt: number): void {
+    const day = 24 * 60 * 60 * 1000;
+    const remaining = endsAt - Date.now();
+    const days = Math.max(0, Math.ceil(remaining / day));
+    this.trialDays.set(days);
+    if (days > 0) {
+      this.trialTimer = setTimeout(() => this.updateTrialDays(uid, endsAt), remaining - (days - 1) * day);
+    } else {
+      void this.loadUserData(uid);
+    }
   }
 
   async signIn(email: string, password: string): Promise<void> {

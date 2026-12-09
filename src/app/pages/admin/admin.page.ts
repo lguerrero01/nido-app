@@ -2,11 +2,11 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { cashOutline, eggOutline, imagesOutline, receiptOutline } from 'ionicons/icons';
+import { eggOutline, imagesOutline, receiptOutline } from 'ionicons/icons';
 
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
-addIcons({ cashOutline, eggOutline, imagesOutline, receiptOutline });
+addIcons({ eggOutline, imagesOutline, receiptOutline });
 
 /** Inicio del panel de administración. */
 @Component({
@@ -50,5 +50,6 @@ export class AdminPage {
     { title: 'Banners y ofertas', path: 'banners', icon: 'images-outline' },
     { title: 'Biblioteca (artículos e imágenes)', path: 'biblioteca', icon: 'book-outline' },
     { title: 'Pedidos', path: 'pedidos', icon: 'receipt-outline' },
+    { title: 'Ofertas de compra', path: 'compras', icon: 'cash-outline' },
   ];
 }

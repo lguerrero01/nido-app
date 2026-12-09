@@ -9,6 +9,7 @@ export interface Profile {
   rif: string | null;
   phone: string | null;
   address: string | null;
+  trial_ends_at: string | null;
 }
 
 export const PRODUCT_CATEGORIES = [

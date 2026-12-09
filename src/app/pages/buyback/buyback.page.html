@@ -1,0 +1,141 @@
+<ion-header><app-toolbar title="Compramos tu producto" /></ion-header>
+<ion-content class="ion-padding">
+  <main class="max-w narrow">
+    <section class="nido-card">
+      <h1 class="nido-section-title">Compramos tus huevos o tus aves</h1>
+      <p class="intro">
+        ¿No sabes a quién venderle tus huevos? ¿No puedes seguir con tu granja? Envíanos una oferta y nos pondremos en
+        contacto contigo.
+      </p>
+      <form (ngSubmit)="submit()">
+        <div class="form-group">
+          <ion-select
+            label="Producto"
+            labelPlacement="stacked"
+            fill="outline"
+            name="product"
+            [(ngModel)]="product"
+            [disabled]="busy()"
+          >
+            <ion-select-option value="huevos">Huevos</ion-select-option>
+            <ion-select-option value="aves">Aves</ion-select-option>
+          </ion-select>
+          <ion-input
+            mode="md"
+            [label]="product === 'aves' ? 'Cantidad de aves' : 'Cantidad'"
+            labelPlacement="stacked"
+            fill="outline"
+            name="quantity"
+            type="number"
+            min="1"
+            [max]="maxQuantity"
+            step="1"
+            [(ngModel)]="draft.quantity"
+            [disabled]="busy()"
+            required
+          />
+          @if (product === 'huevos') {
+          <ion-select
+            label="Unidad"
+            labelPlacement="stacked"
+            fill="outline"
+            name="unit"
+            [(ngModel)]="eggUnit"
+            [disabled]="busy()"
+          >
+            <ion-select-option value="cartones">Cartones</ion-select-option>
+            <ion-select-option value="unidades">Unidades</ion-select-option>
+          </ion-select>
+          }
+          <ion-input
+            mode="md"
+            label="Precio total esperado en USD (opcional)"
+            labelPlacement="stacked"
+            fill="outline"
+            name="price"
+            type="number"
+            min="0.01"
+            [max]="maxPrice"
+            step="0.01"
+            [(ngModel)]="draft.price"
+            [disabled]="busy()"
+          />
+          <ion-input
+            mode="md"
+            label="Ubicación"
+            labelPlacement="stacked"
+            fill="outline"
+            name="location"
+            maxlength="1000"
+            [(ngModel)]="draft.location"
+            [disabled]="busy()"
+            required
+          />
+          <ion-input
+            mode="md"
+            label="Teléfono"
+            labelPlacement="stacked"
+            fill="outline"
+            name="phone"
+            type="tel"
+            autocomplete="tel"
+            placeholder="0414-1234567"
+            [(ngModel)]="draft.phone"
+            [disabled]="busy()"
+            required
+          />
+          <ion-textarea
+            mode="md"
+            label="Notas (opcional)"
+            labelPlacement="stacked"
+            fill="outline"
+            name="notes"
+            maxlength="2000"
+            [(ngModel)]="draft.notes"
+            [disabled]="busy()"
+          />
+        </div>
+
+        @if (error()) {
+        <ion-text color="danger"><p role="alert">{{ error() }}</p></ion-text>
+        } @if (sent()) {
+        <p role="status">Recibimos tu oferta.</p>
+        } @if (auth.isLoggedIn()) {
+        <ion-button expand="block" type="submit" [disabled]="busy()">
+          {{ busy() ? 'Enviando…' : 'Enviar oferta' }}
+        </ion-button>
+        } @else {
+        <ion-button expand="block" routerLink="/login" [queryParams]="{ next: '/compramos' }">
+          Inicia sesión para enviar tu oferta
+        </ion-button>
+        }
+      </form>
+    </section>
+
+    @if (auth.isLoggedIn()) {
+    <section class="ion-margin-top" aria-labelledby="my-offers">
+      <h2 id="my-offers" class="nido-section-title">Mis ofertas</h2>
+      @if (offers.isLoading()) {
+      <app-skeleton variant="row" [count]="3" label="Cargando ofertas" />
+      } @else if (offers.hasValue()) {
+      <ion-list>
+        @for (offer of offers.value(); track offer.id) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            <h3>{{ products[offer.product] }} · {{ offer.quantity }} {{ offer.unit }}</h3>
+            <p>{{ offer.created_at | date: 'short' }}</p>
+          </ion-label>
+          <ion-chip slot="end">{{ statuses[offer.status] }}</ion-chip>
+        </ion-item>
+        } @empty {
+        <p class="nido-empty">Todavía no has enviado ofertas.</p>
+        }
+      </ion-list>
+      } @else {
+      <p role="alert">No se pudieron cargar tus ofertas.</p>
+      <ion-button fill="clear" (click)="offers.reload()">Reintentar</ion-button>
+      }
+    </section>
+    }
+  </main>
+</ion-content>

@@ -81,6 +81,25 @@ export function dateError(value: string): string | null {
   return null;
 }
 
+export function buybackOfferError(offer: {
+  quantity: number | null;
+  price: number | null;
+  location: string;
+  phone: string;
+  notes: string;
+}): string | null {
+  const quantity = numberError(offer.quantity, 1, MAX_INTEGER, 0);
+  if (quantity) return 'Cantidad. ' + quantity;
+  if (offer.price !== null) {
+    const price = numberError(offer.price, 0.01, MAX_PRICE, 2);
+    if (price) return 'Precio esperado. ' + price;
+  }
+  const location = textError(offer.location, 1000, 1);
+  if (location) return 'Ubicación. ' + location;
+  const notes = textError(offer.notes, 2000);
+  return phoneError(offer.phone) ?? (notes ? 'Notas. ' + notes : null);
+}
+
 export function urlError(value: string): string | null {
   const link = value.trim();
   if (!link) return null;

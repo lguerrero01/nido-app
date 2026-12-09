@@ -42,10 +42,15 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     <ion-content class="ion-padding">
       <div class="max-w narrow nido-card">
         <h1 class="nido-section-title">Membresía</h1>
-        @if (auth.hasFullAccess()) {
+        @if (auth.trialLabel(); as trialLabel) {
+          <ion-text color="success">
+            <p>{{ trialLabel }}</p>
+          </ion-text>
+        }
+        @if (auth.hasFullAccess() && !auth.trialLabel()) {
           <ion-text color="success"><h2>Tu membresía está activa. Tienes acceso a todo Nido.</h2></ion-text>
         } @else {
-          <p>Para acceder a la biblioteca, herramientas, asesoría y compras necesitas una membresía.</p>
+          <p>Activa una membresía para acceder a la biblioteca, las herramientas y la asesoría.</p>
           @if (plans.isLoading()) {
             <app-skeleton variant="grid" [count]="2" class="plans-loading" label="Cargando planes" />
           } @else if (plans.error()) {

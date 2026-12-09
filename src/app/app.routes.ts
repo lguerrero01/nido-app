@@ -25,6 +25,7 @@ export const routes: Routes = [
   },
   { path: 'nosotros', loadComponent: () => import('./pages/about/about.page').then((m) => m.AboutPage) },
   { path: 'contacto', loadComponent: () => import('./pages/contact/contact.page').then((m) => m.ContactPage) },
+  { path: 'compramos', loadComponent: () => import('./pages/buyback/buyback.page').then((m) => m.BuybackPage) },
   { path: 'biblioteca', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
   { path: 'biblioteca/:slug', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
   // Con sesión
@@ -86,6 +87,10 @@ export const routes: Routes = [
       {
         path: 'pedidos',
         loadComponent: () => import('./pages/admin/admin-orders.page').then((m) => m.AdminOrdersPage),
+      },
+      {
+        path: 'compras',
+        loadComponent: () => import('./pages/admin/admin-buyback.page').then((m) => m.AdminBuybackPage),
       },
       {
         path: 'membresias',

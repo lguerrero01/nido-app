@@ -58,7 +58,14 @@
       </div>
       }
     </section>
-    } @if (featured(); as news) {
+    }
+    <aside class="nido-card nido-store-news max-w" aria-label="Compramos tu producto">
+      <a routerLink="/compramos">
+        <ion-icon name="cash-outline" aria-hidden="true" />
+        Compramos tus huevos o tus aves
+      </a>
+    </aside>
+    @if (featured(); as news) {
     <aside class="nido-card nido-store-news max-w" aria-label="Comunicado" animate.enter="nido-enter">
       <a routerLink="/novedades">
         <ion-icon name="megaphone-outline" aria-hidden="true" />

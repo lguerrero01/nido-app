@@ -11,6 +11,7 @@ import {
   callOutline,
   carOutline,
   cartOutline,
+  cashOutline,
   closeOutline,
   cubeOutline,
   downloadOutline,
@@ -56,6 +57,7 @@ addIcons({
   callOutline,
   carOutline,
   cartOutline,
+  cashOutline,
   closeOutline,
   cubeOutline,
   downloadOutline,
@@ -141,7 +143,10 @@ export class AppComponent {
   });
 
   readonly menu = computed<{ title: string; pages: MenuPage[] }[]>(() => [
-    { title: 'Principal', pages: [COMMON_PAGES.store, COMMON_PAGES.community, COMMON_PAGES.announcements] },
+    {
+      title: 'Principal',
+      pages: [COMMON_PAGES.store, COMMON_PAGES.buyback, COMMON_PAGES.community, COMMON_PAGES.announcements],
+    },
     {
       title: 'Conocimiento Avícola',
       pages: [

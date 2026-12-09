@@ -251,7 +251,6 @@ export class RegisterPage {
     this.loading.set(true);
     this.error.set('');
     try {
-      // Tras registrarse, el siguiente paso es pagar la membresía (también desde el enlace del mail).
       const loggedIn = await this.auth.register(
         {
           ...this.data,
@@ -262,9 +261,9 @@ export class RegisterPage {
           company_name: this.data.role === 'socio' ? this.data.company_name?.trim() : undefined,
           rif: this.data.role === 'socio' ? normalizeDocument(this.data.rif ?? '') : undefined,
         },
-        'membresia',
+        'tienda',
       );
-      if (loggedIn) this.router.navigateByUrl('/membresia');
+      if (loggedIn) this.router.navigateByUrl('/tienda');
       else this.sentTo.set(normalizeEmail(this.data.email));
     } catch (e) {
       this.error.set(authErrorMessage(e, 'No se pudo crear la cuenta.'));

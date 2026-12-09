@@ -16,10 +16,18 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     <ion-content class="ion-padding">
       <main class="max-w narrow nido-card">
         <h1>{{ name() }}</h1>
-        <p>{{ auth.hasFullAccess() ? 'Membresía activa' : 'Sin membresía activa' }}</p>
+        @if (auth.trialLabel(); as trialLabel) {
+          <p>{{ trialLabel }}</p>
+        } @else {
+          <p>{{ auth.hasFullAccess() ? 'Membresía activa' : 'Sin membresía activa' }}</p>
+        }
         <ion-button expand="block" routerLink="/membresia">
           <ion-icon slot="start" name="ribbon-outline" aria-hidden="true" />
-          {{ auth.hasFullAccess() ? 'Ver membresía' : 'Activar membresía' }}
+          {{ auth.trialLabel() || !auth.hasFullAccess() ? 'Activar membresía' : 'Ver membresía' }}
+        </ion-button>
+        <ion-button expand="block" fill="outline" [routerLink]="buyback.url">
+          <ion-icon slot="start" [name]="buyback.icon" aria-hidden="true" />
+          {{ buyback.title }}
         </ion-button>
         <ion-button expand="block" fill="outline" [routerLink]="orders.url" [attr.aria-label]="ordersLabel()">
           <ion-icon slot="start" [name]="orders.icon" aria-hidden="true" />
@@ -52,6 +60,7 @@ export class ProfilePage {
   private readonly exitConfirmation = inject(ExitConfirmationService);
   private readonly router = inject(Router);
   protected readonly orders = COMMON_PAGES.orders;
+  protected readonly buyback = COMMON_PAGES.buyback;
   protected readonly unreadCount = inject(OrderNotificationsService).unreadCount;
   protected readonly ordersLabel = computed(() => unreadOrderLabel(this.orders.title, this.unreadCount()));
   protected readonly name = computed(() => {
