@@ -4,7 +4,7 @@
     menuId="nido-menu"
     side="end"
     type="overlay"
-    (ionWillOpen)="announcements.refreshUnread()"
+    (ionWillOpen)="announcements.refreshUnread(); notifications.refresh()"
   >
     <div class="sidebar-header on-dark">
       <div>
@@ -32,6 +32,9 @@
                 <span class="nav-icon"><ion-icon [name]="page.icon" /></span>{{ page.title }}
                 @if (page.url === announcementsUrl && announcements.unread()) {
                   <span class="nido-news-dot" role="img" aria-label="Hay comunicados nuevos"></span>
+                }
+                @if (page.url === notificationsUrl && notifications.unreadCount(); as count) {
+                  <span class="order-notification-badge" [attr.aria-label]="count + ' sin leer'">{{ count }}</span>
                 }
               </a>
             </ion-menu-toggle>

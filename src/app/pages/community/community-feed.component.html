@@ -1,5 +1,5 @@
 <div class="nido-community">
-  @if (auth.isLoggedIn()) {
+  @if (!focusPost() && auth.isLoggedIn()) {
     <form class="nido-card" (ngSubmit)="publish()">
       <label>
         {{ postId() ? 'Escribe un comentario' : 'Comparte una duda o experiencia' }}
@@ -21,7 +21,7 @@
         {{ postId() ? 'Comentar' : 'Publicar' }}
       </ion-button>
     </form>
-  } @else {
+  } @else if (!focusPost()) {
     <p>
       <a [routerLink]="login">{{ postId() ? 'Inicia sesión para comentar' : 'Inicia sesión para publicar' }}</a>
     </p>
@@ -37,6 +37,9 @@
       <article class="nido-card" animate.enter="nido-enter">
         <div class="nido-community-meta">
           <strong>{{ message.author_name }}</strong>
+          @if (message.author_is_admin) {
+            <span class="nido-official-badge">Oficial</span>
+          }
           <time [attr.datetime]="message.created_at">{{ message.created_at | nidoRelativeDate }}</time>
         </div>
         <p class="nido-community-body">{{ message.body }}</p>
@@ -71,7 +74,15 @@
         }
       </article>
     } @empty {
-      <p class="nido-empty">{{ postId() ? 'Todavía no hay comentarios.' : 'Todavía no hay publicaciones.' }}</p>
+      <p class="nido-empty">
+        {{
+          focusPost()
+            ? 'Esta publicación no está disponible.'
+            : postId()
+              ? 'Todavía no hay comentarios.'
+              : 'Todavía no hay publicaciones.'
+        }}
+      </p>
     }
     @if (page().hasMore) {
       <ion-button fill="outline" [disabled]="busy()" (click)="loadMore()">{{

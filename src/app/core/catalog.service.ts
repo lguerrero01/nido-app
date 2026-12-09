@@ -8,6 +8,7 @@ import type {
   LibraryArticlePreview,
   LibrarySection,
   MembershipPlan,
+  MembershipPeriod,
   Product,
   ServiceType,
 } from './models';
@@ -110,6 +111,57 @@ export class CatalogService {
       .throwOnError()
       .then((r) => r.data),
   );
+
+  async membership(
+    userId: string,
+    signal: AbortSignal,
+  ): Promise<{
+    current: MembershipPeriod | null;
+    paid: MembershipPeriod | null;
+    payment: MembershipPeriod | null;
+  }> {
+    const now = new Date().toISOString();
+    const periods = () =>
+      this.db
+        .from('subscriptions')
+        .select('id, status, starts_at, ends_at, cancel_at_period_end, plan:membership_plans(name)')
+        .eq('user_id', userId)
+        .abortSignal(signal);
+    const [current, paid, payment] = await Promise.all([
+      periods()
+        .eq('status', 'active')
+        .lte('starts_at', now)
+        .gt('ends_at', now)
+        .order('ends_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+        .throwOnError(),
+      periods()
+        .in('status', ['active', 'expired'])
+        .not('ends_at', 'is', null)
+        .order('ends_at', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+        .throwOnError(),
+      periods()
+        .in('status', ['pending', 'cancelled'])
+        .order('status')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+        .throwOnError(),
+    ]);
+    return {
+      current: current.data as unknown as MembershipPeriod | null,
+      paid: paid.data as unknown as MembershipPeriod | null,
+      payment: payment.data as unknown as MembershipPeriod | null,
+    };
+  }
+
+  async setSubscriptionCancellation(cancel: boolean): Promise<void> {
+    await this.db.rpc('set_subscription_cancellation', { cancel_at_end: cancel }).throwOnError();
+  }
 
   async requestSubscription(planId: string, paymentReference: string, paymentMethod: string): Promise<void> {
     await this.db

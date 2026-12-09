@@ -23,6 +23,7 @@ import {
   normalizeDocument,
   passwordError,
   phoneError,
+  usernameError,
 } from '../../core/validation';
 import { PasswordToggleComponent } from '../../shared/password-toggle.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
@@ -75,10 +76,10 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 [(ngModel)]="data.username"
                 required
                 #usernameModel="ngModel"
-                maxlength="120"
+                maxlength="24"
                 autocomplete="username"
-                [errorText]="textError(data.username, 120, 1) ?? ''"
-                [class.ion-invalid]="!!textError(data.username, 120, 1)"
+                [errorText]="usernameError(data.username) ?? ''"
+                [class.ion-invalid]="!!usernameError(data.username)"
                 [class.ion-touched]="usernameModel.touched"
               />
             </div>
@@ -221,6 +222,7 @@ export class RegisterPage {
   readonly documentError = documentError;
   readonly passwordError = passwordError;
   readonly phoneError = phoneError;
+  readonly usernameError = usernameError;
 
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -235,9 +237,7 @@ export class RegisterPage {
   valid(): boolean {
     const { role, username, company_name, rif, email, phone, address, password } = this.data;
     return (
-      !(role === 'regular'
-        ? textError(username, 120, 1)
-        : textError(company_name, 120, 1) || documentError(rif ?? '')) &&
+      !(role === 'regular' ? usernameError(username) : textError(company_name, 120, 1) || documentError(rif ?? '')) &&
       !emailError(email) &&
       !phoneError(phone) &&
       !textError(address, 1000, 1) &&

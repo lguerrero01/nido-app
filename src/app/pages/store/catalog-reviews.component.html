@@ -16,6 +16,9 @@
       <article class="nido-card" animate.enter="nido-enter">
         <div class="nido-community-meta">
           <strong>{{ review.author_name }}</strong>
+          @if (review.author_is_admin) {
+            <span class="nido-official-badge">Oficial</span>
+          }
           <time [attr.datetime]="review.created_at">{{
             review.created_at | date: 'mediumDate' : undefined : 'es'
           }}</time>

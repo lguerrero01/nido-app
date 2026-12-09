@@ -27,14 +27,18 @@ export class CommunityFeedComponent {
   protected readonly auth = inject(AuthService);
   protected readonly login = loginUrl(inject(Router), '/comunidad');
   readonly postId = input<string>();
+  readonly focusPost = input<string>();
   protected readonly draft = signal('');
   protected readonly busy = signal(false);
-  protected readonly openThreads = signal(new Set<string>());
+  protected readonly openThreads = linkedSignal(() => {
+    const focus = this.focusPost();
+    return new Set(focus ? [focus] : []);
+  });
   protected readonly type = computed(() => (this.postId() ? 'comment' : 'post'));
 
   protected readonly initial = resource({
-    params: () => ({ postId: this.postId() }),
-    loader: async ({ params }) => feedPage(await this.community.messages(params.postId)),
+    params: () => ({ postId: this.postId(), focusPost: this.focusPost() }),
+    loader: async ({ params }) => feedPage(await this.community.messages(params.postId, undefined, params.focusPost)),
   });
   protected readonly page = linkedSignal(() => (this.initial.hasValue() ? this.initial.value() : feedPage([])));
 

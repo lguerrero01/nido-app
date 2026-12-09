@@ -27,6 +27,7 @@ export function feedPage<T extends FeedEntry>(
 interface Authored extends FeedEntry {
   user_id: string;
   author_name: string;
+  author_is_admin: boolean;
 }
 
 export interface Message extends Authored {
@@ -148,10 +149,11 @@ export class CommunityService {
       .throwOnError();
   }
 
-  async messages(postId?: string, cursor?: FeedEntry): Promise<Message[]> {
+  async messages(postId?: string, cursor?: FeedEntry, focusPost?: string): Promise<Message[]> {
     let query = postId
       ? this.db.from('public_community_comments').select('*').eq('post_id', postId)
       : this.db.from('public_community_posts').select('*');
+    if (focusPost && !postId) query = query.eq('id', focusPost);
     if (cursor) query = query.or(this.before(cursor));
     const { data } = await query
       .order('created_at', { ascending: false })

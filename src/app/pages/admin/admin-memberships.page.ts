@@ -67,10 +67,16 @@ const EMPTY_TEXT: Record<SubscriptionStatus, string> = {
                   }
                   <p>
                     Enviado el {{ s.created_at | date: 'short' }}
+                    @if (s.starts_at) {
+                      · Inicio {{ s.starts_at | date: 'mediumDate' }}
+                    }
                     @if (s.ends_at) {
                       · Vence el {{ s.ends_at | date: 'mediumDate' }}
                     }
                   </p>
+                  @if (s.cancel_at_period_end) {
+                    <p>Renovación cancelada · Fin del acceso el {{ s.ends_at | date: 'dd/MM/yyyy' }}</p>
+                  }
                   @if (s.status === 'pending') {
                     <div class="nido-actions">
                       <ion-button [disabled]="busy()" (click)="activate(s)">Activar</ion-button>

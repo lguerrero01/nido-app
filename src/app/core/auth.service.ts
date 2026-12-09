@@ -97,6 +97,28 @@ export class AuthService {
     await this.db.auth.signInWithPassword({ email, password }).then(throwIfError);
   }
 
+  async updateUsername(username: string): Promise<void> {
+    const uid = this.session()?.user.id;
+    if (!uid) return;
+    const { data } = await this.db
+      .from('profiles')
+      .update({ username })
+      .eq('id', uid)
+      .select('username')
+      .single()
+      .throwOnError();
+    if (this.session()?.user.id === uid) {
+      this.profile.update((profile) => profile && { ...profile, username: data.username });
+    }
+  }
+
+  async refreshAccess(): Promise<void> {
+    const uid = this.session()?.user.id;
+    if (!uid) return;
+    const { data, error } = await this.db.rpc('has_full_access');
+    if (!error && this.session()?.user.id === uid) this.hasFullAccess.set(!!data);
+  }
+
   async requestPasswordReset(email: string): Promise<void> {
     await this.db.auth
       .resetPasswordForEmail(email, { redirectTo: new URL('nueva-clave', document.baseURI).href })

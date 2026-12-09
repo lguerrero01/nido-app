@@ -8,6 +8,10 @@ export const routes: Routes = [
   { path: 'tienda', loadComponent: () => import('./pages/store/store.page').then((m) => m.StorePage) },
   { path: 'comunidad', loadComponent: () => import('./pages/community/community.page').then((m) => m.CommunityPage) },
   {
+    path: 'comunidad/:id',
+    loadComponent: () => import('./pages/community/community.page').then((m) => m.CommunityPage),
+  },
+  {
     path: 'novedades',
     loadComponent: () => import('./pages/community/announcements.page').then((m) => m.AnnouncementsPage),
   },
@@ -29,6 +33,11 @@ export const routes: Routes = [
   { path: 'biblioteca', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
   { path: 'biblioteca/:slug', loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage) },
   // Con sesión
+  {
+    path: 'notificaciones',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/notifications/notifications.page').then((m) => m.NotificationsPage),
+  },
   {
     path: 'perfil',
     canActivate: [authGuard],

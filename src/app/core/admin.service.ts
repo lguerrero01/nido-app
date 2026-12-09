@@ -33,7 +33,7 @@ export class AdminService {
     const { data } = await this.db
       .from('subscriptions')
       .select(
-        `id, status, payment_reference, payment_method, amount_usd, created_at, ends_at, plan:membership_plans(name), ${CUSTOMER_COLUMNS}`,
+        `id, status, payment_reference, payment_method, amount_usd, created_at, starts_at, ends_at, cancel_at_period_end, plan:membership_plans(name), ${CUSTOMER_COLUMNS}`,
       )
       .eq('status', status)
       .order('created_at', { ascending: false })

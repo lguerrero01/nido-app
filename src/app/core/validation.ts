@@ -5,6 +5,12 @@ export const MAX_PRICE = 9_999_999_999.99;
 export const MAX_INTEGER = 2_147_483_647;
 export const MAX_RATE = 1_000_000_000;
 
+export function usernameError(value: string | null | undefined): string | null {
+  return /^[A-Za-z0-9._]{3,24}$/.test(value?.trim() ?? '')
+    ? null
+    : 'Usa de 3 a 24 caracteres: letras sin tilde, números, puntos o guiones bajos.';
+}
+
 export function textError(value: string | null | undefined, max: number, min = 0): string | null {
   const length = Array.from((value ?? '').trim()).length;
   if (length < min) return min === 1 ? 'Completa este campo.' : `Ingresa al menos ${min} caracteres.`;

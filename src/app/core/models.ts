@@ -138,15 +138,20 @@ export type Customer = Pick<Profile, 'full_name' | 'username' | 'company_name' |
 export const CUSTOMER_COLUMNS = 'user:profiles(full_name, username, company_name, phone)';
 export const customerName = (u: Customer): string => u.company_name || u.full_name || u.username || 'Sin nombre';
 
-export interface AdminSubscription {
+export interface MembershipPeriod {
   id: string;
   status: SubscriptionStatus;
+  starts_at: string | null;
+  ends_at: string | null;
+  cancel_at_period_end: boolean;
+  plan: Pick<MembershipPlan, 'name'>;
+}
+
+export interface AdminSubscription extends MembershipPeriod {
   payment_reference: string | null;
   payment_method: string | null;
   amount_usd: number;
   created_at: string;
-  ends_at: string | null;
-  plan: Pick<MembershipPlan, 'name'>;
   user: Customer;
 }
 

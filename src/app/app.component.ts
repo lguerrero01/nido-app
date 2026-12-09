@@ -23,6 +23,7 @@ import {
   logOutOutline,
   medkitOutline,
   megaphoneOutline,
+  notificationsOutline,
   peopleOutline,
   personCircleOutline,
   receiptOutline,
@@ -43,6 +44,7 @@ import { AnnouncementsService } from './core/announcements.service';
 import { AuthService } from './core/auth.service';
 import { ExitConfirmationService } from './core/exit-confirmation.service';
 import { COMMON_PAGES, SERVICE_LINKS } from './core/nav';
+import { NotificationsService } from './core/notifications.service';
 import { OrderNotificationsService } from './core/order-notifications.service';
 import { PwaInstallService } from './core/pwa-install.service';
 import { PwaUpdateService } from './core/pwa-update.service';
@@ -69,6 +71,7 @@ addIcons({
   logOutOutline,
   medkitOutline,
   megaphoneOutline,
+  notificationsOutline,
   peopleOutline,
   personCircleOutline,
   receiptOutline,
@@ -114,6 +117,8 @@ export class AppComponent {
   readonly pwaInstall = inject(PwaInstallService);
   readonly announcements = inject(AnnouncementsService);
   readonly announcementsUrl = COMMON_PAGES.announcements.url;
+  readonly notifications = inject(NotificationsService);
+  readonly notificationsUrl = '/notificaciones';
 
   constructor() {
     inject(ExitConfirmationService);
@@ -166,7 +171,10 @@ export class AppComponent {
     {
       title: 'Perfil',
       pages: this.auth.isLoggedIn()
-        ? [{ title: 'Mi perfil', url: '/perfil', icon: 'person-circle-outline' }]
+        ? [
+            { title: 'Notificaciones', url: this.notificationsUrl, icon: 'notifications-outline' },
+            { title: 'Mi perfil', url: '/perfil', icon: 'person-circle-outline' },
+          ]
         : [{ title: 'Ingresar / Registrarse', url: '/login', icon: 'log-in-outline', exact: false }],
     },
   ]);

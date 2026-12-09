@@ -1,21 +1,44 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonHeader, IonIcon } from '@ionic/angular';
+import { IonButton, IonContent, IonHeader, IonIcon, IonInput } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
 import { ExitConfirmationService } from '../../core/exit-confirmation.service';
 import { COMMON_PAGES } from '../../core/nav';
 import { OrderNotificationsService, unreadOrderLabel } from '../../core/order-notifications.service';
+import { ToastService } from '../../core/toast.service';
+import { usernameError } from '../../core/validation';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [IonButton, IonContent, IonHeader, IonIcon, RouterLink, ToolbarComponent],
+  imports: [IonButton, IonContent, IonHeader, IonIcon, IonInput, RouterLink, ToolbarComponent],
   template: `
     <ion-header><app-toolbar title="Perfil" /></ion-header>
     <ion-content class="ion-padding">
       <main class="max-w narrow nido-card">
         <h1>{{ name() }}</h1>
+        <form (submit)="saveUsername($event)">
+          <div class="form-group">
+            <ion-input
+              mode="md"
+              fill="outline"
+              label="Nombre de usuario"
+              labelPlacement="stacked"
+              autocomplete="username"
+              [maxlength]="24"
+              [disabled]="saving()"
+              [value]="username()"
+              (ionInput)="editUsername($event.detail.value ?? '')"
+            />
+            @if (error()) {
+              <p class="nido-field-error" role="alert">{{ error() }}</p>
+            }
+          </div>
+          <ion-button type="submit" expand="block" fill="outline" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar nombre de usuario' }}
+          </ion-button>
+        </form>
         @if (auth.trialLabel(); as trialLabel) {
           <p>{{ trialLabel }}</p>
         } @else {
@@ -59,6 +82,10 @@ export class ProfilePage {
   protected readonly auth = inject(AuthService);
   private readonly exitConfirmation = inject(ExitConfirmationService);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  protected readonly username = linkedSignal(() => this.auth.profile()?.username ?? '');
+  protected readonly saving = signal(false);
+  protected readonly error = signal('');
   protected readonly orders = COMMON_PAGES.orders;
   protected readonly buyback = COMMON_PAGES.buyback;
   protected readonly unreadCount = inject(OrderNotificationsService).unreadCount;
@@ -71,5 +98,33 @@ export class ProfilePage {
   protected async signOut(): Promise<void> {
     await this.exitConfirmation.signOut();
     if (!this.auth.isLoggedIn()) await this.router.navigateByUrl('/login', { replaceUrl: true });
+  }
+
+  protected editUsername(value: string): void {
+    this.username.set(value);
+    this.error.set('');
+  }
+
+  protected async saveUsername(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    if (this.saving()) return;
+    const username = this.username().trim();
+    const invalid = usernameError(username);
+    if (invalid) return this.error.set(invalid);
+
+    this.error.set('');
+    this.saving.set(true);
+    try {
+      await this.auth.updateUsername(username);
+      await this.toast.show('Nombre de usuario guardado.');
+    } catch (error) {
+      this.error.set(
+        (error as { code?: string })?.code === '23505'
+          ? 'Ese nombre de usuario ya está en uso. Elige otro.'
+          : 'No se pudo guardar el nombre de usuario. Intenta de nuevo.',
+      );
+    } finally {
+      this.saving.set(false);
+    }
   }
 }
