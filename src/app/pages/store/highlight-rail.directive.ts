@@ -2,6 +2,8 @@ import { Directive, effect, ElementRef, inject, input, signal } from '@angular/c
 
 import { REDUCED_MOTION } from '../../core/reduced-motion';
 
+const AUTO_ADVANCE_INTERVAL_MS = 6000;
+
 @Directive({
   selector: '[appHighlightRail]',
   host: {
@@ -26,7 +28,7 @@ export class HighlightRailDirective {
     effect((onCleanup) => {
       if (!this.appHighlightRail() || this.reducedMotion() || this.touching() || this.focused() || this.hovering())
         return;
-      const timer = window.setInterval(() => this.advance(), 3500);
+      const timer = window.setInterval(() => this.advance(), AUTO_ADVANCE_INTERVAL_MS);
       onCleanup(() => window.clearInterval(timer));
     });
   }
@@ -43,7 +45,7 @@ export class HighlightRailDirective {
     const rail = this.rail;
     const remaining = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
     if (remaining <= 2) {
-      if (rail.scrollLeft > 0) rail.scrollTo({ left: 0, behavior: 'instant' });
+      if (rail.scrollLeft > 0) rail.scrollTo({ left: 0, behavior: 'smooth' });
       return;
     }
 

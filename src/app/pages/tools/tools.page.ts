@@ -34,7 +34,7 @@ const DENSITIES = {
   ponedoras_pastoreo: { label: 'Ponedoras en pastoreo (área techada)', value: 4 },
 } as const;
 
-/** Una calculadora con tres modos: conversión alimenticia, capacidad de galpón y rentabilidad. */
+/** Calculadora de capacidad de galpón. */
 @Component({
   selector: 'app-tools',
   imports: [
@@ -95,11 +95,12 @@ export class ToolsPage {
 
   readonly exchange = inject(CurrencyService);
   readonly modes: readonly { value: Mode; title: string }[] = [
-    { value: 'conversion', title: 'Conversión alimenticia' },
     { value: 'galpon', title: 'Capacidad de galpón' },
-    { value: 'rentabilidad', title: 'Rentabilidad' },
+    // Conversión y rentabilidad están deshabilitadas temporalmente.
+    // { value: 'conversion', title: 'Conversión alimenticia' },
+    // { value: 'rentabilidad', title: 'Rentabilidad' },
   ];
-  readonly mode = signal<Mode>('conversion');
+  readonly mode = signal<Mode>('galpon');
   readonly activeTitle = computed(() => {
     const mode = this.mode();
     return this.modes.find((option) => option.value === mode)?.title ?? '';

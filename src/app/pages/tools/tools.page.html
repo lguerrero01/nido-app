@@ -2,6 +2,7 @@
 <ion-content class="ion-padding">
   <div class="max-w narrow nido-card">
     <h1 class="nido-section-title">Herramientas</h1>
+    @if (modes.length > 1) {
     <ion-segment
       class="lib-tabs"
       mode="ios"
@@ -13,11 +14,9 @@
       <ion-segment-button [value]="option.value"><ion-label>{{ option.title }}</ion-label></ion-segment-button>
       }
     </ion-segment>
-    @for (title of [activeTitle()]; track title) {
+    } @for (title of [activeTitle()]; track title) {
     <h2 class="tool-title" aria-live="polite" animate.enter="nido-enter">{{ title }}</h2>
-    }
-
-    @switch (mode()) { @case ('conversion') {
+    } @switch (mode()) { @case ('conversion') {
     <ng-container *ngTemplateOutlet="fields; context: { $implicit: fcrFields }" />
     <ion-card class="nido-card"
       ><ion-card-content>

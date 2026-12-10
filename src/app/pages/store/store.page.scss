@@ -289,7 +289,7 @@
   margin-inline: 0;
   padding-inline: var(--nido-highlight-inset);
   scroll-padding-inline: var(--nido-highlight-inset);
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
 }
 .nido-highlight-card {
   scroll-snap-align: start;
