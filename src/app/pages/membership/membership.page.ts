@@ -1,17 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal, viewChild } from '@angular/core';
-import {
-  AlertController,
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardTitle,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonText,
-} from '@ionic/angular';
+import { AlertController, IonButton, IonContent, IonHeader, IonInput, IonText } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
 import { CatalogService } from '../../core/catalog.service';
@@ -30,10 +19,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     SkeletonComponent,
     IonHeader,
     IonContent,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
     IonButton,
     IonInput,
     IonText,
@@ -52,16 +37,21 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           @let cancellation = data.paid?.cancel_at_period_end;
           @let queued = data.current && data.paid?.id !== data.current.id ? data.paid : null;
           @if (summary(); as state) {
-            <section class="nido-card membership-state" aria-labelledby="membership-status">
-              <h2 id="membership-status">{{ state.label }}</h2>
+            <section class="nido-inset" aria-labelledby="membership-status">
+              <h2
+                id="membership-status"
+                class="nido-badge nido-status"
+                [class.active]="state.active"
+                [class.trial]="state.trial"
+              >
+                {{ state.label }}
+                @if (state.endsAt) {
+                  · {{ state.endsAt | date: 'dd/MM/yyyy' }} · {{ state.days }}
+                  {{ state.days === 1 ? 'día restante' : 'días restantes' }}
+                }
+              </h2>
               @if (state.plan) {
                 <p>Plan {{ state.plan }}</p>
-              }
-              @if (state.endsAt) {
-                <p>
-                  Vencimiento el {{ state.endsAt | date: 'dd/MM/yyyy' }} · {{ state.days }}
-                  {{ state.days === 1 ? 'día restante' : 'días restantes' }}
-                </p>
               }
               @if (data.current && cancellation) {
                 <p>Se cancela el {{ data.paid?.ends_at | date: 'dd/MM/yyyy' }}</p>
@@ -79,7 +69,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 <p>El pago anterior fue rechazado. Puedes enviar una nueva referencia.</p>
               }
               @if (data.current) {
-                <ion-button fill="clear" [disabled]="busy()" (click)="setCancellation(!cancellation)">
+                <ion-button fill="outline" [disabled]="busy()" (click)="setCancellation(!cancellation)">
                   {{ cancellation ? 'Deshacer cancelación' : 'Cancelar renovación' }}
                 </ion-button>
               }
@@ -101,20 +91,19 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
             } @else if (plans.hasValue()) {
               <div class="nido-grid">
                 @for (p of plans.value(); track p.id) {
-                  <ion-card
-                    class="nido-card plan"
-                    animate.enter="nido-enter"
-                    [class.selected]="selected()?.id === p.id"
-                    (click)="selectPlan(p)"
-                    button
-                  >
-                    <ion-card-header
-                      ><ion-card-title>{{ p.name }}</ion-card-title></ion-card-header
+                  @let chosen = selected()?.id === p.id;
+                  <div class="nido-inset plan" [class.selected]="chosen">
+                    <h3>{{ p.name }}</h3>
+                    <p><app-price [usd]="p.price_usd" /> / {{ p.code === 'anual' ? 'año' : 'mes' }}</p>
+                    <ion-button
+                      [fill]="chosen ? 'solid' : 'outline'"
+                      [attr.aria-pressed]="chosen"
+                      [attr.aria-label]="chosen ? 'Seleccionado: ' + p.name : 'Elegir plan ' + p.name"
+                      [disabled]="busy() || membership.isLoading()"
+                      (click)="selectPlan(p)"
+                      >{{ chosen ? 'Seleccionado' : 'Elegir' }}</ion-button
                     >
-                    <ion-card-content
-                      ><app-price [usd]="p.price_usd" /> / {{ p.code === 'anual' ? 'año' : 'mes' }}</ion-card-content
-                    >
-                  </ion-card>
+                  </div>
                 }
               </div>
             }
@@ -165,20 +154,22 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     </ion-content>
   `,
   styles: `
-    .membership-state {
-      margin-block: 12px;
+    #membership-status {
+      margin: 0;
     }
     .plans-loading {
       --nido-skeleton-grid: repeat(auto-fill, minmax(160px, 1fr));
       --nido-skeleton-height: 108px;
       --nido-skeleton-gap: 12px;
     }
-    .selected {
-      outline: 3px solid var(--nido-wine);
-    }
     .plan {
-      margin: 4px;
-      padding: 0;
+      border: 2px solid var(--nido-border);
+    }
+    .plan h3 {
+      margin: 0;
+    }
+    .plan.selected {
+      border-color: var(--nido-wine);
     }
   `,
 })
@@ -212,7 +203,7 @@ export class MembershipPage {
             : period
               ? 'Vencida'
               : 'Sin membresía';
-    return { label, plan: trial ? 'de prueba' : period?.plan.name, endsAt, days };
+    return { active: !!current, trial: !!trial, label, plan: trial ? 'de prueba' : period?.plan.name, endsAt, days };
   });
 
   readonly plans = resource({ loader: () => this.catalog.plans() });

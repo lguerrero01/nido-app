@@ -15,7 +15,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     <ion-header><app-toolbar title="Notificaciones" back="/perfil" /></ion-header>
     <ion-content class="ion-padding">
       <main class="max-w narrow">
-        <h1 class="nido-section-title">Notificaciones</h1>
         @if (items.hasValue()) {
           <div class="notifications">
             @for (item of items.value().rows; track item.id) {

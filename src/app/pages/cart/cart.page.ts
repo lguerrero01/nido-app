@@ -35,7 +35,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     <ion-header><app-toolbar title="Carrito" back="/tienda" /></ion-header>
     <ion-content class="ion-padding">
       <main class="max-w narrow">
-        <h1 class="nido-section-title">Carrito</h1>
         @if (cart.items().length) {
           @for (i of cart.items(); track i.kind + ':' + i.id) {
             <article class="nido-card cart-row" animate.enter="nido-enter">

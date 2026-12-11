@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { IonButton } from '@ionic/angular';
+import { ActionSheetController, IonButton, IonIcon } from '@ionic/angular';
 
 import { AuthService } from '../../core/auth.service';
 import { communityError, CommunityService, feedPage, type Message } from '../../core/community.service';
@@ -9,11 +9,12 @@ import { loginUrl } from '../../core/guards';
 import { ToastService } from '../../core/toast.service';
 import { textError } from '../../core/validation';
 import { RelativeDatePipe } from '../../shared/community-ui';
+import { initials } from '../../shared/initials';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 
 @Component({
   selector: 'app-community-feed',
-  imports: [FormsModule, IonButton, RelativeDatePipe, RouterLink, SkeletonComponent],
+  imports: [FormsModule, IonButton, IonIcon, RelativeDatePipe, RouterLink, SkeletonComponent],
   templateUrl: './community-feed.component.html',
   styleUrl: '../../shared/community.scss',
 })
@@ -22,6 +23,8 @@ export class CommunityFeedComponent {
     return textError(this.draft(), this.postId() ? 1000 : 2000, this.postId() ? 1 : 3);
   }
 
+  protected readonly initials = initials;
+  private readonly actionSheet = inject(ActionSheetController);
   private readonly community = inject(CommunityService);
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
@@ -52,8 +55,16 @@ export class CommunityFeedComponent {
     this.openThreads.set(threads);
   }
 
-  protected report(id: string): void {
-    void this.community.report(this.type(), id);
+  protected async messageActions(id: string): Promise<void> {
+    const menu = await this.actionSheet.create({
+      header: this.postId() ? 'Opciones del comentario' : 'Opciones de la publicación',
+      buttons: [
+        { text: 'Reportar', role: 'report' },
+        { text: 'Cancelar', role: 'cancel' },
+      ],
+    });
+    await menu.present();
+    if ((await menu.onDidDismiss()).role === 'report') await this.community.report(this.type(), id);
   }
 
   protected async loadMore(): Promise<void> {

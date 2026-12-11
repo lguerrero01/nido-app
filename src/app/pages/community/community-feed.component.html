@@ -35,13 +35,28 @@
   } @else {
     @for (message of page().rows; track message.id) {
       <article class="nido-card" animate.enter="nido-enter">
-        <div class="nido-community-meta">
-          <strong>{{ message.author_name }}</strong>
-          @if (message.author_is_admin) {
-            <span class="nido-official-badge">Oficial</span>
+        <header class="post-header">
+          <span class="nido-avatar" aria-hidden="true">{{ initials(message.author_name) }}</span>
+          <div class="nido-community-meta">
+            <strong>{{ message.author_name }}</strong>
+            @if (message.author_is_admin) {
+              <span class="nido-official-badge">Oficial</span>
+            }
+            <time [attr.datetime]="message.created_at">{{ message.created_at | nidoRelativeDate }}</time>
+          </div>
+          @if (auth.session(); as session) {
+            @if (message.user_id !== session.user.id) {
+              <ion-button
+                fill="clear"
+                aria-haspopup="dialog"
+                [attr.aria-label]="postId() ? 'Opciones del comentario' : 'Opciones de la publicación'"
+                (click)="messageActions(message.id)"
+              >
+                <ion-icon slot="icon-only" name="ellipsis-horizontal" aria-hidden="true" />
+              </ion-button>
+            }
           }
-          <time [attr.datetime]="message.created_at">{{ message.created_at | nidoRelativeDate }}</time>
-        </div>
+        </header>
         <p class="nido-community-body">{{ message.body }}</p>
         <div class="nido-community-actions">
           @if (!postId()) {
@@ -52,7 +67,7 @@
               [attr.aria-controls]="'comentarios-' + message.id"
               (click)="toggleComments(message.id)"
             >
-              {{ openThreads().has(message.id) ? 'Ocultar comentarios' : 'Ver comentarios' }}
+              {{ openThreads().has(message.id) ? 'Ocultar comentarios' : 'Comentar' }}
             </ion-button>
           }
           @if (auth.session(); as session) {
@@ -60,8 +75,6 @@
               <ion-button size="small" fill="clear" color="danger" [disabled]="busy()" (click)="remove(message)">
                 {{ postId() ? 'Borrar mi comentario' : 'Borrar mi publicación' }}
               </ion-button>
-            } @else {
-              <ion-button size="small" fill="clear" (click)="report(message.id)">Reportar</ion-button>
             }
           }
         </div>

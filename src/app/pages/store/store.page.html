@@ -60,7 +60,7 @@
       }
     </section>
     } @if (featured(); as news) {
-    <aside class="nido-card nido-store-news max-w" aria-label="Comunicado" animate.enter="nido-enter">
+    <aside class="nido-card nido-accent nido-store-news max-w" aria-label="Comunicado" animate.enter="nido-enter">
       <ion-icon name="megaphone-outline" aria-hidden="true" />
       <div class="news-copy">
         <strong>{{ news.title }}</strong>
@@ -192,7 +192,7 @@
       </div>
 
       @if (error()) {
-      <p class="nido-card danger" role="alert">No se pudo cargar la tienda. Revisa tu conexión e intenta de nuevo.</p>
+      <p class="nido-card" role="alert">No se pudo cargar la tienda. Revisa tu conexión e intenta de nuevo.</p>
       } @else if (loading()) {
       <app-skeleton variant="grid" class="catalog-loading" thumbnail [count]="6" label="Cargando productos y aves" />
       } @else if (!filteredBirds().length && !filteredProducts().length) {

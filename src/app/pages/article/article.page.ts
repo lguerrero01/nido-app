@@ -20,7 +20,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
             @if (a.cover_image) {
               <img class="cover" [src]="a.cover_image" [alt]="a.title" decoding="async" />
             }
-            <h1 class="nido-section-title">{{ a.title }}</h1>
             <div class="body">{{ a.body }}</div>
             @if (a.images.length) {
               <div class="gallery">

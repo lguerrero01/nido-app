@@ -56,7 +56,7 @@
       <h2 class="nido-section-title">Registro semanal</h2>
       <ul class="week-list">
         @for (row of stats.rows; track row.week) {
-        <li [class.current]="row.week === current()">
+        <li [class.nido-accent]="row.week === current()">
           <button
             type="button"
             class="week-toggle"
@@ -129,7 +129,7 @@
       } @if (alerts.isLoading()) {
       <app-skeleton variant="row" [count]="2" label="Cargando alertas" />
       } @else if (alerts.hasValue()) { @for (alert of alerts.value(); track alert.id) {
-      <article>
+      <article class="nido-inset nido-accent">
         <h3>{{ alert.week === null ? 'Todo el lote' : 'Semana ' + alert.week }}</h3>
         <time [attr.datetime]="alert.created_at">{{ alert.created_at | date: 'short' }}</time>
         <p class="alert-message">{{ alert.message }}</p>

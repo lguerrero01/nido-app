@@ -46,13 +46,12 @@
         }
       </ion-select>
     </div>
-    <ion-card class="nido-card"
-      ><ion-card-content>
-        Área: {{ validFields(galponFields) ? (area() | number: '1.0-1') : '—' }} m²
-        <div class="big">{{ validFields(galponFields) ? (capacity() | number) : '—' }} aves</div>
-        Capacidad máxima recomendada.
-      </ion-card-content></ion-card
-    >
+    <div class="nido-inset" role="status">
+      @if (validFields(galponFields)) { Área: {{ area() | number: '1.0-1' }} m²
+      <div class="big">{{ capacity() | number }} aves</div>
+      Capacidad máxima recomendada. } @else if (!galponComplete()) { Ingresa largo y ancho } @else { Revisa las medidas
+      ingresadas. }
+    </div>
     } @case ('rentabilidad') {
     <ng-container *ngTemplateOutlet="fields; context: { $implicit: rFields }" />
     <ion-card class="nido-card"
@@ -81,9 +80,14 @@
         [class.ion-invalid]="!!fieldError(f)"
         labelPlacement="stacked"
         [label]="f.label"
+        [placeholder]="f.placeholder ?? ''"
         [ngModel]="fieldValue(f)"
         (ngModelChange)="setValue(f, $event)"
-      />
+      >
+        @if (f.unit) {
+        <span slot="end" aria-hidden="true">{{ f.unit }}</span>
+        }
+      </ion-input>
     </div>
   </ng-template>
   <ng-template #fields let-list>

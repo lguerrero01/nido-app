@@ -17,7 +17,7 @@ import { SkeletonComponent } from './skeleton.component';
         <div class="identity" [class.with-back]="back()">
           @if (back()) {
             <ion-back-button [defaultHref]="back()" text="" aria-label="Volver" />
-            <span class="page-title" [title]="title()">{{ title() }}</span>
+            <h1 class="page-title">{{ title() }}</h1>
           } @else {
             <a class="logo-box" routerLink="/tienda" aria-label="Nido, ir a la tienda">
               <span class="logo-icon">
@@ -116,15 +116,8 @@ import { SkeletonComponent } from './skeleton.component';
       }
     }
     .page-title {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      line-height: 1.1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .with-back .page-title {
+      margin: 0;
+      overflow-wrap: anywhere;
       font:
         500 clamp(0.85rem, 3vw, 1.1rem)/1.2 Rubik,
         sans-serif;

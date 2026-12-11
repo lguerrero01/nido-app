@@ -29,6 +29,8 @@ interface Field {
   value: WritableSignal<number>;
   max?: number;
   decimals?: number;
+  unit?: string;
+  placeholder?: string;
 }
 
 /** Densidades orientativas (aves/m²). Ajustar según clima y manejo. */
@@ -82,11 +84,12 @@ export class ToolsPage {
   readonly maxValue = 1_000_000_000;
 
   fieldError(field: Field): string | null {
+    if (field.unit && this.fieldValue(field) === null) return null;
     return numberError(field.value(), 0, field.max ?? this.maxValue, field.decimals);
   }
 
   validFields(fields: Field[]): boolean {
-    return fields.every((field) => !this.fieldError(field));
+    return fields.every((field) => this.fieldValue(field) !== null && !this.fieldError(field));
   }
 
   setValue(field: Field, value: number | string | null): void {
@@ -136,12 +139,13 @@ export class ToolsPage {
   });
 
   // Capacidad de galpón
-  readonly length = signal(0);
-  readonly width = signal(0);
+  readonly length = signal(NaN);
+  readonly width = signal(NaN);
   readonly galponFields: Field[] = [
-    { label: 'Largo (m)', value: this.length },
-    { label: 'Ancho (m)', value: this.width },
+    { label: 'Largo (m)', value: this.length, unit: 'm', placeholder: 'Ej. 20' },
+    { label: 'Ancho (m)', value: this.width, unit: 'm', placeholder: 'Ej. 8' },
   ];
+  readonly galponComplete = computed(() => this.galponFields.every((field) => this.fieldValue(field) !== null));
   readonly densityKey = signal<keyof typeof DENSITIES>('engorde');
   readonly area = computed(() => this.length() * this.width());
   readonly capacity = computed(() => Math.floor(this.area() * DENSITIES[this.densityKey()].value));

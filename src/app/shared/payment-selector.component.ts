@@ -42,7 +42,7 @@ import { SkeletonComponent } from './skeleton.component';
         </ion-select>
       </div>
       @if (selected(); as method) {
-        <section animate.enter="nido-enter" class="nido-card" aria-label="Datos de destino">
+        <section animate.enter="nido-enter" class="nido-inset" aria-label="Datos de destino">
           @if (method.kind === 'binance') {
             <p><strong>Monto a pagar:</strong> {{ usd() | number: '1.2-2' }} USDT</p>
           } @else if (rate(); as bcv) {

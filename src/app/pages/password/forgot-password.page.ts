@@ -15,7 +15,6 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     <ion-header><app-toolbar title="Recuperar contraseña" back="/login" /></ion-header>
     <ion-content class="ion-padding">
       <form class="max-w narrow nido-card" (ngSubmit)="submit()">
-        <h1 class="nido-section-title">Recuperar contraseña</h1>
         @if (sent()) {
           <p role="status">
             Si existe una cuenta con ese correo, te enviamos un enlace para crear una nueva contraseña. Revisa también

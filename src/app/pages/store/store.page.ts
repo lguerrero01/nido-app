@@ -185,8 +185,8 @@ export class StorePage {
         ...(product.is_offer ? catalogDiscount(product) : undefined),
         badge: product.category,
         description: product.description,
-        subtitle: product.brand,
-        addLabel: `Agregar al carrito: ${product.name}`,
+        subtitle: /[\p{L}\p{N}]/u.test(product.brand ?? '') ? product.brand?.trim() || null : null,
+        addLabel: `Agregar ${product.name} al carrito`,
       } satisfies StoreCard,
     })),
   );
@@ -230,7 +230,7 @@ export class StorePage {
           badge: 'Aves',
           description: bird.description,
           subtitle: `${bird.age_weeks} semanas${vaccines}`,
-          addLabel: `Agregar al carrito: ${bird.breed}`,
+          addLabel: `Agregar ${bird.breed} al carrito`,
         };
       });
   });

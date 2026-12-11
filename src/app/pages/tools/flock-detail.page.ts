@@ -82,9 +82,6 @@ import { FlocksService } from './flocks.service';
     .week-toggle > span {
       margin-inline-start: auto;
     }
-    .current {
-      border-inline-start: 4px solid var(--ion-color-primary);
-    }
     .flag {
       color: var(--ion-color-warning-contrast);
       background: var(--ion-color-warning);
@@ -93,6 +90,9 @@ import { FlocksService } from './flocks.service';
     }
     .week-panel {
       padding: 8px 12px;
+    }
+    .nido-inset + .nido-inset {
+      margin-top: 8px;
     }
     .alert-form {
       display: grid;

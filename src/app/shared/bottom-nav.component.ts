@@ -65,7 +65,7 @@ import { OrderNotificationsService, unreadOrderLabel } from '../core/order-notif
       color: var(--nido-muted-on-dark);
       text-align: center;
       text-decoration: none;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-weight: 700;
       line-height: 1.2;
     }
@@ -80,6 +80,12 @@ import { OrderNotificationsService, unreadOrderLabel } from '../core/order-notif
       position: relative;
       font-size: 1.25rem;
       margin-bottom: 2px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .active .b-nav-icon {
+      background: var(--nido-cream);
+      color: var(--nido-wine);
     }
     ion-icon {
       display: block;
@@ -111,7 +117,7 @@ export class BottomNavComponent {
         title: 'Perfil',
         url: loggedIn ? '/perfil' : '/login',
         icon: 'person-circle-outline',
-        match: loggedIn ? ['/perfil', '/membresia', '/pedidos'] : ['/login', '/registro'],
+        match: loggedIn ? ['/perfil', '/membresia', '/pedidos', '/notificaciones'] : ['/login', '/registro'],
       },
     ];
     return items.map((item) => ({

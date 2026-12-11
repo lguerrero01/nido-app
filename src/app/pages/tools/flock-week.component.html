@@ -18,6 +18,7 @@
               fill="outline"
               [name]="field.key"
               type="number"
+              [inputmode]="'decimals' in field ? 'numeric' : 'decimal'"
               [min]="field.min"
               [max]="field.key === 'mortality' ? maxMortality() : field.max"
               [step]="'decimals' in field ? '1' : 'any'"

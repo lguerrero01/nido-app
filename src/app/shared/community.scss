@@ -17,6 +17,20 @@
   overflow-wrap: anywhere;
 }
 
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.post-header .nido-community-meta {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.post-header ion-button {
+  flex: none;
+  margin: 0;
+}
 .nido-community-meta {
   display: flex;
   flex-wrap: wrap;

@@ -45,7 +45,8 @@ export class AuthService {
   readonly suspensionNotice = signal(false);
   /** Prueba, membresía activa o admin (función SQL has_full_access). */
   readonly hasFullAccess = signal(false);
-  private readonly trialDays = signal(0);
+  private readonly remainingTrialDays = signal(0);
+  readonly trialDays = this.remainingTrialDays.asReadonly();
   readonly trialLabel = computed(() => {
     const days = this.trialDays();
     if (!days) return '';
@@ -66,7 +67,7 @@ export class AuthService {
     if (userChanged) {
       if (session) this.suspensionNotice.set(false);
       clearTimeout(this.trialTimer);
-      this.trialDays.set(0);
+      this.remainingTrialDays.set(0);
       this.profile.set(null);
       this.hasFullAccess.set(false);
     } else if (event !== 'TOKEN_REFRESHED' && event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN') {
@@ -100,14 +101,14 @@ export class AuthService {
     clearTimeout(this.trialTimer);
     const trialEndsAt = Date.parse(profile?.trial_ends_at ?? '');
     if (trialEndsAt > Date.now()) this.updateTrialDays(uid, trialEndsAt);
-    else this.trialDays.set(0);
+    else this.remainingTrialDays.set(0);
   }
 
   private updateTrialDays(uid: string, endsAt: number): void {
     const day = 24 * 60 * 60 * 1000;
     const remaining = endsAt - Date.now();
     const days = Math.max(0, Math.ceil(remaining / day));
-    this.trialDays.set(days);
+    this.remainingTrialDays.set(days);
     if (days > 0) {
       this.trialTimer = setTimeout(() => this.updateTrialDays(uid, endsAt), remaining - (days - 1) * day);
     } else {

@@ -21,7 +21,9 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     /></ion-header>
     <ion-content class="ion-padding">
       <main class="max-w">
-        <h1 class="nido-section-title">{{ current()?.name ?? 'Biblioteca Avícola Nido' }}</h1>
+        @if (!slug()) {
+          <h1 class="nido-section-title">Biblioteca Avícola Nido</h1>
+        }
         @if (sectionsRes.isLoading()) {
           <app-skeleton class="library-tabs-loading" variant="chips" [count]="4" label="Cargando secciones" />
         } @else if (sectionLinks().length) {
@@ -72,24 +74,25 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               animate.enter="nido-enter"
               [routerLink]="['/articulo', a.slug]"
             >
-              <img
-                [src]="a.cover_image || 'assets/brand/logo-vino-512.png'"
-                [class.placeholder]="!a.cover_image"
-                alt=""
-                [attr.loading]="$first ? null : 'lazy'"
-                decoding="async"
-                width="72"
-                height="41"
-              />
+              @if (a.cover_image) {
+                <img
+                  [src]="a.cover_image"
+                  alt=""
+                  [attr.loading]="$first ? null : 'lazy'"
+                  decoding="async"
+                  width="72"
+                  height="41"
+                />
+              } @else {
+                <span class="article-placeholder" aria-hidden="true">
+                  <ion-icon name="book-outline" />
+                </span>
+              }
               <span>
                 <strong>{{ a.title }}</strong>
-                <span class="nido-badge">
-                  @if (!auth.hasFullAccess()) {
-                    <ion-icon name="lock-closed-outline" aria-hidden="true" /> Membresía
-                  } @else {
-                    Artículo
-                  }
-                </span>
+                @if (!auth.hasFullAccess()) {
+                  <span class="nido-badge"><ion-icon name="lock-closed-outline" aria-hidden="true" /> Membresía</span>
+                }
               </span>
             </a>
           } @empty {
@@ -126,11 +129,11 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
       color: var(--nido-dark);
       text-decoration: none;
     }
-    .article-preview:hover,
     .lib-tab:not(.active):hover {
       color: var(--nido-wine);
     }
-    .article-preview img {
+    .article-preview img,
+    .article-placeholder {
       flex: 0 0 72px;
       width: 72px;
       aspect-ratio: 16 / 9;
@@ -138,10 +141,12 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
       object-position: center;
       border-radius: 8px;
     }
-    .article-preview img.placeholder {
-      object-fit: contain;
-      padding: 8px;
-      background: var(--nido-cream);
+    .article-placeholder {
+      display: grid;
+      place-items: center;
+      background: var(--ion-background-color);
+      color: var(--nido-brown);
+      font-size: 1.25rem;
     }
     .article-preview strong {
       display: block;

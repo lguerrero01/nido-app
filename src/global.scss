@@ -85,9 +85,19 @@ ion-item {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(168, 30, 46, 0.45);
+  outline: 3px solid var(--nido-wine);
   outline-offset: 2px;
 }
+ion-button::part(native):focus-visible,
+ion-item::part(native):focus-visible,
+ion-segment-button::part(native):focus-visible,
+ion-menu-button::part(native):focus-visible,
+ion-back-button::part(native):focus-visible {
+  outline: 3px solid var(--nido-wine);
+  outline-offset: -3px;
+}
+ion-button.button-solid:not(.ion-color)::part(native):focus-visible,
+ion-button.button-solid.ion-color-primary::part(native):focus-visible,
 .on-dark :focus-visible,
 .on-dark ion-button::part(native):focus-visible,
 .on-dark ion-menu-button::part(native):focus-visible,
@@ -128,7 +138,10 @@ ion-item {
   margin: 0;
 }
 /* Botones de solo ícono: área táctil mínima de 44px */
-ion-button:has(ion-icon[slot='icon-only']) {
+ion-button::part(native) {
+  min-height: 44px;
+}
+ion-button:has(ion-icon[slot='icon-only'])::part(native) {
   min-width: 44px;
 }
 
@@ -151,13 +164,41 @@ ion-button:has(ion-icon[slot='icon-only']) {
 .nido-card {
   background: var(--nido-surface);
   border-radius: 14px;
-  border-inline-start: 5px solid var(--nido-orange);
   padding: 14px;
   margin-bottom: 12px;
   box-shadow: var(--nido-shadow);
 }
-.nido-card.danger {
-  border-inline-start-color: var(--nido-red);
+.nido-accent {
+  border-inline-start: 5px solid var(--nido-orange);
+}
+.nido-inset {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--ion-background-color);
+}
+.nido-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--nido-cream);
+  color: var(--nido-wine);
+  font-weight: 700;
+}
+.nido-status {
+  display: inline-block;
+  background: var(--nido-status-neutral-bg);
+  color: var(--nido-status-neutral-text);
+}
+.nido-status.active {
+  background: var(--nido-status-active-bg);
+  color: var(--nido-status-active-text);
+}
+.nido-status.trial {
+  background: var(--nido-status-trial-bg);
+  color: var(--nido-status-trial-text);
 }
 .nido-card p {
   line-height: 1.5;
