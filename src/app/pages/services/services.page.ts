@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonHeader, IonText, IonTextarea } from '@ionic/angular';
 
 import { CatalogService } from '../../core/catalog.service';
@@ -11,7 +12,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
 /** Solicitud de servicio (asesoría, visitas, despachos, veterinaria) guardada en service_requests. */
 @Component({
   selector: 'app-services',
-  imports: [IonHeader, IonContent, IonTextarea, IonButton, IonText, FormsModule, ToolbarComponent],
+  imports: [IonHeader, IonContent, IonTextarea, IonButton, IonText, FormsModule, RouterLink, ToolbarComponent],
   template: `
     <ion-header><app-toolbar [title]="info().title" /></ion-header>
     <ion-content class="ion-padding">
@@ -19,7 +20,10 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         <h1 class="nido-section-title">{{ info().title }}</h1>
         <p>{{ info().intro }}</p>
         @if (sent()) {
-          <ion-text color="tertiary"><p>Recibimos tu solicitud. Te contactaremos pronto.</p></ion-text>
+          <ion-text color="tertiary"
+            ><p>Recibimos tu solicitud. Puedes ver las respuestas en Mis solicitudes.</p></ion-text
+          >
+          <ion-button fill="outline" routerLink="/servicios/solicitudes">Mis solicitudes</ion-button>
         } @else {
           @let fieldError = messageError();
           <div class="form-group">
@@ -45,11 +49,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               ><p>{{ error() }}</p></ion-text
             >
           }
-          <ion-button
-            expand="block"
-            class="ion-margin-top"
-            [disabled]="fieldError || sending()"
-            (click)="send()"
+          <ion-button expand="block" class="ion-margin-top" [disabled]="fieldError || sending()" (click)="send()"
             >Enviar solicitud</ion-button
           >
         }

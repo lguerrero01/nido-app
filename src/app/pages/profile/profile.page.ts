@@ -171,6 +171,7 @@ export class ProfilePage {
     { title: 'Ver membresía', url: '/membresia', icon: 'ribbon-outline' },
     COMMON_PAGES.buyback,
     this.orders,
+    { title: 'Mis solicitudes', url: '/servicios/solicitudes', icon: 'chatbubbles-outline' },
     { title: 'Notificaciones', url: '/notificaciones', icon: 'notifications-outline' },
     ...(this.auth.isAdmin() ? [{ title: 'Administración', url: '/admin', icon: 'settings-outline' }] : []),
   ]);

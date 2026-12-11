@@ -166,13 +166,23 @@ export interface AdminSubscription extends MembershipPeriod {
   user: Customer;
 }
 
-export interface AdminServiceRequest {
+export interface ServiceRequest {
   id: string;
   type: ServiceRequestType;
   message: string;
   status: RequestStatus;
   created_at: string;
+}
+
+export interface AdminServiceRequest extends ServiceRequest {
   user: Customer;
+}
+
+export interface ServiceRequestReply {
+  id: string;
+  author_is_admin: boolean;
+  body: string;
+  created_at: string;
 }
 
 export interface ExchangeRate {

@@ -75,6 +75,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tools/tools.page').then((m) => m.ToolsPage),
   },
   {
+    path: 'servicios/solicitudes',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/services/my-requests.page').then((m) => m.MyRequestsPage),
+  },
+  {
+    path: 'servicios/solicitudes/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/services/request-detail.page').then((m) => m.RequestDetailPage),
+  },
+  {
     path: 'servicios/:type',
     canActivate: [memberGuard],
     loadComponent: () => import('./pages/services/services.page').then((m) => m.ServicesPage),
@@ -126,6 +136,11 @@ export const routes: Routes = [
       {
         path: 'solicitudes',
         loadComponent: () => import('./pages/admin/admin-requests.page').then((m) => m.AdminRequestsPage),
+      },
+      {
+        path: 'solicitudes/:id',
+        data: { admin: true },
+        loadComponent: () => import('./pages/services/request-detail.page').then((m) => m.RequestDetailPage),
       },
       { path: 'tasa', loadComponent: () => import('./pages/admin/admin-rate.page').then((m) => m.AdminRatePage) },
       {

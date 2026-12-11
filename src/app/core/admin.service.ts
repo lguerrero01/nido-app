@@ -109,8 +109,15 @@ export class AdminService {
     return data as unknown as AdminServiceRequest[];
   }
 
-  async setRequestStatus(id: string, status: RequestStatus): Promise<void> {
-    await this.db.from('service_requests').update({ status }).eq('id', id).throwOnError();
+  async setRequestStatus(id: string, fromStatus: RequestStatus, status: RequestStatus): Promise<void> {
+    await this.db
+      .from('service_requests')
+      .update({ status })
+      .eq('id', id)
+      .eq('status', fromStatus)
+      .select('id')
+      .single()
+      .throwOnError();
   }
 
   async rates(): Promise<ExchangeRate[]> {
