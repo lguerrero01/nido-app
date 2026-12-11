@@ -12,6 +12,17 @@ export interface Profile {
   trial_ends_at: string | null;
 }
 
+export interface AdminUser extends Pick<Profile, 'id' | 'username' | 'full_name' | 'company_name' | 'phone'> {
+  suspended_at: string | null;
+  suspended_reason: string | null;
+  email: string | null;
+  role: UserRole | null;
+  created_at: string;
+  last_sign_in_at: string | null;
+  membership_status: 'activa' | 'prueba' | 'vencida' | 'ninguna';
+  membership_ends_at: string | null;
+}
+
 export const PRODUCT_CATEGORIES = [
   'aves',
   'alimentos',

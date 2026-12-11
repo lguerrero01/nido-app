@@ -65,6 +65,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/article/article.page').then((m) => m.ArticlePage),
   },
   {
+    path: 'herramientas/lotes/:id',
+    canActivate: [memberGuard],
+    loadComponent: () => import('./pages/tools/flock-detail.page').then((m) => m.FlockDetailPage),
+  },
+  {
     path: 'herramientas',
     canActivate: [memberGuard],
     loadComponent: () => import('./pages/tools/tools.page').then((m) => m.ToolsPage),
@@ -81,6 +86,19 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     children: [
       { path: '', loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage) },
+      {
+        path: 'lotes',
+        loadComponent: () => import('./pages/admin/admin-flocks.page').then((m) => m.AdminFlocksPage),
+      },
+      {
+        path: 'lotes/:id',
+        data: { admin: true },
+        loadComponent: () => import('./pages/tools/flock-detail.page').then((m) => m.FlockDetailPage),
+      },
+      {
+        path: 'usuarios',
+        loadComponent: () => import('./pages/admin/admin-users.page').then((m) => m.AdminUsersPage),
+      },
       {
         path: 'comunicados',
         loadComponent: () => import('./pages/admin/admin-announcements.page').then((m) => m.AdminAnnouncementsPage),

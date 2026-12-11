@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import type { Session } from '@supabase/supabase-js';
 
 import type { Profile } from './models';
@@ -36,9 +37,12 @@ export const authErrorMessage = (e: unknown, fallback = 'Algo salió mal. Intent
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly db = inject(SupabaseService).client;
+  private readonly router = inject(Router);
+  private userDataLoaded = Promise.resolve();
 
   readonly session = signal<Session | null>(null);
   readonly profile = signal<Profile | null>(null);
+  readonly suspensionNotice = signal(false);
   /** Prueba, membresía activa o admin (función SQL has_full_access). */
   readonly hasFullAccess = signal(false);
   private readonly trialDays = signal(0);
@@ -56,29 +60,47 @@ export class AuthService {
   /** Resuelve cuando se conocen la sesión inicial y los datos del usuario. */
   readonly ready = new Promise<void>((r) => (this.resolveReady = r));
 
-  private readonly init = this.db.auth.onAuthStateChange((_event, session) => {
+  private readonly init = this.db.auth.onAuthStateChange((event, session) => {
     const userChanged = session?.user.id !== this.session()?.user.id;
     this.session.set(session);
-    if (!userChanged) return this.resolveReady(); // p. ej. TOKEN_REFRESHED
-    clearTimeout(this.trialTimer);
-    this.trialDays.set(0);
-    this.profile.set(null);
-    this.hasFullAccess.set(false);
+    if (userChanged) {
+      if (session) this.suspensionNotice.set(false);
+      clearTimeout(this.trialTimer);
+      this.trialDays.set(0);
+      this.profile.set(null);
+      this.hasFullAccess.set(false);
+    } else if (event !== 'TOKEN_REFRESHED' && event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN') {
+      return;
+    }
+    if (!session) return this.resolveReady();
+    const uid = session.user.id;
     // Fuera del callback para no bloquear el lock interno de supabase-js.
-    setTimeout(() => this.loadUserData(session?.user.id).finally(() => this.resolveReady()));
+    this.userDataLoaded = new Promise<void>((resolve) => setTimeout(resolve))
+      .then(() => this.loadUserData(uid))
+      .finally(() => this.resolveReady());
   });
 
-  private async loadUserData(uid: string | undefined): Promise<void> {
-    if (!uid) return;
-    const [{ data: profile }, { data: access }] = await Promise.all([
+  private async loadUserData(uid: string): Promise<void> {
+    if (this.session()?.user.id !== uid) return;
+    const [{ data: profile }, { data: access }, { data: suspended }] = await Promise.all([
       this.db.from('profiles').select('*').eq('id', uid).single(),
       this.db.rpc('has_full_access'),
+      this.db.rpc('is_suspended'),
     ]);
     if (this.session()?.user.id !== uid) return;
+    if (suspended) {
+      if (this.suspensionNotice()) return;
+      this.suspensionNotice.set(true);
+      await this.db.auth.signOut({ scope: 'local' });
+      void this.router.navigateByUrl('/login');
+      return;
+    }
     this.profile.set(profile);
     this.hasFullAccess.set(!!access);
+    clearTimeout(this.trialTimer);
     const trialEndsAt = Date.parse(profile?.trial_ends_at ?? '');
     if (trialEndsAt > Date.now()) this.updateTrialDays(uid, trialEndsAt);
+    else this.trialDays.set(0);
   }
 
   private updateTrialDays(uid: string, endsAt: number): void {
@@ -94,7 +116,9 @@ export class AuthService {
   }
 
   async signIn(email: string, password: string): Promise<void> {
+    this.suspensionNotice.set(false);
     await this.db.auth.signInWithPassword({ email, password }).then(throwIfError);
+    await this.userDataLoaded;
   }
 
   async updateUsername(username: string): Promise<void> {

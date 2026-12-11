@@ -1,7 +1,9 @@
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import type { WritableSignal } from '@angular/core';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
   IonCard,
   IonCardContent,
@@ -19,7 +21,9 @@ import { CurrencyService } from '../../core/currency.service';
 import { numberError } from '../../core/validation';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
-type Mode = 'conversion' | 'galpon' | 'rentabilidad';
+import { FlockListComponent } from './flock-list.component';
+
+type Mode = 'conversion' | 'galpon' | 'rentabilidad' | 'lotes';
 interface Field {
   label: string;
   value: WritableSignal<number>;
@@ -52,6 +56,7 @@ const DENSITIES = {
     NgTemplateOutlet,
     DecimalPipe,
     ToolbarComponent,
+    FlockListComponent,
   ],
   templateUrl: 'tools.page.html',
   styles: `
@@ -94,13 +99,20 @@ export class ToolsPage {
   }
 
   readonly exchange = inject(CurrencyService);
+  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+  private readonly flocks = viewChild(FlockListComponent);
   readonly modes: readonly { value: Mode; title: string }[] = [
     { value: 'galpon', title: 'Capacidad de galpón' },
     // Conversión y rentabilidad están deshabilitadas temporalmente.
     // { value: 'conversion', title: 'Conversión alimenticia' },
     // { value: 'rentabilidad', title: 'Rentabilidad' },
+    { value: 'lotes', title: 'Registro de lotes' },
   ];
-  readonly mode = signal<Mode>('galpon');
+  readonly mode = linkedSignal<Mode>(() => (this.query().get('modo') === 'lotes' ? 'lotes' : 'galpon'));
+
+  ionViewWillEnter(): void {
+    this.flocks()?.refresh();
+  }
   readonly activeTitle = computed(() => {
     const mode = this.mode();
     return this.modes.find((option) => option.value === mode)?.title ?? '';

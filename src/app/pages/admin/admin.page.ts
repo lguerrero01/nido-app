@@ -41,6 +41,8 @@ addIcons({ eggOutline, imagesOutline, receiptOutline });
 })
 export class AdminPage {
   readonly sections = [
+    { title: 'Usuarios', path: 'usuarios', icon: 'people-outline' },
+    { title: 'Registro de lotes', path: 'lotes', icon: 'egg-outline' },
     { title: 'Membresías y pagos', path: 'membresias', icon: 'ribbon-outline' },
     { title: 'Métodos de pago', path: 'pagos', icon: 'cash-outline' },
     { title: 'Solicitudes de servicio', path: 'solicitudes', icon: 'chatbubbles-outline' },

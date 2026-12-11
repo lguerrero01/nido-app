@@ -75,7 +75,11 @@ const REMEMBERED_EMAIL = 'nido.login.email';
         <ion-checkbox name="rememberEmail" [ngModel]="rememberEmail" (ngModelChange)="setRememberEmail($event)">
           Recordar mi correo
         </ion-checkbox>
-        @if (error()) {
+        @if (auth.suspensionNotice()) {
+          <ion-text color="danger">
+            <p>Tu cuenta está suspendida. <a routerLink="/contacto">Escríbenos</a> para más información.</p>
+          </ion-text>
+        } @else if (error()) {
           <ion-text color="danger"
             ><p>{{ error() }}</p></ion-text
           >
@@ -92,7 +96,7 @@ export class LoginPage {
   readonly emailError = emailError;
   readonly passwordError = passwordError;
 
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
   /** Ruta a la que volver tras ingresar (query param ?next=). */
@@ -116,6 +120,7 @@ export class LoginPage {
     this.error.set('');
     try {
       await this.auth.signIn(normalizeEmail(this.email), this.password);
+      if (this.auth.suspensionNotice()) return;
       if (this.rememberEmail) localStorage.setItem(REMEMBERED_EMAIL, normalizeEmail(this.email));
       this.router.navigateByUrl(this.next() || '/tienda');
     } catch (e) {

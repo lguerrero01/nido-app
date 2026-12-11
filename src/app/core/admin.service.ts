@@ -9,6 +9,7 @@ import type {
   BannerInput,
   BirdInput,
   AdminSubscription,
+  AdminUser,
   ExchangeRate,
   Product,
   RequestStatus,
@@ -28,6 +29,28 @@ const ARTICLE_COLUMNS = 'id, section_id, slug, title, cover_image, images, body,
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly db = inject(SupabaseService).client;
+
+  async users(): Promise<AdminUser[]> {
+    const users: AdminUser[] = [];
+    // PostgREST limita la cantidad de filas por respuesta.
+    const pageSize = 500;
+    while (true) {
+      const { data } = await this.db
+        .rpc('admin_list_users')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(users.length, users.length + pageSize - 1)
+        .throwOnError();
+      if (data.length === 0) return users;
+      users.push(...data);
+    }
+  }
+
+  async setSuspended(id: string, suspended: boolean, reason: string | null): Promise<void> {
+    await this.db
+      .rpc('admin_set_suspended', { p_user_id: id, p_suspended: suspended, p_reason: reason })
+      .throwOnError();
+  }
 
   async subscriptions(status: SubscriptionStatus): Promise<AdminSubscription[]> {
     const { data } = await this.db

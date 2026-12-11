@@ -16,7 +16,9 @@
     </ion-segment>
     } @for (title of [activeTitle()]; track title) {
     <h2 class="tool-title" aria-live="polite" animate.enter="nido-enter">{{ title }}</h2>
-    } @switch (mode()) { @case ('conversion') {
+    } @switch (mode()) { @case ('lotes') {
+    <app-flock-list />
+    } @case ('conversion') {
     <ng-container *ngTemplateOutlet="fields; context: { $implicit: fcrFields }" />
     <ion-card class="nido-card"
       ><ion-card-content>

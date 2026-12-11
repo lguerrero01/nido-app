@@ -1,0 +1,570 @@
+DATOS INICIALES DEL LOTE (PONEDORAS)
+
+· F echa de llegada del lote: [ ]
+· E dad al llegar (en semanas): [ ]
+· Estado en que llegaron las aves (ej. Excelente, Cansadas, Deshidratadas, Con bajas): [ ]
+· C antidad inicial de aves: [ ]
+
+PONEDORAS -- Record (Semana 1 A Semana 80)
+
+Semana 1
+· E tapa: Cría / Inicio
+· C onsumo de alimento ideal: 13 g/ave/día [ ]
+· C onsumo de agua ideal: 30 ml/ave/día [ ]
+· Temperatura ideal: 32°C ­ 34°C [ ]
+· Humedad ideal: 60% ­ 65% [ ]
+· H oras de luz ideales: 23 horas [ ]
+· P eso corporal ideal: 65 ­ 75 g [ ]
+· V acuna Newcastle + Bronquitis (días 5­7): [ ] Sí [ ] No
+· T areas de la semana: Revisar buche lleno en 24h, mantener fuente de calor sin corrientes
+de aire, ofrecer agua con electrolitos o azúcar al inicio si llegaron cansadas.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 2
+· Etapa: Cría / Inicio
+· Consumo de alimento ideal: 19 g/ave/día [ ]
+· Consumo de agua ideal: 45 ml/ave/día [ ]
+· T emperatura ideal: 29°C ­ 31°C [ ]
+· Humedad ideal: 60% ­ 65% [ ]
+· H oras de luz ideales: 22 horas [ ]
+· P eso corporal ideal: 115 ­ 130 g [ ]
+· V acuna Gumboro (1ra dosis en granja, días 12­14): [ ] Sí [ ] No
+· Tareas de la semana: Ampliar cerco de cría, ajustar altura de comederos y bebederos,
+revisar cama seca.
+· A ves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+Semana 3
+· E tapa: Cría / Inicio
+· Consumo de alimento ideal: 25 g/ave/día [ ]
+· C onsumo de agua ideal: 60 ml/ave/día [ ]
+· T emperatura ideal: 26°C ­ 28°C [ ]
+· H umedad ideal: 55% ­ 65% [ ]
+· Horas de luz ideales: 16 ­ 18 horas (reduciendo hacia levante) [ ]
+· Peso corporal ideal: 180 ­ 200 g [ ]
+· Vacuna Gumboro (refuerzo, días 18­21): [ ] Sí [ ] No
+· Tareas de la semana: Pesar muestra del lote, limpiar y desinfectar bebederos, revisar
+ventilación y amoníaco.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+S emana 4
+· Etapa: Cría / Inicio
+· C onsumo de alimento ideal: 32 g/ave/día [ ]
+· C onsumo de agua ideal: 75 ml/ave/día [ ]
+· T emperatura ideal: 23°C ­ 25°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 12 ­ 14 horas [ ]
+· P eso corporal ideal: 260 ­ 290 g [ ]
+· Vacuna Viruela Aviar (punción en ala): [ ] Sí [ ] No
+· Tareas de la semana: Verificar uniformidad del lote, retirar cama húmeda o apelmazada,
+control de plagas.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 5
+· Etapa: Cría / Transición
+· C onsumo de alimento ideal: 38 g/ave/día [ ]
+· C onsumo de agua ideal: 85 ml/ave/día [ ]
+· T emperatura ideal: 20°C ­ 23°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 350 ­ 385 g [ ]
+· T areas de la semana: Pesar muestra semanal, revisar consumo vs. peso, ajustar altura de
+comederos y bebederos.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 6
+· E tapa: Levante
+· C onsumo de alimento ideal: 44 g/ave/día [ ]
+· C onsumo de agua ideal: 95 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 22°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 450 ­ 490 g [ ]
+· V acuna Coriza Infecciosa (1ra dosis): [ ] Sí [ ] No
+· Tareas de la semana: Transición gradual a alimento de crecimiento (si aplica), revisar
+uniformidad y desparasitación si lo indica el veterinario.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 7
+· Etapa: Levante
+· Consumo de alimento ideal: 49 g/ave/día [ ]
+· Consumo de agua ideal: 105 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 22°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 550 ­ 600 g [ ]
+· T areas de la semana: Pesaje semanal, limpieza de bebederos, inspección respiratoria y de
+heces.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+S emana 8
+· E tapa: Levante
+· C onsumo de alimento ideal: 54 g/ave/día [ ]
+· C onsumo de agua ideal: 115 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 10 ­ 12 horas [ ]
+· Peso corporal ideal: 650 ­ 710 g [ ]
+· Vacuna Coriza Infecciosa / Encefalomielitis (según plan): [ ] Sí [ ] No
+· Tareas de la semana: Separar aves rezagadas o de bajo peso para darles manejo
+especial, revisar ventilación.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 9
+· Etapa: Levante
+· Consumo de alimento ideal: 58 g/ave/día [ ]
+· Consumo de agua ideal: 125 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 750 ­ 815 g [ ]
+· T areas de la semana: Pesaje semanal, control de moscas y roedores, revisión de cama y
+comederos.
+· Aves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+Semana 10
+· Etapa: Levante
+· Consumo de alimento ideal: 62 g/ave/día [ ]
+· C onsumo de agua ideal: 135 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 10 ­ 12 horas [ ]
+· Peso corporal ideal: 840 ­ 910 g [ ]
+· V acuna Newcastle + Bronquitis (refuerzo): [ ] Sí [ ] No
+· T areas de la semana: Pesar muestra del lote, revisar estado de plumaje y crestas, verificar
+calidad del agua.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+Semana 11
+· E tapa: Levante
+· C onsumo de alimento ideal: 66 g/ave/día [ ]
+· Consumo de agua ideal: 145 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 22°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 930 ­ 1,000 g [ ]
+· T areas de la semana: Pesaje semanal, ajuste de altura de comederos y bebederos,
+limpieza general.
+· A ves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 12
+· Etapa: Levante
+· Consumo de alimento ideal: 70 g/ave/día [ ]
+· Consumo de agua ideal: 150 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 10 ­ 12 horas [ ]
+· Peso corporal ideal: 1,020 ­ 1,100 g [ ]
+· Tareas de la semana: Evaluar peso y uniformidad (meta >80%­85%), preparar transición a
+alimento de desarrollo.
+· A ves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 13
+· Etapa: Desarrollo / Pre-postura
+· Consumo de alimento ideal: 74 g/ave/día [ ]
+· Consumo de agua ideal: 160 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 1,110 ­ 1,190 g [ ]
+· Tareas de la semana: Pesaje semanal, revisar nidos o áreas de postura si están en piso,
+control de parásitos externos.
+· Aves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 14
+· E tapa: Desarrollo / Pre-postura
+· C onsumo de alimento ideal: 78 g/ave/día [ ]
+· Consumo de agua ideal: 170 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 1,200 ­ 1,280 g [ ]
+· V acuna Triple / Cuádruple inactivada (Pre-postura, semanas 14­16): [ ] Sí [ ] No
+· T areas de la semana: Pesar muestra del lote, verificar desarrollo óseo y reservas
+corporales antes del pico.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 15
+· Etapa: Pre-postura
+· C onsumo de alimento ideal: 82 g/ave/día [ ]
+· Consumo de agua ideal: 180 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 10 ­ 12 horas [ ]
+· P eso corporal ideal: 1,290 ­ 1,370 g [ ]
+· T areas de la semana: Pesaje semanal, revisar suministro de calcio/alimento pre-postura
+según plan, limpieza de bebederos.
+· A ves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 16
+· Etapa: Pre-postura
+· Consumo de alimento ideal: 86 g/ave/día [ ]
+· Consumo de agua ideal: 190 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 12 ­ 13 horas (inicio gradual de estímulo lumínico) [ ]
+· P eso corporal ideal: 1,380 ­ 1,460 g [ ]
+· Tareas de la semana: Preparar nidos limpios con material seco, verificar peso corporal
+antes de estimular luz.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+Semana 17
+· Etapa: Pre-postura / Inicio de postura
+· C onsumo de alimento ideal: 92 g/ave/día [ ]
+· Consumo de agua ideal: 200 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 23°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 13 ­ 14 horas [ ]
+· P eso corporal ideal: 1,460 ­ 1,550 g [ ]
+· Tareas de la semana: Subir horas de luz de forma gradual, observar primeros huevos,
+garantizar buen consumo de agua.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 18
+· Etapa: Inicio de postura
+· Consumo de alimento ideal: 98 g/ave/día [ ]
+· Consumo de agua ideal: 215 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 23°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 14 ­ 14.5 horas [ ]
+· Peso corporal ideal: 1,540 ­ 1,630 g [ ]
+· H uevos recogidos en la semana: [ ]
+· P orcentaje de postura real: [ ]
+· T areas de la semana: Transición a alimento de postura, recolección frecuente de huevos
+para evitar roturas o picaje.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+Semana 19
+· E tapa: Inicio de postura
+· C onsumo de alimento ideal: 104 g/ave/día [ ]
+· C onsumo de agua ideal: 230 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 23°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 14.5 ­ 15 horas [ ]
+· Peso corporal ideal: 1,620 ­ 1,700 g [ ]
+· Huevos recogidos en la semana: [ ]
+· Porcentaje de postura real: [ ]
+· Tareas de la semana: Monitorear subida de postura y calidad de cáscara, ajustar luz según
+programa.
+· Aves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 20
+· Etapa: Ascenso a pico de postura
+· C onsumo de alimento ideal: 110 g/ave/día [ ]
+· Consumo de agua ideal: 240 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 24°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 15 horas [ ]
+· Peso corporal ideal: 1,680 ­ 1,760 g [ ]
+· P ostura ideal esperada: 15% ­ 30% [ ]
+· H uevos recogidos en la semana: [ ]
+· Porcentaje de postura real: [ ]
+· T areas de la semana: Asegurar consumo completo del alimento de postura, revisar
+ventilación y nidos.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 21
+· Etapa: Ascenso a pico de postura
+· Consumo de alimento ideal: 112 g/ave/día [ ]
+· C onsumo de agua ideal: 245 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 24°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 15 ­ 15.5 horas [ ]
+· Peso corporal ideal: 1,730 ­ 1,810 g [ ]
+· Postura ideal esperada: 45% ­ 60% [ ]
+· Huevos recogidos en la semana: [ ]
+· Porcentaje de postura real: [ ]
+· T areas de la semana: Evitar estrés por calor o ruidos bruscos, recolectar huevos varias
+veces al día.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+Semana 22
+· E tapa: Ascenso a pico de postura
+· C onsumo de alimento ideal: 114 g/ave/día [ ]
+· C onsumo de agua ideal: 250 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 24°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 15.5 horas [ ]
+· P eso corporal ideal: 1,770 ­ 1,850 g [ ]
+· Postura ideal esperada: 70% ­ 82% [ ]
+· Huevos recogidos en la semana: [ ]
+· Porcentaje de postura real: [ ]
+· Tareas de la semana: Revisar calidad de cáscara, limpiar bebederos y mantener agua
+fresca.
+· Aves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+Semana 23
+· E tapa: Ascenso a pico de postura
+· Consumo de alimento ideal: 115 g/ave/día [ ]
+· Consumo de agua ideal: 250 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 24°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 16 horas [ ]
+· P eso corporal ideal: 1,800 ­ 1,880 g [ ]
+· P ostura ideal esperada: 82% ­ 88% [ ]
+· H uevos recogidos en la semana: [ ]
+· P orcentaje de postura real: [ ]
+· T areas de la semana: Completar estímulo lumínico a 16 horas, vigilar consumo de
+alimento por ave.
+· A ves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+S emana 24
+· Etapa: Entrada a pico de postura
+· Consumo de alimento ideal: 116 g/ave/día [ ]
+· Consumo de agua ideal: 255 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 24°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 16 horas [ ]
+· P eso corporal ideal: 1,830 ­ 1,910 g [ ]
+· P ostura ideal esperada: 88% ­ 92% [ ]
+· H uevos recogidos en la semana: [ ]
+· P orcentaje de postura real: [ ]
+· T areas de la semana: Verificar peso corporal y postura, mantener control de plagas y
+cama.
+· A ves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emanas 25 a 35 (Pico de postura)
+(Para replicar exactamente los 11 registros individuales: Semana 25, Semana 26, Semana
+27, Semana 28, Semana 29, Semana 30, Semana 31, Semana 32, Semana 33, Semana 34
+y Semana 35)
+
+· Etapa: Pico de postura
+· Consumo de alimento ideal: 116 ­ 118 g/ave/día [ ]
+· Consumo de agua ideal: 255 ­ 260 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 24°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 16 horas [ ]
+· P eso corporal ideal: 1,850 ­ 1,950 g [ ]
+· P ostura ideal esperada: 92% ­ 96% [ ]
+· V acuna de refuerzo Newcastle + Bronquitis (si toca cada 8­12 semanas según plan): [ ] Sí
+[ ] No
+· Huevos recogidos en la semana: [ ]
+· P orcentaje de postura real: [ ]
+· Tareas de la semana: Sostener el pico de postura con alimento y agua constantes,
+recolectar huevos limpios, revisar calidad de cáscara.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+S emanas 36 a 55 (Post-pico / Producción sostenida)
+(Para replicar los 20 registros individuales: Semana 36 hasta Semana 55)
+
+· Etapa: Producción sostenida
+· Consumo de alimento ideal: 115 ­ 118 g/ave/día [ ]
+· C onsumo de agua ideal: 250 ­ 260 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 24°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 16 horas [ ]
+· Peso corporal ideal: 1,860 ­ 1,960 g [ ]
+· Postura ideal esperada: 84% ­ 91% (descenso gradual normal de ~0.3%­0.5% por
+semana) [ ]
+· V acuna de refuerzo Newcastle + Bronquitis (si toca cada 8­12 semanas según plan): [ ] Sí
+[ ] No
+· H uevos recogidos en la semana: [ ]
+· Porcentaje de postura real: [ ]
+· Tareas de la semana: Vigilar tamaño de huevo y resistencia de cáscara, ajustar calcio/
+vitamina D si hay huevos de cáscara débil, mantener limpieza de bebederos.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emanas 56 a 80 (Etapa avanzada / Fin de vida útil)
+(Para replicar los 25 registros individuales: Semana 56 hasta Semana 80)
+
+· Etapa: Producción avanzada / Cierre de ciclo
+· C onsumo de alimento ideal: 114 ­ 117 g/ave/día [ ]
+· C onsumo de agua ideal: 250 ­ 255 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 24°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 16 horas [ ]
+· P eso corporal ideal: 1,870 ­ 1,980 g [ ]
+· P ostura ideal esperada: Semana 56: ~83% | Semana 65: ~78% | Semana 75: ~72% |
+Semana 80: ~68% ­ 73% [ ]
+· V acuna de refuerzo Newcastle + Bronquitis (si toca cada 8­12 semanas según plan): [ ] Sí
+[ ] No
+· H uevos recogidos en la semana: [ ]
+· Porcentaje de postura real: [ ]
+· Tareas de la semana: Evaluar rentabilidad y descarte progresivo de aves improductivas,
+vigilar cáscara y calidad interna del huevo, planificar salida del lote y limpieza del galpón.
+· A ves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+L ógica para que la app muestre solo las semanas restantes:
+Cuando el usuario ingrese su Edad al llegar (en semanas) --por ejemplo, Semana 4--, la
+app simplemente empieza a mostrar desde Semana 4 en adelante hasta la Semana 80 (o
+hasta la semana que el usuario defina para el cierre de su lote).
+
+DATOS INICIALES DEL LOTE (POLLOS DE ENGORDE)
+
+· Fecha de llegada del lote: [ ]
+· Edad al llegar (en semanas o días): [ ]
+· Estado en que llegaron los pollitos (ej. Activos y uniformes, Cansados, Deshidratados, Con
+bajas): [ ]
+· C antidad inicial de pollitos: [ ]
+
+POLLOS DE ENGORDE -- Record (Semana 1 A Semana 7)
+
+Semana 1 (Días 1 a 7)
+· Etapa: Cría / Pre-iniciador
+· Consumo de alimento ideal: 160 ­ 175 g acumulados en la semana (~23 ­ 25 g/ave/día
+promedio) [ ]
+· Consumo de agua ideal: 35 ­ 50 ml/ave/día (1.8 ­ 2.0 L por cada kg de alimento) [ ]
+· T emperatura ideal: 32°C ­ 34°C (Días 1­3) / 30°C ­ 32°C (Días 4­7) [ ]
+· Humedad ideal: 60% ­ 70% [ ]
+· Horas de luz ideales: 23 horas de luz + 1 hora de oscuridad [ ]
+· Peso corporal ideal al cierre (Día 7): 185 ­ 205 g [ ]
+· V acuna Newcastle + Bronquitis (días 5­7): [ ] Sí [ ] No
+· T areas de la semana: Verificar llenado de buche a las 8 y 24 horas (meta >95%), mantener
+fuente de calor sin corrientes de aire, ofrecer agua fresca limpia y ampliar cerco de cría
+según avance.
+· Aves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 2 (Días 8 a 14)
+· E tapa: Iniciador
+· C onsumo de alimento ideal: 380 ­ 410 g en la semana (~540 ­ 580 g acumulados; ~55 ­
+58 g/ave/día) [ ]
+· Consumo de agua ideal: 100 ­ 115 ml/ave/día (1.8 ­ 2.0 L por cada kg de alimento) [ ]
+· Temperatura ideal: 28°C ­ 30°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 18 ­ 20 horas de luz + 4 ­ 6 horas de oscuridad [ ]
+· Peso corporal ideal al cierre (Día 14): 480 ­ 520 g [ ]
+· V acuna Gumboro (1ra dosis, días 10­12): [ ] Sí [ ] No
+· Tareas de la semana: Transición gradual a alimento iniciador, ajustar altura de comederos
+y bebederos al dorso del ave, pesar muestra del lote y revisar cama seca.
+· Aves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+S emana 3 (Días 15 a 21)
+· E tapa: Iniciador / Crecimiento
+· C onsumo de alimento ideal: 660 ­ 700 g en la semana (~1,200 ­ 1,280 g acumulados; ~94
+­ 100 g/ave/día) [ ]
+· Consumo de agua ideal: 170 ­ 200 ml/ave/día (1.8 ­ 2.0 L por cada kg de alimento) [ ]
+· T emperatura ideal: 25°C ­ 27°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 18 ­ 20 horas de luz + 4 ­ 6 horas de oscuridad [ ]
+· Peso corporal ideal al cierre (Día 21): 940 ­ 1,000 g [ ]
+· Vacuna Gumboro refuerzo (días 16­18): [ ] Sí [ ] No
+· Vacuna Newcastle refuerzo (días 18­21, según plan/zona): [ ] Sí [ ] No
+· T areas de la semana: Pesar muestra del lote (1%­2%), voltear o retirar cama húmeda para
+evitar amoníaco, limpiar bebederos y vigilar signos respiratorios o digestivos.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 4 (Días 22 a 28)
+· Etapa: Engorde / Crecimiento
+· Consumo de alimento ideal: 950 ­ 1,000 g en la semana (~2,150 ­ 2,250 g acumulados;
+~135 ­ 143 g/ave/día) [ ]
+· Consumo de agua ideal: 240 ­ 285 ml/ave/día (aumentar si hay calor) [ ]
+· Temperatura ideal: 22°C ­ 24°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 18 ­ 20 horas de luz + 4 ­ 6 horas de oscuridad [ ]
+· P eso corporal ideal al cierre (Día 28): 1,520 ­ 1,620 g [ ]
+· T areas de la semana: Pasar a alimento de engorde/crecimiento, asegurar buena
+ventilación para evitar golpes de calor o ascitis, pesar muestra y revisar patas y movilidad.
+· Aves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Semana 5 (Días 29 a 35)
+· E tapa: Engorde / Pre-finalización
+· C onsumo de alimento ideal: 1,150 ­ 1,200 g en la semana (~3,300 ­ 3,450 g acumulados;
+~164 ­ 171 g/ave/día) [ ]
+· C onsumo de agua ideal: 300 ­ 340 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 18 ­ 20 horas de luz [ ]
+· Peso corporal ideal al cierre (Día 35): 2,200 ­ 2,320 g [ ]
+· T areas de la semana: Pesar muestra del lote, mantener cama seca y ventilación constante,
+vigilar aves con bajo peso o problemas de patas y planificar venta/salida.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+S emana 6 (Días 36 a 42)
+· E tapa: Finalizador / Salida a mercado
+· Consumo de alimento ideal: 1,300 ­ 1,350 g en la semana (~4,600 ­ 4,800 g acumulados;
+~185 ­ 193 g/ave/día) [ ]
+· Consumo de agua ideal: 330 ­ 385 ml/ave/día [ ]
+· T emperatura ideal: 18°C ­ 22°C [ ]
+· H umedad ideal: 50% ­ 65% [ ]
+· H oras de luz ideales: 22 ­ 23 horas de luz (últimos días previo a captura/salida) [ ]
+· Peso corporal ideal al cierre (Día 42): 2,900 ­ 3,050 g [ ]
+· T areas de la semana: Usar alimento finalizador/retiro, respetar tiempos de retiro de
+medicamentos si aplicaron, pesar muestra para calcular ganancia y conversión alimenticia y
+coordinar logística de venta.
+· A ves enfermas / síntomas: [ ]
+· M ortalidad (aves muertas / descartadas): [ ]
+· O bservaciones de la semana: [ ]
+
+Semana 7 (Días 43 a 49 -- Opcional si extienden el levante)
+· E tapa: Finalización extendida / Cierre de lote
+· C onsumo de alimento ideal: ~1,350 ­ 1,450 g adicionales en la semana (~193 ­ 207 g/ave/
+día) [ ]
+· Consumo de agua ideal: 350 ­ 410 ml/ave/día [ ]
+· Temperatura ideal: 18°C ­ 22°C [ ]
+· Humedad ideal: 50% ­ 65% [ ]
+· Horas de luz ideales: 22 ­ 23 horas de luz [ ]
+· Peso corporal ideal al cierre (Día 49): 3,450 ­ 3,650 g [ ]
+· Tareas de la semana: Evaluar peso vs. costo de alimento extra para confirmar rentabilidad
+de extender, mantener cama y ventilación óptimas y registrar cierre del lote.
+· Aves enfermas / síntomas: [ ]
+· Mortalidad (aves muertas / descartadas): [ ]
+· Observaciones de la semana: [ ]
+
+Tip de implementación para ambos módulos:
+Si el avicultor ingresa que el lote llegó con Semana 2 (o Día 10), en la interfaz solo se
+habilitan o muestran como activas desde esa semana en adelante, y cada semana guarda
+por separado el ideal de referencia y el dato capturado por el usuario para poder comparar
+su avance real semana tras semana.
+

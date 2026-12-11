@@ -1,0 +1,149 @@
+<ion-header><app-toolbar title="Registro de lotes" [back]="back" /></ion-header>
+<ion-content class="ion-padding">
+  <main class="max-w">
+    @if (detail.hasValue() && summary(); as stats) { @let flock = detail.value().flock;
+    <section class="nido-card ion-padding">
+      <h1 class="nido-section-title">{{ flock.name }}</h1>
+      <p>{{ kinds[flock.kind] }} · Llegada {{ flock.arrival_date | date: 'mediumDate' : 'UTC' }}</p>
+      <p>Estado al llegar {{ flock.arrival_condition }} · Aves iniciales {{ flock.initial_count | number }}</p>
+      @if (flock.closed_at) {
+      <p><strong>Lote cerrado</strong> · {{ flock.closed_at | date: 'short' }}</p>
+      }
+      <dl class="summary">
+        <div>
+          <dt>{{ flock.closed_at ? 'Semana al cerrar' : 'Semana actual' }}</dt>
+          <dd>{{ current() || 'Pendiente de llegada' }}</dd>
+        </div>
+        <div>
+          <dt>Aves vivas</dt>
+          <dd>{{ stats.live | number }}</dd>
+        </div>
+        <div>
+          <dt>Mortalidad acumulada</dt>
+          <dd>{{ stats.totalLosses | number }} · {{ stats.mortalityPct | number: '1.0-2' }} %</dd>
+        </div>
+        @if (flock.kind === 'layers') {
+        <div>
+          <dt>Postura de la última semana cargada</dt>
+          <dd>{{ stats.lastLaying === null ? '—' : (stats.lastLaying | number: '1.0-2') + ' %' }}</dd>
+        </div>
+        }
+      </dl>
+      @if (!admin) {
+      <p aria-live="polite">{{ feedback() }}</p>
+      @if (editing()) {
+      <h2>Editar lote</h2>
+      <app-flock-form
+        [flock]="flock"
+        [hasWeeks]="detail.value().weeks.length > 0"
+        (saved)="editSaved()"
+        (cancelled)="editing.set(false)"
+      />
+      } @else {
+      <div class="nido-actions">
+        <ion-button fill="outline" [disabled]="busy()" (click)="editing.set(true)">Editar datos</ion-button>
+        @if (!flock.closed_at) {
+        <ion-button fill="outline" [disabled]="busy()" (click)="changeStatus(flock, false)">Cerrar lote</ion-button>
+        }
+        <ion-button color="danger" fill="clear" [disabled]="busy()" (click)="changeStatus(flock, true)"
+          >Borrar lote</ion-button
+        >
+      </div>
+      } }
+    </section>
+
+    <section class="nido-card ion-padding">
+      <h2 class="nido-section-title">Registro semanal</h2>
+      <ul class="week-list">
+        @for (row of stats.rows; track row.week) {
+        <li [class.current]="row.week === current()">
+          <button
+            type="button"
+            class="week-toggle"
+            [attr.aria-expanded]="openWeek() === row.week"
+            (click)="toggleWeek(row.week)"
+          >
+            <strong>Semana {{ row.week }}</strong>
+            @if (row.optional) { <small>Opcional</small> } @if (row.week === current()) {
+            <small>{{ flock.closed_at ? 'Cierre' : 'Actual' }}</small> } @if (row.hasDeviation) {
+            <small class="flag">Con desvíos</small> }
+            <span
+              >{{ row.record ? 'Registrada' : row.week > current() && !flock.closed_at ? 'Próxima' : 'Sin registro'
+              }}</span
+            >
+          </button>
+          @if (openWeek() === row.week) {
+          <div class="week-panel">
+            <app-flock-week
+              [flockId]="flock.id"
+              [kind]="flock.kind"
+              [week]="row.week"
+              [record]="row.record"
+              [liveBeforeWeek]="row.liveBefore"
+              [maxMortality]="row.maxMortality"
+              [editable]="!admin && !flock.closed_at && row.week <= current()"
+              (saved)="weekSaved($event)"
+            />
+          </div>
+          }
+        </li>
+        }
+      </ul>
+    </section>
+
+    <section class="nido-card ion-padding">
+      <h2 class="nido-section-title">{{ admin ? 'Alertas enviadas' : 'Alertas del administrador' }}</h2>
+      @if (admin) {
+      <h3>Enviar alerta</h3>
+      <form class="alert-form" (ngSubmit)="sendAlert()">
+        <ion-select
+          label="Semana (opcional)"
+          labelPlacement="stacked"
+          fill="outline"
+          name="week"
+          [ngModel]="alertWeek()"
+          (ngModelChange)="alertWeek.set($event)"
+          [disabled]="busy()"
+        >
+          <ion-select-option [value]="null">Todo el lote</ion-select-option>
+          @for (row of stats.rows; track row.week) {
+          <ion-select-option [value]="row.week">Semana {{ row.week }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-textarea
+          label="Mensaje"
+          labelPlacement="stacked"
+          fill="outline"
+          name="message"
+          [ngModel]="alertMessage()"
+          (ngModelChange)="alertMessage.set($event)"
+          [maxlength]="notesLimit"
+          [autoGrow]="true"
+          [disabled]="busy()"
+        />
+        <div><ion-button type="submit" [disabled]="busy()">Enviar alerta</ion-button></div>
+        <p aria-live="polite">{{ alertFeedback() }}</p>
+      </form>
+      } @if (alerts.isLoading()) {
+      <app-skeleton variant="row" [count]="2" label="Cargando alertas" />
+      } @else if (alerts.hasValue()) { @for (alert of alerts.value(); track alert.id) {
+      <article>
+        <h3>{{ alert.week === null ? 'Todo el lote' : 'Semana ' + alert.week }}</h3>
+        <time [attr.datetime]="alert.created_at">{{ alert.created_at | date: 'short' }}</time>
+        <p class="alert-message">{{ alert.message }}</p>
+      </article>
+      } @empty {
+      <p class="nido-empty">Todavía no hay alertas para este lote.</p>
+      } } @else if (alerts.error()) {
+      <p role="alert">No se pudieron cargar las alertas.</p>
+      <ion-button fill="outline" (click)="alerts.reload()">Reintentar</ion-button>
+      }
+    </section>
+    } @else if (detail.isLoading()) {
+    <app-skeleton variant="card" [count]="3" label="Cargando lote" />
+    } @else if (detail.error()) {
+    <p role="alert">No se pudo abrir el lote. Es posible que ya no esté disponible.</p>
+    <ion-button fill="outline" (click)="detail.reload()">Reintentar</ion-button>
+    }
+  </main>
+</ion-content>

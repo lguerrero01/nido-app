@@ -1,0 +1,116 @@
+@let target = reference();
+@let row = draft();
+<p><strong>Etapa</strong> {{ target.stage }}</p>
+<p><strong>Tareas de la semana</strong> {{ target.tasks }}</p>
+@if (!editable() && !record()) {
+  <p class="nido-empty">Aún no hay datos registrados para esta semana.</p>
+}
+<form (ngSubmit)="save()">
+  <fieldset [disabled]="busy()">
+    <div class="week-grid">
+      @for (field of fields(); track field.key) {
+        @let expected = ideal(field.key, target);
+        <div class="measurement">
+          @if (editable()) {
+            <ion-input
+              [label]="field.label"
+              labelPlacement="stacked"
+              fill="outline"
+              [name]="field.key"
+              type="number"
+              [min]="field.min"
+              [max]="field.key === 'mortality' ? maxMortality() : field.max"
+              [step]="'decimals' in field ? '1' : 'any'"
+              [ngModel]="row[field.key]"
+              (ngModelChange)="setValue(field.key, $event)"
+            />
+          } @else {
+            <p>
+              <strong>{{ field.label }}</strong>
+              {{ record() && row[field.key] !== null ? (row[field.key] | number: '1.0-2') : '—' }}
+            </p>
+          }
+          @if (field.key === 'laying_pct' && row.laying_pct === null && calculatedLaying() !== null) {
+            <p>Postura calculada {{ calculatedLaying() | number: '1.0-2' }} %</p>
+          }
+          @if (expected) {
+            @if (field.key === 'laying_pct' && week() >= 56) {
+              <p>
+                Ideal de la semana {{ expected.min | number: '1.0-2' }}
+                @if (expected.max !== expected.min) {
+                  –{{ expected.max | number: '1.0-2' }}
+                }
+                %
+              </p>
+              <small>{{ expected.text }}</small>
+            } @else {
+              <p>Ideal {{ expected.text }}</p>
+            }
+          }
+          @if (deviations().includes(field.key)) {
+            <small class="deviation">Fuera del rango ideal</small>
+          }
+        </div>
+      }
+    </div>
+
+    @if (target.vaccines.length) {
+      <h3>Vacunas de la semana</h3>
+      <div class="week-grid">
+        @for (vaccine of target.vaccines; track vaccine) {
+          @if (editable()) {
+            <ion-select
+              [label]="vaccine"
+              labelPlacement="stacked"
+              fill="outline"
+              [name]="vaccine"
+              [ngModel]="row.vaccines[vaccine] ?? null"
+              (ngModelChange)="setVaccine(vaccine, $event)"
+            >
+              <ion-select-option [value]="null">Sin registrar</ion-select-option>
+              <ion-select-option [value]="true">Sí</ion-select-option>
+              <ion-select-option [value]="false">No</ion-select-option>
+            </ion-select>
+          } @else {
+            <p>
+              {{ vaccine }} ·
+              {{ row.vaccines[vaccine] === true ? 'Sí' : row.vaccines[vaccine] === false ? 'No' : 'Sin registrar' }}
+            </p>
+          }
+        }
+      </div>
+    }
+
+    @if (editable()) {
+      <div class="notes">
+        <ion-textarea
+          label="Aves enfermas o síntomas"
+          labelPlacement="stacked"
+          fill="outline"
+          name="sickNotes"
+          [maxlength]="notesLimit"
+          [autoGrow]="true"
+          [(ngModel)]="row.sick_notes"
+        />
+        <ion-textarea
+          label="Observaciones"
+          labelPlacement="stacked"
+          fill="outline"
+          name="observations"
+          [maxlength]="notesLimit"
+          [autoGrow]="true"
+          [(ngModel)]="row.observations"
+        />
+      </div>
+      <ion-button type="submit" [disabled]="busy()">Guardar semana</ion-button>
+    } @else {
+      @if (row.sick_notes) {
+        <p><strong>Aves enfermas o síntomas</strong> {{ row.sick_notes }}</p>
+      }
+      @if (row.observations) {
+        <p><strong>Observaciones</strong> {{ row.observations }}</p>
+      }
+    }
+  </fieldset>
+  <p aria-live="polite">{{ feedback() }}</p>
+</form>

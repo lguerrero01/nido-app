@@ -6,7 +6,7 @@ import { ToastService } from './toast.service';
 
 interface Notification {
   id: string;
-  kind: 'product' | 'community' | 'announcement';
+  kind: 'product' | 'community' | 'announcement' | 'flock_alert';
   title: string;
   body: string;
   url: string;
