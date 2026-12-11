@@ -78,7 +78,7 @@ import { REQUEST_STATUS_LABEL } from './request-status';
                   #replyModel="ngModel"
                   required
                   [errorText]="error ?? ''"
-                  [class.ion-invalid]="!!error"
+                  [class.ion-invalid]="!!error && !!body()"
                   [class.ion-touched]="replyModel.touched"
                 />
                 <div class="nido-actions">
