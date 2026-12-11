@@ -76,7 +76,6 @@ import { REQUEST_STATUS_LABEL } from './request-status';
                   [disabled]="busy()"
                   [(ngModel)]="body"
                   #replyModel="ngModel"
-                  required
                   [errorText]="error ?? ''"
                   [class.ion-invalid]="!!error && !!body()"
                   [class.ion-touched]="replyModel.touched"
