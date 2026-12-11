@@ -99,7 +99,9 @@ export class ToolsPage {
   }
 
   readonly exchange = inject(CurrencyService);
-  private readonly query = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+  private readonly route = inject(ActivatedRoute);
+  // El ActivatedRoute de Ionic no emite de forma síncrona: requireSync rompe la página (NG0601).
+  private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
   private readonly flocks = viewChild(FlockListComponent);
   readonly modes: readonly { value: Mode; title: string }[] = [
     { value: 'galpon', title: 'Capacidad de galpón' },
