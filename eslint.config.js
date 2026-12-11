@@ -13,6 +13,13 @@ module.exports = defineConfig([
     extends: [angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
     rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "Property[key.name='requireSync']",
+          message: 'El ActivatedRoute de Ionic no emite síncrono (NG0601): usa initialValue con el snapshot.',
+        },
+      ],
       '@angular-eslint/directive-selector': [
         'error',
         {

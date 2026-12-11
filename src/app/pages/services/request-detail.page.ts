@@ -127,7 +127,10 @@ export class RequestDetailPage {
   private readonly adminService = inject(AdminService);
   private readonly toast = inject(ToastService);
 
-  private readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), { requireSync: true });
+  // El ActivatedRoute de Ionic no emite de forma síncrona: requireSync rompe la página (NG0601).
+  private readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), {
+    initialValue: this.route.snapshot.paramMap.get('id'),
+  });
   protected readonly admin = this.route.snapshot.data['admin'] === true;
   protected readonly body = linkedSignal({ source: this.id, computation: () => '' });
   protected readonly busy = signal(false);
