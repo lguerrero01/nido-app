@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AuthService } from './auth.service';
@@ -32,7 +32,6 @@ export class CatalogCart {
   private readonly cart = inject(CartService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  readonly feedback = signal(0);
 
   async add(item: Omit<CartItem, 'qty'>, quantity = 1): Promise<void> {
     if (!this.auth.isLoggedIn()) {
@@ -43,7 +42,6 @@ export class CatalogCart {
       await this.toast.show('La cantidad supera la existencia disponible. Revisa tu carrito.');
       return;
     }
-    this.feedback.update((count) => count + 1);
     await this.toast.show(`${item.name} agregado al carrito`);
   }
 }

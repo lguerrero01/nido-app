@@ -17,6 +17,8 @@ import { FlocksService } from './flocks.service';
     <form (ngSubmit)="save()">
       <fieldset [disabled]="busy()" class="flock-fields">
         <ion-select
+          cancelText="Cancelar"
+          okText="Aceptar"
           label="Tipo de lote"
           labelPlacement="stacked"
           fill="outline"
@@ -46,6 +48,8 @@ import { FlocksService } from './flocks.service';
         />
         @if (value.kind === 'broilers') {
           <ion-select
+            cancelText="Cancelar"
+            okText="Aceptar"
             label="Unidad de edad"
             labelPlacement="stacked"
             fill="outline"
@@ -71,6 +75,8 @@ import { FlocksService } from './flocks.service';
           <p class="age-note">La edad en días se redondea hacia arriba a la semana correspondiente.</p>
         }
         <ion-select
+          cancelText="Cancelar"
+          okText="Aceptar"
           label="Estado de llegada"
           labelPlacement="stacked"
           fill="outline"

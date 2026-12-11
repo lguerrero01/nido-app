@@ -15,6 +15,8 @@ const KEY = 'nido.cart';
 /** Carrito local (localStorage). Se convierte en orden al pagar. */
 @Injectable({ providedIn: 'root' })
 export class CartService {
+  private readonly added = signal(0);
+  readonly addFeedback = this.added.asReadonly();
   readonly items = signal<CartItem[]>(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
   readonly count = computed(() => this.items().reduce((n, i) => n + i.qty, 0));
   readonly total = computed(() => this.items().reduce((n, i) => n + i.qty * i.price_usd, 0));
@@ -29,6 +31,7 @@ export class CartService {
     this.save(
       found ? items.map((i) => (i === found ? { ...i, stock: item.stock, qty } : i)) : [...items, { ...item, qty }],
     );
+    this.added.update((count) => count + 1);
     return true;
   }
 

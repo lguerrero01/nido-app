@@ -23,7 +23,15 @@ import { OrderNotificationsService, unreadOrderLabel } from '../core/order-notif
           <span class="b-nav-icon">
             <ion-icon [name]="item.icon" aria-hidden="true" />
             @if (item.url === '/carrito' && cart.count()) {
-              <span class="cart-badge" [attr.aria-label]="'Artículos: ' + cart.count()">{{ cart.count() }}</span>
+              @for (feedback of [cart.addFeedback()]; track feedback) {
+                <span
+                  class="cart-badge"
+                  [attr.aria-label]="'Artículos: ' + cart.count()"
+                  [animate.enter]="feedback ? 'nido-cart-pulse' : ''"
+                >
+                  {{ cart.count() }}
+                </span>
+              }
             }
             @if (item.url === '/perfil' && unreadCount(); as count) {
               <span class="order-notification-badge" aria-hidden="true">{{ count }}</span>
@@ -95,7 +103,7 @@ export class BottomNavComponent {
     const url = this.url();
     const loggedIn = this.auth.isLoggedIn();
     const items: { title: string; url: string; icon: string; match: string[] }[] = [
-      { ...COMMON_PAGES.store, match: [COMMON_PAGES.store.url] },
+      { ...COMMON_PAGES.store, title: 'Inicio', icon: 'home-outline', match: [COMMON_PAGES.store.url] },
       { ...COMMON_PAGES.library, match: [COMMON_PAGES.library.url, '/articulo'] },
       { ...COMMON_PAGES.tools, match: [COMMON_PAGES.tools.url] },
       { title: 'Carrito', url: '/carrito', icon: 'cart-outline', match: ['/carrito'] },

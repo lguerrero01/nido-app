@@ -8,14 +8,16 @@ import { COMMON_PAGES } from '../../core/nav';
 import { OrderNotificationsService, unreadOrderLabel } from '../../core/order-notifications.service';
 import { ToastService } from '../../core/toast.service';
 import { usernameError } from '../../core/validation';
+import { InstallButtonComponent } from '../../shared/install-button.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [IonButton, IonContent, IonHeader, IonIcon, IonInput, RouterLink, ToolbarComponent],
+  imports: [IonButton, IonContent, IonHeader, IonIcon, IonInput, RouterLink, ToolbarComponent, InstallButtonComponent],
   template: `
     <ion-header><app-toolbar title="Perfil" /></ion-header>
     <ion-content class="ion-padding">
+      <app-install-button class="max-w narrow" />
       <main class="max-w narrow nido-card">
         <h1>{{ name() }}</h1>
         <form (submit)="saveUsername($event)">

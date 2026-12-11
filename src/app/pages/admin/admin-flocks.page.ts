@@ -50,7 +50,13 @@ import { FlocksService } from '../tools/flocks.service';
           (ionInput)="search.set($event.detail.value ?? '')"
         />
         <ion-item>
-          <ion-select label="Tipo de lote" [value]="kind()" (ionChange)="kind.set($event.detail.value)">
+          <ion-select
+            cancelText="Cancelar"
+            okText="Aceptar"
+            label="Tipo de lote"
+            [value]="kind()"
+            (ionChange)="kind.set($event.detail.value)"
+          >
             <ion-select-option value="all">Todos</ion-select-option>
             <ion-select-option value="layers">{{ kinds.layers }}</ion-select-option>
             <ion-select-option value="broilers">{{ kinds.broilers }}</ion-select-option>
@@ -140,7 +146,7 @@ export class AdminFlocksPage {
   );
 
   protected readonly filtered = computed(() => {
-    const query = this.search().trim().toLocaleLowerCase();
+    const query = this.search().trim().toLocaleLowerCase('es-VE');
     const kind = this.kind();
     const onlyDeviations = this.onlyDeviations();
     return this.rows().filter(
@@ -148,7 +154,7 @@ export class AdminFlocksPage {
         (kind === 'all' || lot.kind === kind) &&
         (!onlyDeviations || lot.hasDeviation) &&
         [lot.name, lot.full_name, lot.username, lot.email, lot.phone].some((value) =>
-          value?.toLocaleLowerCase().includes(query),
+          value?.toLocaleLowerCase('es-VE').includes(query),
         ),
     );
   });

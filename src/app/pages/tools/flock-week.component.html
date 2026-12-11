@@ -60,6 +60,8 @@
         @for (vaccine of target.vaccines; track vaccine) {
           @if (editable()) {
             <ion-select
+              cancelText="Cancelar"
+              okText="Aceptar"
               [label]="vaccine"
               labelPlacement="stacked"
               fill="outline"

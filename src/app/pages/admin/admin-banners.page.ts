@@ -109,6 +109,8 @@ function bannerRow(banner: AdminBanner): BannerRow {
                     [class.ion-touched]="linkModel.touched"
                   />
                   <ion-select
+                    cancelText="Cancelar"
+                    okText="Aceptar"
                     label="Categoría del botón"
                     labelPlacement="stacked"
                     [(ngModel)]="banner.draftCategory"

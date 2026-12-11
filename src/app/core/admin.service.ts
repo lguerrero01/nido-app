@@ -30,6 +30,26 @@ const ARTICLE_COLUMNS = 'id, section_id, slug, title, cover_image, images, body,
 export class AdminService {
   private readonly db = inject(SupabaseService).client;
 
+  async pendingCounts(signal: AbortSignal): Promise<Partial<Record<string, number>>> {
+    const options = { count: 'exact', head: true } as const;
+    const queries = [
+      ['pedidos', this.db.from('orders').select('id', options).eq('status', 'pendiente')],
+      ['membresias', this.db.from('subscriptions').select('id', options).eq('status', 'pending')],
+      ['solicitudes', this.db.from('service_requests').select('id', options).eq('status', 'pending')],
+      ['compras', this.db.from('buyback_offers').select('id', options).eq('status', 'nuevo')],
+      ['moderacion', this.db.from('pending_content_reports').select('id', options)],
+    ] as const;
+
+    const counts: Partial<Record<string, number>> = {};
+    await Promise.allSettled(
+      queries.map(async ([path, query]) => {
+        const { count, error } = await query.abortSignal(signal);
+        if (!error && count !== null) counts[path] = count;
+      }),
+    );
+    return counts;
+  }
+
   async users(): Promise<AdminUser[]> {
     const users: AdminUser[] = [];
     // PostgREST limita la cantidad de filas por respuesta.

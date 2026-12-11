@@ -53,6 +53,8 @@ addIcons({ addOutline });
         } @else if (options().length) {
           <ion-item>
             <ion-select
+              cancelText="Cancelar"
+              okText="Aceptar"
               label="Sección"
               labelPlacement="stacked"
               [value]="sectionId()"

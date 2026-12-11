@@ -10,6 +10,8 @@
       <form (ngSubmit)="submit()">
         <div class="form-group">
           <ion-select
+            cancelText="Cancelar"
+            okText="Aceptar"
             label="Producto"
             labelPlacement="stacked"
             fill="outline"
@@ -36,6 +38,8 @@
           />
           @if (product === 'huevos') {
           <ion-select
+            cancelText="Cancelar"
+            okText="Aceptar"
             label="Unidad"
             labelPlacement="stacked"
             fill="outline"

@@ -15,6 +15,7 @@ import { CurrencyService } from '../../core/currency.service';
 import type { Banner, BirdForSale, Product, ProductCategory } from '../../core/models';
 import { matchesProduct, PRODUCT_CATEGORIES } from '../../core/models';
 import { REDUCED_MOTION } from '../../core/reduced-motion';
+import { InstallButtonComponent } from '../../shared/install-button.component';
 import { PriceComponent } from '../../shared/price.component';
 import { SkeletonComponent } from '../../shared/skeleton.component';
 import { ToolbarComponent } from '../../shared/toolbar.component';
@@ -78,6 +79,7 @@ const EDITORIAL_CARDS: EditorialCard[] = [
     NgTemplateOutlet,
     RouterLink,
     ToolbarComponent,
+    InstallButtonComponent,
     PriceComponent,
     SkeletonComponent,
   ],
@@ -111,7 +113,7 @@ export class StorePage {
         title,
         link: ['/articulo', slug],
         image: cover_image,
-        text: excerpt && [...excerpt].length === 180 ? excerpt + '…' : excerpt ?? undefined,
+        text: excerpt && [...excerpt].length === 180 ? excerpt + '…' : (excerpt ?? undefined),
       }));
     },
   });

@@ -49,7 +49,13 @@ type UserFilter = 'all' | 'active' | 'suspended' | 'members' | 'nonmembers';
           (ionInput)="search.set($event.detail.value ?? '')"
         />
         <ion-item>
-          <ion-select label="Filtrar cuentas" [value]="filter()" (ionChange)="filter.set($event.detail.value)">
+          <ion-select
+            cancelText="Cancelar"
+            okText="Aceptar"
+            label="Filtrar cuentas"
+            [value]="filter()"
+            (ionChange)="filter.set($event.detail.value)"
+          >
             <ion-select-option value="all">Todos</ion-select-option>
             <ion-select-option value="active">Activos</ion-select-option>
             <ion-select-option value="suspended">Suspendidos</ion-select-option>

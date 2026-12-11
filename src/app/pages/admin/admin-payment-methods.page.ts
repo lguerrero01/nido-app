@@ -60,6 +60,8 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           <h2 class="nido-section-title">{{ editingId ? 'Editar método' : 'Nuevo método' }}</h2>
           <ion-item>
             <ion-select
+              cancelText="Cancelar"
+              okText="Aceptar"
               label="Tipo"
               labelPlacement="stacked"
               name="kind"

@@ -81,7 +81,13 @@ const EMPTY: ProductInput = {
               />
             </ion-item>
             <ion-item>
-              <ion-select label="Categoría" labelPlacement="stacked" [(ngModel)]="form.category">
+              <ion-select
+                cancelText="Cancelar"
+                okText="Aceptar"
+                label="Categoría"
+                labelPlacement="stacked"
+                [(ngModel)]="form.category"
+              >
                 @for (c of categories; track c) {
                   <ion-select-option [value]="c">{{ c }}</ion-select-option>
                 }

@@ -24,6 +24,8 @@ import { SkeletonComponent } from './skeleton.component';
     } @else {
       <div class="form-group" animate.enter="nido-enter">
         <ion-select
+          cancelText="Cancelar"
+          okText="Aceptar"
           mode="md"
           fill="outline"
           label="Método de pago"

@@ -56,7 +56,13 @@ import { ImageListComponent } from './image-list.component';
         } @else if (ready()) {
           <ion-list animate.enter="nido-enter">
             <ion-item>
-              <ion-select label="Sección *" labelPlacement="stacked" [(ngModel)]="form.section_id">
+              <ion-select
+                cancelText="Cancelar"
+                okText="Aceptar"
+                label="Sección *"
+                labelPlacement="stacked"
+                [(ngModel)]="form.section_id"
+              >
                 @for (section of options(); track section.id) {
                   <ion-select-option [value]="section.id">{{ section.label }}</ion-select-option>
                 }

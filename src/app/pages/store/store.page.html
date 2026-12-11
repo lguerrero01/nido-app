@@ -1,7 +1,8 @@
-<ion-header><app-toolbar title="Tienda" [cartFeedback]="catalogCart.feedback()" /></ion-header>
+<ion-header><app-toolbar title="Tienda" /></ion-header>
 
 <ion-content>
   <main>
+    <app-install-button class="max-w home-install" />
     @if (browsing()) { @if (loading()) {
     <app-skeleton variant="image" class="banner-loading" label="Cargando promociones" />
     } @else if (banners().length) {
@@ -60,10 +61,15 @@
     </section>
     } @if (featured(); as news) {
     <aside class="nido-card nido-store-news max-w" aria-label="Comunicado" animate.enter="nido-enter">
-      <a routerLink="/novedades">
-        <ion-icon name="megaphone-outline" aria-hidden="true" />
-        {{ news.title }}
-      </a>
+      <ion-icon name="megaphone-outline" aria-hidden="true" />
+      <div class="news-copy">
+        <strong>{{ news.title }}</strong>
+        @if (news.body) {
+        <p>{{ news.body.length > 140 ? news.body.slice(0, 140) + '…' : news.body }}</p>
+        } @if (news.body.length > 140 || news.image_url) {
+        <a routerLink="/novedades">Ver más</a>
+        }
+      </div>
       <ion-button fill="clear" size="small" aria-label="Cerrar este comunicado" (click)="dismissNews(news)">
         <ion-icon slot="icon-only" name="close-outline" aria-hidden="true" />
       </ion-button>
@@ -71,7 +77,11 @@
     } @for (h of highlights(); track h.title) { @if (h.items.length || h.kind === 'rec-card') {
     <section class="nido-highlights">
       <h2 class="nido-section-title">{{ h.title }}</h2>
-      <div class="h-scroll nido-highlight-rail" [appHighlightRail]="visible()">
+      <div
+        class="h-scroll nido-highlight-rail"
+        [class.recommendations-rail]="h.kind === 'rec-card'"
+        [appHighlightRail]="visible()"
+      >
         @if (h.kind === 'rec-card') { @if (loading() || editorialArticles.isLoading()) {
         <app-skeleton class="recommendations-loading" variant="rail" [count]="3" label="Cargando recomendaciones" />
         } @else { @for (tip of editorialCards(); track tip.link[1]) {

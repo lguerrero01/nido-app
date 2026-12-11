@@ -67,6 +67,8 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                   <div class="nido-actions">
                     <ion-button fill="outline" [href]="'tel:' + offer.phone">Llamar al {{ offer.phone }}</ion-button>
                     <ion-select
+                      cancelText="Cancelar"
+                      okText="Aceptar"
                       label="Estado"
                       labelPlacement="stacked"
                       fill="outline"

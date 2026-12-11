@@ -5,8 +5,7 @@ interface InstallPromptEvent extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const BUTTON_DISMISSED_UNTIL_KEY = 'nido.pwa.install-button-dismissed-until';
-const DISMISS_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+const INSTALL_DISMISSED_KEY = 'nido.pwa.install-dismissed';
 
 @Injectable({ providedIn: 'root' })
 export class PwaInstallService {
@@ -15,7 +14,6 @@ export class PwaInstallService {
   private readonly iosHint = signal(false);
   private readonly iosHintOpen = signal(false);
   private readonly buttonDismissed = signal(false);
-  private dismissTimer?: ReturnType<typeof setTimeout>;
 
   readonly canInstall = computed(() => !this.installed() && this.promptEvent() !== null);
   readonly showIosHint = computed(() => !this.installed() && this.iosHint());
@@ -28,14 +26,10 @@ export class PwaInstallService {
 
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    inject(DestroyRef).onDestroy(() => {
-      controller.abort();
-      clearTimeout(this.dismissTimer);
-    });
+    inject(DestroyRef).onDestroy(() => controller.abort());
 
     try {
-      const remaining = Number(localStorage.getItem(BUTTON_DISMISSED_UNTIL_KEY)) - Date.now();
-      if (remaining > 0) this.hideButtonFor(Math.min(remaining, DISMISS_DURATION_MS));
+      this.buttonDismissed.set(localStorage.getItem(INSTALL_DISMISSED_KEY) === 'true');
     } catch {
       // El botón sigue disponible si el almacenamiento está bloqueado.
     }
@@ -96,17 +90,11 @@ export class PwaInstallService {
 
   dismissInstallButton(): void {
     this.dismissIosHint();
-    this.hideButtonFor(DISMISS_DURATION_MS);
+    this.buttonDismissed.set(true);
     try {
-      localStorage.setItem(BUTTON_DISMISSED_UNTIL_KEY, String(Date.now() + DISMISS_DURATION_MS));
+      localStorage.setItem(INSTALL_DISMISSED_KEY, 'true');
     } catch {
       // El botón queda oculto durante esta sesión si el almacenamiento está bloqueado.
     }
-  }
-
-  private hideButtonFor(duration: number): void {
-    this.buttonDismissed.set(true);
-    clearTimeout(this.dismissTimer);
-    this.dismissTimer = setTimeout(() => this.buttonDismissed.set(false), duration);
   }
 }

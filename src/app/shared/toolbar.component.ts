@@ -1,15 +1,14 @@
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonBackButton, IonButton, IonIcon, IonMenuButton, IonToolbar } from '@ionic/angular';
+import { IonBackButton, IonMenuButton, IonToolbar } from '@ionic/angular';
 
-import { CartService } from '../core/cart.service';
 import { CurrencyService } from '../core/currency.service';
 
 import { SkeletonComponent } from './skeleton.component';
 
 @Component({
   selector: 'app-toolbar',
-  imports: [IonToolbar, IonMenuButton, IonBackButton, IonButton, IonIcon, RouterLink, SkeletonComponent],
+  imports: [IonToolbar, IonMenuButton, IonBackButton, RouterLink, SkeletonComponent],
   template: `
     <ion-toolbar>
       @let rateLabel = exchange.rateLabel();
@@ -50,21 +49,6 @@ import { SkeletonComponent } from './skeleton.component';
               <strong>{{ rateLabel ?? '—' }}</strong>
             </button>
           }
-          <ion-button
-            class="cart"
-            fill="clear"
-            routerLink="/carrito"
-            [attr.aria-label]="cart.count() ? 'Carrito, artículos: ' + cart.count() : 'Carrito'"
-          >
-            <ion-icon slot="icon-only" name="cart-outline" />
-            @if (cart.count()) {
-              @for (feedback of [cartFeedback()]; track feedback) {
-                <span class="cart-badge" aria-hidden="true" [animate.enter]="feedback ? 'nido-cart-pulse' : ''">
-                  {{ cart.count() }}
-                </span>
-              }
-            }
-          </ion-button>
           <ion-menu-button menu="nido-menu" aria-label="Abrir menú" />
         </div>
       </div>
@@ -178,19 +162,6 @@ import { SkeletonComponent } from './skeleton.component';
     .rate-pill strong {
       font-size: 0.78rem;
     }
-    .cart {
-      position: relative;
-      --color: white;
-      --padding-start: 0;
-      --padding-end: 0;
-      width: 44px;
-      margin: 0;
-    }
-    .cart-badge {
-      position: absolute;
-      top: 1px;
-      right: 0;
-    }
     ion-menu-button,
     ion-back-button {
       width: 44px;
@@ -198,26 +169,10 @@ import { SkeletonComponent } from './skeleton.component';
       min-width: 44px;
       --color: white;
     }
-    ion-menu-button {
-      position: relative;
-      isolation: isolate;
-    }
-    ion-menu-button::before {
-      content: '';
-      position: absolute;
-      inset: 2px;
-      z-index: -1;
-      border-radius: 10px;
-      background: var(--nido-red);
-      box-shadow: 0 2px 6px var(--nido-shadow-black);
-      pointer-events: none;
-    }
   `,
 })
 export class ToolbarComponent {
   readonly title = input('Nido');
-  readonly cartFeedback = input(0);
   readonly back = input<string>();
-  readonly cart = inject(CartService);
   readonly exchange = inject(CurrencyService);
 }

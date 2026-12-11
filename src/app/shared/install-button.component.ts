@@ -1,60 +1,53 @@
 import { Component, inject } from '@angular/core';
-import { IonIcon } from '@ionic/angular';
+import { IonButton, IonIcon } from '@ionic/angular';
 
 import { PwaInstallService } from '../core/pwa-install.service';
 
 @Component({
   selector: 'app-install-button',
-  imports: [IonIcon],
+  imports: [IonButton, IonIcon],
   template: `
-    <div class="nido-install-pill nido-enter">
-      <button type="button" aria-label="Instalar la app Nido" (click)="pwaInstall.requestInstall()">
+    @if (pwaInstall.showInstallButton()) {
+      <aside class="install-banner" aria-label="Instalar Nido" animate.enter="nido-enter">
         <ion-icon name="download-outline" aria-hidden="true" />
-        Instalar
-      </button>
-      <button type="button" aria-label="Ocultar botón de instalar" (click)="pwaInstall.dismissInstallButton()">
-        <ion-icon name="close-outline" aria-hidden="true" />
-      </button>
-    </div>
+        <strong>Instala Nido</strong>
+        <ion-button fill="outline" (click)="pwaInstall.requestInstall()">Instalar</ion-button>
+        <ion-button
+          fill="clear"
+          aria-label="Cerrar aviso para instalar Nido"
+          (click)="pwaInstall.dismissInstallButton()"
+        >
+          <ion-icon slot="icon-only" name="close-outline" aria-hidden="true" />
+        </ion-button>
+      </aside>
+    }
   `,
   styles: `
     :host {
-      position: relative;
-      z-index: 2;
+      display: block;
     }
-    .nido-install-pill {
-      position: absolute;
-      inset-inline-end: 12px;
-      bottom: 12px;
+    .install-banner {
       display: flex;
-      border-radius: 999px;
-      background: var(--nido-red);
-      color: white;
-      box-shadow: var(--nido-shadow);
-    }
-    button {
-      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      min-height: 44px;
-      padding-inline: 14px 8px;
-      border-radius: 999px 0 0 999px;
-      background: transparent;
-      color: inherit;
-      font-weight: 700;
+      gap: 4px 8px;
+      margin-block: 12px;
+      padding: 4px 8px 4px 12px;
+      border: 1px solid var(--nido-border);
+      border-radius: var(--nido-radius);
+      background: var(--nido-surface);
+      font-size: 0.9rem;
     }
-    button + button {
-      justify-content: center;
-      min-width: 44px;
-      padding: 0;
-      border-radius: 0 999px 999px 0;
+    strong {
+      flex: 1;
     }
-    button:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: -4px;
+    .install-banner > ion-icon {
+      color: var(--nido-brown);
+      font-size: 1.15rem;
     }
-    ion-icon {
-      font-size: 1.1rem;
+    ion-button {
+      --color: var(--nido-brown);
+      margin: 0;
     }
   `,
 })
