@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import type { CartItem } from './cart.service';
 import type { Customer } from './models';
 import { CUSTOMER_COLUMNS } from './models';
+import type { PaymentKind } from './payment-methods.service';
 import { SupabaseService } from './supabase.service';
 
 export const ORDER_STATUS = {
@@ -28,6 +29,8 @@ export interface Order {
   status: OrderStatus;
   created_at: string;
   received_at: string | null;
+  buyer_paid_at: string | null;
+  payment_received_at: string | null;
   shipping_address: string | null;
   shipping_lat: number | null;
   shipping_lng: number | null;
@@ -48,10 +51,11 @@ export interface AdminOrder extends Order {
   user: Customer;
   payment_reference: string | null;
   notes: string | null;
+  payment_received_by: string | null;
 }
 
 const COLUMNS =
-  'id, status, created_at, received_at, shipping_address, shipping_lat, shipping_lng, total_usd, total_bs, payment_method, items:order_items(id, name, qty, subtotal_usd, product_id, bird_id)';
+  'id, status, created_at, received_at, buyer_paid_at, payment_received_at, shipping_address, shipping_lat, shipping_lng, total_usd, total_bs, payment_method, items:order_items(id, name, qty, subtotal_usd, product_id, bird_id)';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
@@ -60,7 +64,7 @@ export class OrdersService {
   async create(
     items: CartItem[],
     reference: string,
-    method: string,
+    method: PaymentKind,
     notes: string,
     address: string,
     coordinates: DeliveryCoordinates | null,
@@ -68,7 +72,7 @@ export class OrdersService {
     await this.db
       .rpc('create_order', {
         items: items.map(({ id, kind, qty }) => ({ id, kind, qty })),
-        payment_reference: reference.trim(),
+        payment_reference: method === 'efectivo' ? null : reference.trim(),
         payment_method: method,
         notes: notes.trim(),
         shipping_address: address.trim(),
@@ -76,6 +80,14 @@ export class OrdersService {
         shipping_lng: coordinates?.longitude ?? null,
       })
       .throwOnError();
+  }
+
+  async markPaid(orderId: string): Promise<void> {
+    await this.db.rpc('mark_order_paid', { p_order_id: orderId }).throwOnError();
+  }
+
+  async confirmCashPayment(orderId: string): Promise<void> {
+    await this.db.rpc('confirm_cash_payment', { p_order_id: orderId }).throwOnError();
   }
 
   async confirmReceived(orderId: string): Promise<void> {
@@ -95,7 +107,7 @@ export class OrdersService {
   async adminOrders(status: OrderStatus): Promise<AdminOrder[]> {
     const { data } = await this.db
       .from('orders')
-      .select(`${COLUMNS}, payment_reference, notes, ${CUSTOMER_COLUMNS}`)
+      .select(`${COLUMNS}, payment_reference, notes, payment_received_by, ${CUSTOMER_COLUMNS}`)
       .eq('status', status)
       .order('created_at', { ascending: false })
       .throwOnError();

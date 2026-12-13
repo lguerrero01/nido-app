@@ -6,6 +6,7 @@ export const PAYMENT_LABELS = {
   pago_movil: 'Pago móvil',
   transferencia: 'Transferencia bancaria',
   binance: 'Binance',
+  efectivo: 'Efectivo',
 } as const;
 
 export type PaymentKind = keyof typeof PAYMENT_LABELS;
@@ -28,6 +29,7 @@ export const PAYMENT_FIELDS_BY_KIND: Record<PaymentKind, readonly PaymentField[]
   pago_movil: ['bank', 'phone', 'document', 'holder'],
   transferencia: ['bank', 'account', 'document', 'holder'],
   binance: ['pay_id', 'email', 'network', 'address'],
+  efectivo: [],
 };
 
 export interface PaymentMethodInput {

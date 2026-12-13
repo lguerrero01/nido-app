@@ -18,7 +18,7 @@ export class CartService {
   private readonly added = signal(0);
   readonly addFeedback = this.added.asReadonly();
   readonly items = signal<CartItem[]>(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
-  readonly count = computed(() => this.items().reduce((n, i) => n + i.qty, 0));
+  readonly count = computed(() => this.items().length);
   readonly total = computed(() => this.items().reduce((n, i) => n + i.qty * i.price_usd, 0));
 
   add(item: Omit<CartItem, 'qty'>, quantity = 1): boolean {

@@ -26,7 +26,7 @@ import { OrderNotificationsService, unreadOrderLabel } from '../core/order-notif
               @for (feedback of [cart.addFeedback()]; track feedback) {
                 <span
                   class="cart-badge"
-                  [attr.aria-label]="'Artículos: ' + cart.count()"
+                  [attr.aria-label]="'Productos: ' + cart.count()"
                   [animate.enter]="feedback ? 'nido-cart-pulse' : ''"
                 >
                   {{ cart.count() }}

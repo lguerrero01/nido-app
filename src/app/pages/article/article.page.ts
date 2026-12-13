@@ -16,7 +16,15 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
         @if (article.isLoading()) {
           <app-skeleton variant="article" label="Cargando artículo" />
         } @else if (currentArticle(); as a) {
-          <article class="nido-card" animate.enter="nido-enter">
+          <article
+            class="nido-card article-content"
+            animate.enter="nido-enter"
+            (copy)="$event.preventDefault()"
+            (cut)="$event.preventDefault()"
+            (contextmenu)="$event.preventDefault()"
+            (selectstart)="$event.preventDefault()"
+            (dragstart)="$event.preventDefault()"
+          >
             @if (a.cover_image) {
               <img class="cover" [src]="a.cover_image" [alt]="a.title" decoding="async" />
             }
@@ -40,6 +48,11 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
     </ion-content>
   `,
   styles: `
+    .article-content {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
     .cover {
       width: 100%;
       aspect-ratio: 16 / 9;

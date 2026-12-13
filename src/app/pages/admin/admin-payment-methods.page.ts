@@ -92,7 +92,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
           </ion-item>
           @if (form.kind === 'binance') {
             <p>Moneda: USDT. Indica un Binance Pay ID, un correo o una dirección con su red.</p>
-          } @else if (form.active) {
+          } @else if (form.active && form.kind !== 'efectivo') {
             <p>
               Para activarlo, completa el banco, la cédula o RIF y
               {{ form.kind === 'pago_movil' ? 'el teléfono' : 'el número de cuenta' }}.
@@ -257,7 +257,7 @@ export class AdminPaymentMethodsPage {
     if (textError(label, 120, 1) || textError(this.form.instructions, 2000) || numberError(sort, 0, MAX_INTEGER, 0))
       return false;
     if (this.fieldsByKind[kind].some((field) => this.detailError(field))) return false;
-    if (!active) return true;
+    if (!active || kind === 'efectivo') return true;
     if (kind === 'binance') {
       const address = details.address?.trim();
       const network = details.network?.trim();

@@ -42,7 +42,7 @@ import { SkeletonComponent } from './skeleton.component';
         </ion-select>
       </div>
       @if (selected(); as method) {
-        <section animate.enter="nido-enter" class="nido-inset" aria-label="Datos de destino">
+        <section animate.enter="nido-enter" class="nido-inset" aria-label="Detalles del pago">
           @if (method.kind === 'binance') {
             <p><strong>Monto a pagar:</strong> {{ usd() | number: '1.2-2' }} USDT</p>
           } @else if (rate(); as bcv) {
@@ -56,24 +56,28 @@ import { SkeletonComponent } from './skeleton.component';
               <ion-button type="button" fill="outline" (click)="exchangeRate.reload()">Reintentar</ion-button>
             }
           }
-          <dl>
-            @for (field of fieldsByKind[method.kind]; track field) {
-              @if (method.details[field]; as value) {
-                <dt>{{ fields[field] }}</dt>
-                <dd>
-                  {{ value }}
-                  <ion-button
-                    type="button"
-                    fill="clear"
-                    size="small"
-                    [attr.aria-label]="'Copiar ' + fields[field]"
-                    (click)="copy(value)"
-                    >Copiar</ion-button
-                  >
-                </dd>
+          @if (method.kind === 'efectivo') {
+            <p>Pagarás en efectivo. Cuando hagas el pago, márcalo como pagado en Mis pedidos.</p>
+          } @else {
+            <dl>
+              @for (field of fieldsByKind[method.kind]; track field) {
+                @if (method.details[field]; as value) {
+                  <dt>{{ fields[field] }}</dt>
+                  <dd>
+                    {{ value }}
+                    <ion-button
+                      type="button"
+                      fill="clear"
+                      size="small"
+                      [attr.aria-label]="'Copiar ' + fields[field]"
+                      (click)="copy(value)"
+                      >Copiar</ion-button
+                    >
+                  </dd>
+                }
               }
-            }
-          </dl>
+            </dl>
+          }
           @if (method.instructions) {
             <p class="instructions">{{ method.instructions }}</p>
           }
@@ -104,7 +108,14 @@ export class PaymentSelectorComponent {
   readonly usd = input.required<number>();
   readonly disabled = input(false);
   readonly requireRate = input(false);
-  protected readonly methods = resource({ loader: () => this.service.list() });
+  readonly allowCash = input(false);
+  protected readonly methods = resource({
+    params: this.allowCash,
+    loader: async ({ params }) => {
+      const methods = await this.service.list();
+      return params ? methods : methods.filter(({ kind }) => kind !== 'efectivo');
+    },
+  });
   protected readonly exchangeRate = resource({ loader: () => this.catalog.todayRate() });
   protected readonly selectedId = signal('');
   protected readonly fields = PAYMENT_FIELDS;

@@ -118,30 +118,38 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               <p role="alert">{{ locationError() }}</p>
             }
             <h2 class="nido-section-title">Datos de pago</h2>
-            <p>Registra la referencia de tu pago. Revisaremos el pedido antes de confirmar el pago.</p>
-            <app-payment-selector #payment [usd]="cart.total()" [disabled]="busy()" [requireRate]="true" />
+            <app-payment-selector
+              #payment
+              [usd]="cart.total()"
+              [disabled]="busy()"
+              [requireRate]="true"
+              [allowCash]="true"
+            />
             @let paymentError = referenceError(reference, payment.referenceKind());
-            <div class="form-group">
-              <ion-input
-                mode="md"
-                fill="outline"
-                [label]="payment.referenceLabel()"
-                labelPlacement="stacked"
-                name="reference"
-                [value]="reference"
-                (ionInput)="updateReference($event, payment.referenceKind())"
-                (ionBlur)="referenceTouched = true"
-                [disabled]="busy()"
-                [maxlength]="payment.referenceKind() === 'binance' ? 66 : 20"
-                [inputmode]="payment.referenceKind() === 'binance' ? 'text' : 'numeric'"
-                [pattern]="payment.referenceKind() === 'binance' ? '' : '[0-9]{4,20}'"
-                autocomplete="off"
-                required
-                [errorText]="paymentError ?? ''"
-                [class.ion-invalid]="!!paymentError"
-                [class.ion-touched]="referenceTouched"
-              />
-            </div>
+            @if (payment.referenceKind() !== 'efectivo') {
+              <p>Registra la referencia de tu pago. Revisaremos el pedido antes de confirmar el pago.</p>
+              <div class="form-group">
+                <ion-input
+                  mode="md"
+                  fill="outline"
+                  [label]="payment.referenceLabel()"
+                  labelPlacement="stacked"
+                  name="reference"
+                  [value]="reference"
+                  (ionInput)="updateReference($event, payment.referenceKind())"
+                  (ionBlur)="referenceTouched = true"
+                  [disabled]="busy()"
+                  [maxlength]="payment.referenceKind() === 'binance' ? 66 : 20"
+                  [inputmode]="payment.referenceKind() === 'binance' ? 'text' : 'numeric'"
+                  [pattern]="payment.referenceKind() === 'binance' ? '' : '[0-9]{4,20}'"
+                  autocomplete="off"
+                  required
+                  [errorText]="paymentError ?? ''"
+                  [class.ion-invalid]="!!paymentError"
+                  [class.ion-touched]="referenceTouched"
+                />
+              </div>
+            }
             <div class="form-group">
               <ion-textarea
                 mode="md"

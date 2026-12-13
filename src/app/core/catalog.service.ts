@@ -184,7 +184,9 @@ export class CatalogService {
       .from('library_article_previews')
       .select('*')
       .eq('section_id', sectionId)
+      .order('sort_order')
       .order('title')
+      .order('id')
       .throwOnError();
     return data;
   }
@@ -196,14 +198,21 @@ export class CatalogService {
       const { data } = await this.db
         .from('library_article_previews')
         .select('*')
+        .order('sort_order')
         .order('title')
         .order('id')
         .range(articles.length, articles.length + pageSize - 1)
         .abortSignal(signal)
         .throwOnError();
       articles.push(...data);
-      if (data.length < pageSize) return articles;
+      if (data.length < pageSize) break;
     }
+    const sectionOrder = new Map((await this.sections()).map(({ id, sort_order }) => [id, sort_order]));
+    return articles.sort(
+      (a, b) =>
+        (sectionOrder.get(a.section_id) ?? Number.MAX_SAFE_INTEGER) -
+        (sectionOrder.get(b.section_id) ?? Number.MAX_SAFE_INTEGER),
+    );
   }
 
   async article(slug: string): Promise<LibraryArticle | null> {

@@ -102,6 +102,7 @@ export interface LibraryArticlePreview {
   slug: string;
   title: string;
   cover_image: string | null;
+  sort_order: number;
   search_metadata?: string | null;
   excerpt?: string | null;
 }

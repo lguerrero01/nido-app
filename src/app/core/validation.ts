@@ -57,6 +57,7 @@ export function normalizeReference(value: string, kind: PaymentKind | undefined)
 
 export function referenceError(value: string, kind: PaymentKind | undefined): string | null {
   if (!kind) return 'Selecciona un método de pago.';
+  if (kind === 'efectivo') return null;
   if (kind === 'binance') {
     return /^(?:\d{8,25}|(?:0x)?[a-f0-9]{64})$/i.test(value.trim())
       ? null

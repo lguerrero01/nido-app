@@ -102,12 +102,7 @@ export class StorePage {
       const section = (await this.catalog.sections()).find(({ slug }) => slug === 'tips-bioseguridad');
       if (!section) return [];
 
-      const articles = [...(await this.catalog.articlePreviews(section.id))];
-      for (let index = articles.length - 1; index > 0; index--) {
-        const randomIndex = Math.floor(Math.random() * (index + 1));
-        [articles[index], articles[randomIndex]] = [articles[randomIndex], articles[index]];
-      }
-
+      const articles = await this.catalog.articlePreviews(section.id);
       return articles.slice(0, 3).map(({ title, slug, cover_image, excerpt }) => ({
         tag: 'Bioseguridad',
         title,

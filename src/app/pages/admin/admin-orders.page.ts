@@ -75,7 +75,23 @@ const NEXT: Partial<Record<OrderStatus, { status: AdminStatus; label: string }>>
                       · {{ order.total_bs | currency: 'VES' : 'Bs. ' }}
                     }
                   </p>
-                  <p>Referencia: {{ order.payment_reference || '—' }} · {{ paymentLabel(order.payment_method) }}</p>
+                  @let cash = order.payment_method === 'efectivo';
+                  @if (cash) {
+                    <p>Método de pago: Efectivo</p>
+                    @if (order.buyer_paid_at) {
+                      <p>El cliente marcó como pagado el {{ order.buyer_paid_at | date: 'short' }}</p>
+                    } @else {
+                      <p>El cliente aún no marcó el pago</p>
+                    }
+                    @if (order.payment_received_at) {
+                      <p>
+                        Pago recibido el {{ order.payment_received_at | date: 'short' }} · Administrador:
+                        {{ order.payment_received_by }}
+                      </p>
+                    }
+                  } @else {
+                    <p>Referencia: {{ order.payment_reference || '—' }} · {{ paymentLabel(order.payment_method) }}</p>
+                  }
                   @if (order.notes) {
                     <p>Notas: {{ order.notes }}</p>
                   }
@@ -86,9 +102,12 @@ const NEXT: Partial<Record<OrderStatus, { status: AdminStatus; label: string }>>
                   <app-order-items [items]="order.items" />
                   @if (next[order.status]; as action) {
                     <div class="nido-actions">
-                      <ion-button [disabled]="busy()" (click)="advance(order, action.status)">
-                        {{ action.label }}
-                      </ion-button>
+                      @let cashPayment = cash && action.status === 'pagado';
+                      @if (!cashPayment || order.buyer_paid_at) {
+                        <ion-button [disabled]="busy()" (click)="advance(order, action.status)">
+                          {{ cashPayment ? 'Pago recibido' : action.label }}
+                        </ion-button>
+                      }
                       @if (order.status === 'pendiente' || order.status === 'pagado') {
                         <ion-button fill="outline" color="tertiary" [disabled]="busy()" (click)="cancel(order)">
                           Cancelar pedido
@@ -132,7 +151,12 @@ export class AdminOrdersPage {
     this.busy.set(true);
     let message = 'Estado del pedido actualizado.';
     try {
-      await this.service.changeStatus(order, status);
+      if (status === 'pagado' && order.payment_method === 'efectivo') {
+        if (!(await this.confirmAction('Pago recibido', '¿Confirmas que recibiste el pago en efectivo?'))) return;
+        await this.service.confirmCashPayment(order.id);
+      } else {
+        await this.service.changeStatus(order, status);
+      }
     } catch {
       message = 'No se pudo actualizar el pedido. Revisa su estado e intenta de nuevo.';
     } finally {
@@ -143,15 +167,21 @@ export class AdminOrdersPage {
   }
 
   async cancel(order: AdminOrder): Promise<void> {
+    if (await this.confirmAction('Cancelar pedido', '¿Quieres cancelar este pedido?')) {
+      await this.advance(order, 'cancelado');
+    }
+  }
+
+  private async confirmAction(label: string, message: string): Promise<boolean> {
     const confirm = await this.alert.create({
-      header: 'Cancelar pedido',
-      message: '¿Quieres cancelar este pedido?',
+      header: label,
+      message,
       buttons: [
         { text: 'Volver', role: 'cancel' },
-        { text: 'Cancelar pedido', role: 'confirm' },
+        { text: label, role: 'confirm' },
       ],
     });
     await confirm.present();
-    if ((await confirm.onDidDismiss()).role === 'confirm') await this.advance(order, 'cancelado');
+    return (await confirm.onDidDismiss()).role === 'confirm';
   }
 }

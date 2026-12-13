@@ -56,12 +56,27 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
               @if (order.payment_method) {
                 <p>Método de pago: {{ paymentLabel(order.payment_method) }}</p>
               }
+              @if (order.payment_method === 'efectivo') {
+                @if (order.payment_received_at) {
+                  <p>Pago recibido el {{ order.payment_received_at | date: 'short' }}</p>
+                } @else if (order.status === 'pendiente') {
+                  @if (order.buyer_paid_at) {
+                    <p>
+                      Marcaste como pagado el {{ order.buyer_paid_at | date: 'short' }}. Esperando confirmación de Nido.
+                    </p>
+                  } @else {
+                    <ion-button [disabled]="confirming()" (click)="confirm(order, 'pago')"
+                      >Marcar como pagado</ion-button
+                    >
+                  }
+                }
+              }
               <app-order-delivery [order]="order" />
               <app-order-items [items]="order.items" [canReview]="order.status === 'recibido'" />
               @if (order.status === 'entregado') {
                 <div class="nido-receipt">
                   <p>Confirma que recibiste tu pedido</p>
-                  <ion-button [disabled]="confirming()" (click)="confirmReceived(order)">Lo recibí</ion-button>
+                  <ion-button [disabled]="confirming()" (click)="confirm(order, 'recepcion')">Lo recibí</ion-button>
                   <p>¿No lo recibiste? <a routerLink="/contacto">Comunícate con soporte</a></p>
                 </div>
               }
@@ -129,26 +144,32 @@ export class OrdersPage {
     });
   }
 
-  protected async confirmReceived(order: Order): Promise<void> {
+  protected async confirm(order: Order, action: 'pago' | 'recepcion'): Promise<void> {
+    const payment = action === 'pago';
     if (this.confirming()) return;
     this.confirming.set(true);
     try {
       const alert = await this.alert.create({
-        header: 'Confirmar recepción',
-        message: '¿Recibiste tu pedido?',
+        header: payment ? 'Marcar como pagado' : 'Confirmar recepción',
+        message: payment ? '¿Ya entregaste el pago?' : '¿Recibiste tu pedido?',
         buttons: [
           { text: 'Volver', role: 'cancel' },
-          { text: 'Lo recibí', role: 'confirm' },
+          { text: payment ? 'Marcar como pagado' : 'Lo recibí', role: 'confirm' },
         ],
       });
       await alert.present();
       if ((await alert.onDidDismiss()).role !== 'confirm') return;
-      await this.service.confirmReceived(order.id);
+      if (payment) await this.service.markPaid(order.id);
+      else await this.service.confirmReceived(order.id);
       this.orders.reload();
-      await this.toast.show('Recepción confirmada.');
+      await this.toast.show(payment ? 'Pago registrado. Esperando confirmación de Nido.' : 'Recepción confirmada.');
     } catch {
       this.orders.reload();
-      await this.toast.show('No se pudo confirmar la recepción. Revisa el estado del pedido e intenta de nuevo.');
+      await this.toast.show(
+        payment
+          ? 'No se pudo registrar el pago. Revisa el estado del pedido e intenta de nuevo.'
+          : 'No se pudo confirmar la recepción. Revisa el estado del pedido e intenta de nuevo.',
+      );
     } finally {
       this.confirming.set(false);
     }
