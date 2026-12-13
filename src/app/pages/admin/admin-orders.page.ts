@@ -85,8 +85,8 @@ const NEXT: Partial<Record<OrderStatus, { status: AdminStatus; label: string }>>
                     }
                     @if (order.payment_received_at) {
                       <p>
-                        Pago recibido el {{ order.payment_received_at | date: 'short' }} · Administrador:
-                        {{ order.payment_received_by }}
+                        Pago recibido el {{ order.payment_received_at | date: 'short' }} · Confirmó:
+                        {{ order.received_by_name || 'un administrador' }}
                       </p>
                     }
                   } @else {

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 
 import type { CartItem } from './cart.service';
 import type { Customer } from './models';
-import { CUSTOMER_COLUMNS } from './models';
+import { CUSTOMER_COLUMNS, customerName } from './models';
 import type { PaymentKind } from './payment-methods.service';
 import { SupabaseService } from './supabase.service';
 
@@ -52,6 +52,7 @@ export interface AdminOrder extends Order {
   payment_reference: string | null;
   notes: string | null;
   payment_received_by: string | null;
+  received_by_name?: string | null;
 }
 
 const COLUMNS =
@@ -111,7 +112,16 @@ export class OrdersService {
       .eq('status', status)
       .order('created_at', { ascending: false })
       .throwOnError();
-    return data as unknown as AdminOrder[];
+    const orders = data as unknown as AdminOrder[];
+    const adminIds = [...new Set(orders.flatMap((o) => o.payment_received_by ?? []))];
+    if (!adminIds.length) return orders;
+    const { data: admins } = await this.db
+      .from('profiles')
+      .select('id, full_name, username, company_name, phone')
+      .in('id', adminIds)
+      .throwOnError();
+    const names = new Map(admins.map((a) => [a.id, customerName(a)]));
+    return orders.map((o) => ({ ...o, received_by_name: o.payment_received_by && names.get(o.payment_received_by) }));
   }
 
   async changeStatus(order: Order, status: Exclude<OrderStatus, 'recibido'>): Promise<void> {

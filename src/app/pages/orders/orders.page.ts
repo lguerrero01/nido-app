@@ -62,7 +62,7 @@ import { ToolbarComponent } from '../../shared/toolbar.component';
                 } @else if (order.status === 'pendiente') {
                   @if (order.buyer_paid_at) {
                     <p>
-                      Marcaste como pagado el {{ order.buyer_paid_at | date: 'short' }}. Esperando confirmación de Nido.
+                      Marcaste como pagado ({{ order.buyer_paid_at | date: 'short' }}). Esperando confirmación de Nido.
                     </p>
                   } @else {
                     <ion-button [disabled]="confirming()" (click)="confirm(order, 'pago')"
