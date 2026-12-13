@@ -207,7 +207,12 @@ export class CatalogService {
       articles.push(...data);
       if (data.length < pageSize) break;
     }
-    const sectionOrder = new Map((await this.sections()).map(({ id, sort_order }) => [id, sort_order]));
+    // Orden del árbol: cada sección principal seguida de sus subsecciones.
+    const sections = await this.sections();
+    const tree = sections
+      .filter((s) => !s.parent_id)
+      .flatMap((root) => [root, ...sections.filter((s) => s.parent_id === root.id)]);
+    const sectionOrder = new Map(tree.map(({ id }, index) => [id, index]));
     return articles.sort(
       (a, b) =>
         (sectionOrder.get(a.section_id) ?? Number.MAX_SAFE_INTEGER) -
